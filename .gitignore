@@ -171,3 +171,6 @@ infra/n8n/.env
 # Supabase local artifacts
 supabase/.branches
 supabase/.temp
+
+# Local enquiry store (website contact form)
+apps/website/.data/

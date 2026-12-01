@@ -1,29 +1,112 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Container, PageShell, Stack } from "@growexa/ui";
+import Link from "next/link";
+import { Inline } from "@growexa/ui";
+import { CtaLink } from "../components/cta-link";
+import { FeaturesSection } from "../components/features-section";
+import { HomeHero } from "../components/hero";
+import { Section } from "../components/section";
+import { pageMetadata } from "../lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Growexa",
+  description:
+    "Agency services and Lead CRM pilot. Create. Automate. Collaborate. Grow. — without fabricated marketplace claims.",
+  path: "/",
+});
 
 export default function HomePage() {
   return (
-    <PageShell>
-      <Container className="py-20">
-        <Stack className="gap-8">
-          <div>
-            <p className="font-display text-5xl font-semibold tracking-tight text-ink">Growexa</p>
-            <p className="mt-3 max-w-xl text-lg text-ink-muted">
-              Agency services and Lead CRM pilot. Marketplace and broader SaaS remain future scope.
-            </p>
-          </div>
-          <Card className="max-w-xl">
-            <CardHeader>
-              <CardTitle>Public website shell</CardTitle>
-              <CardDescription>
-                Scaffold for SCRUM-49. Design tokens are provisional pending founder PRD/brand approval.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button>Primary CTA</Button>
-            </CardContent>
-          </Card>
-        </Stack>
-      </Container>
-    </PageShell>
+    <>
+      <HomeHero />
+
+      <Section
+        eyebrow="Who it’s for"
+        title="Built first for agencies and businesses"
+        description="Creator and brand surfaces stay soft-gated. The paid pilot path is Lead CRM delivery."
+      >
+        <div className="grid gap-8 md:grid-cols-2">
+          <AudienceTeaser
+            href="/for/agencies"
+            title="Agencies"
+            body="Multi-client workspaces, pipeline hygiene, and reporting basics for delivery teams."
+          />
+          <AudienceTeaser
+            href="/for/businesses"
+            title="Businesses"
+            body="Inquiry capture, stages, and follow-ups for teams that need operational discipline."
+          />
+        </div>
+      </Section>
+
+      <Section
+        className="bg-bg-muted/50"
+        eyebrow="How the pilot works"
+        title="Three steps. No vanity metrics."
+        description="A short engagement to prove Lead CRM value before broader SaaS or marketplace scope."
+      >
+        <ol className="grid gap-8 md:grid-cols-3">
+          {[
+            {
+              step: "1",
+              title: "Scope",
+              body: "Agree segment, seats, and lead volume in a pilot SOW — pricing on inquiry.",
+            },
+            {
+              step: "2",
+              title: "Operate",
+              body: "Run capture → qualify → follow-up inside a tenant-isolated workspace.",
+            },
+            {
+              step: "3",
+              title: "Review",
+              body: "Weekly check-ins on real usage. Convert only if the ops fit is clear.",
+            },
+          ].map((item) => (
+            <li key={item.step} className="border-t border-border pt-4">
+              <p className="text-sm font-medium text-brand">Step {item.step}</p>
+              <h3 className="mt-2 font-display text-xl font-semibold text-ink">{item.title}</h3>
+              <p className="mt-2 text-sm text-ink-muted">{item.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <FeaturesSection />
+
+      <Section
+        eyebrow="What’s deferred"
+        title="Marketplace and Meta-scale automation stay labeled planned"
+        description="We document future direction without inventing listings, reach, or live channel claims."
+      >
+        <Inline>
+          <CtaLink href="/marketplace" variant="outline">
+            Marketplace intro
+          </CtaLink>
+          <CtaLink href="/contact?intent=pilot">Request pilot</CtaLink>
+        </Inline>
+      </Section>
+    </>
+  );
+}
+
+function AudienceTeaser({
+  href,
+  title,
+  body,
+}: {
+  href: string;
+  title: string;
+  body: string;
+}) {
+  return (
+    <article className="border-t border-border pt-5">
+      <h3 className="font-display text-2xl font-semibold text-ink">{title}</h3>
+      <p className="mt-3 text-sm text-ink-muted">{body}</p>
+      <Link
+        href={href}
+        className="mt-4 inline-flex text-sm font-medium text-brand underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        Explore {title.toLowerCase()}
+      </Link>
+    </article>
   );
 }

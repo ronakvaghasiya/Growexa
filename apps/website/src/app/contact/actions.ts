@@ -1,0 +1,27 @@
+"use server";
+
+import {
+  submitContact,
+  type ContactIntent,
+  type ContactResult,
+  type ContactSegment,
+} from "../../lib/contact";
+
+const intents = new Set(["pilot", "demo", "waitlist", "services", "general"]);
+const segments = new Set(["agency", "business", "creator", "brand", "other"]);
+
+export async function submitEnquiryAction(formData: FormData): Promise<ContactResult> {
+  const intentRaw = String(formData.get("intent") ?? "general");
+  const segmentRaw = String(formData.get("segment") ?? "other");
+
+  return submitContact({
+    name: String(formData.get("name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? "") || undefined,
+    message: String(formData.get("message") ?? ""),
+    consent: formData.get("consent") === "yes",
+    companyWebsite: String(formData.get("companyWebsite") ?? ""),
+    intent: (intents.has(intentRaw) ? intentRaw : "general") as ContactIntent,
+    segment: (segments.has(segmentRaw) ? segmentRaw : "other") as ContactSegment,
+  });
+}

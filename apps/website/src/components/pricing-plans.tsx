@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+import { Button, Inline, cn } from "@growexa/ui";
+import { pricingDisclaimer, pricingPlans, type BillingPeriod } from "../content/pricing";
+import { CtaLink } from "./cta-link";
+
+export function PricingPlans() {
+  const [period, setPeriod] = useState<BillingPeriod>("monthly");
+
+  return (
+    <div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <p className="max-w-2xl text-sm text-ink-muted">{pricingDisclaimer}</p>
+        <div
+          role="group"
+          aria-label="Billing period"
+          className="inline-flex rounded-md border border-border bg-bg-elevated p-1"
+        >
+          {(["monthly", "yearly"] as const).map((value) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={period === value ? "primary" : "ghost"}
+              aria-pressed={period === value}
+              onClick={() => setPeriod(value)}
+            >
+              {value === "monthly" ? "Monthly" : "Yearly"}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <ul className="mt-10 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        {pricingPlans.map((plan) => {
+          const display = period === "monthly" ? plan.monthlyDisplay : plan.yearlyDisplay;
+          return (
+            <li
+              key={plan.id}
+              className={cn(
+                "flex h-full flex-col rounded-lg border border-border bg-bg-elevated p-6",
+                plan.highlighted && "border-brand shadow-sm",
+              )}
+            >
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
+                {plan.segment}
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-semibold text-ink">{plan.name}</h2>
+              <p className="mt-3 text-sm text-ink-muted">{plan.summary}</p>
+              <p className="mt-6 font-display text-3xl font-semibold text-ink">{display}</p>
+              <p className="mt-1 text-xs text-ink-muted">
+                {period === "yearly" ? "Yearly display" : "Monthly display"} · taxes & limits on quote
+              </p>
+              <ul className="mt-6 space-y-2 text-sm text-ink-muted">
+                {plan.limits.map((limit) => (
+                  <li key={limit}>· {limit}</li>
+                ))}
+              </ul>
+              <ul className="mt-4 space-y-1 text-xs text-ink-muted">
+                {plan.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+              <Inline className="mt-auto pt-8">
+                <CtaLink href={plan.ctaHref} size="md">
+                  {plan.ctaLabel}
+                </CtaLink>
+              </Inline>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-8 text-sm text-ink-muted">
+        No live checkout. Billing integration ships in a later epic after approved list prices exist.
+      </p>
+    </div>
+  );
+}
