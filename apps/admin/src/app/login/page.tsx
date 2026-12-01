@@ -40,7 +40,7 @@ export default async function AdminLoginPage({
                       : "Unable to sign in."}
                   </p>
                 ) : null}
-                <input type="hidden" name="next" value="/privileged" />
+                <input type="hidden" name="next" value="/admin" />
                 <label className="text-sm font-medium" htmlFor="email">
                   Email
                 </label>

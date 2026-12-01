@@ -20,7 +20,7 @@ export default async function AdminMfaPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const next = typeof params.next === "string" ? params.next : "/privileged";
+  const next = typeof params.next === "string" ? params.next : "/admin";
   const errorParam = typeof params.error === "string" ? params.error : null;
   const supabase = await createAdminSupabase();
   const { data: factors } = await supabase.auth.mfa.listFactors();

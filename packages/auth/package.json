@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./roles": "./src/roles.ts",
+    "./admin-roles": "./src/admin-roles.ts",
     "./permissions": "./src/permissions.ts",
     "./redirects": "./src/redirects.ts",
     "./password": "./src/password.ts",
@@ -19,7 +20,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "tsx --test src/permissions.test.ts src/redirects.test.ts src/password.test.ts src/mfa.test.ts src/tenant.test.ts src/roles.test.ts"
+    "test": "tsx --test src/permissions.test.ts src/redirects.test.ts src/password.test.ts src/mfa.test.ts src/tenant.test.ts src/roles.test.ts src/admin-roles.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

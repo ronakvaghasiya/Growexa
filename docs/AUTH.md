@@ -17,7 +17,7 @@
 | Password reset | `/forgot-password`, `/reset-password` | Enumeration-safe generic response |
 | Role onboarding | `/onboarding` | RPC `complete_role_onboarding`; no admin self-reg |
 | Protected dashboard | `/app/*` | Session + verified email + completed onboarding |
-| Admin + MFA | `/privileged/*` | Platform admin + AAL2 MFA assurance |
+| Admin + MFA | `/admin/*` (legacy `/privileged` → redirect) | Platform admin + AAL2 MFA assurance |
 
 ## Roles
 
@@ -31,6 +31,7 @@
 - Admin sessions must present Supabase MFA assurance level `aal2`.
 - Enrollment/recovery documented for operators; recovery must not grant access without AAL2.
 - Non-MFA admin sessions redirected to `/mfa`.
+- Platform admin roles: `super_admin` \| `support` \| `moderation` \| `finance` (column on `platform_admins`; no self-promotion).
 
 ## Redirect allowlist
 

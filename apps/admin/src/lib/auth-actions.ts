@@ -12,7 +12,7 @@ export async function adminLoginAction(formData: FormData) {
   if (!adminSupabaseReady()) redirectUnconfigured();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const next = safeRedirectPath(String(formData.get("next") ?? "/privileged"), "/privileged");
+  const next = safeRedirectPath(String(formData.get("next") ?? "/admin"), "/admin");
 
   const supabase = await createAdminSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -45,7 +45,7 @@ export async function verifyMfaAction(formData: FormData) {
   if (!adminSupabaseReady()) redirectUnconfigured("/mfa");
   const factorId = String(formData.get("factor_id") ?? "");
   const code = String(formData.get("code") ?? "").trim();
-  const next = safeRedirectPath(String(formData.get("next") ?? "/privileged"), "/privileged");
+  const next = safeRedirectPath(String(formData.get("next") ?? "/admin"), "/admin");
 
   const supabase = await createAdminSupabase();
   const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({

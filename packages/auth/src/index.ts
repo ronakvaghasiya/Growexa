@@ -18,6 +18,17 @@ export {
   type Principal,
 } from "./permissions";
 
+export {
+  PLATFORM_ADMIN_ROLES,
+  isPlatformAdminRole,
+  assertPlatformAdminRole,
+  canAdmin,
+  adminPermissionsFor,
+  canChangeAdminRole,
+  type PlatformAdminRole,
+  type AdminPermission,
+} from "./admin-roles";
+
 export { safeRedirectPath } from "./redirects";
 export { validatePassword, PASSWORD_POLICY_HINT, type PasswordPolicyResult } from "./password";
 export { hasAdminMfaAssurance, adminMfaRequiredMessage, type AssuranceLevel } from "./mfa";

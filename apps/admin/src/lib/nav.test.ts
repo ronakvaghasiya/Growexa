@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { canAccessAdminPath, filterAdminNav } from "./nav";
+
+test("super_admin sees mvp routes unlocked", () => {
+  const nav = filterAdminNav("super_admin");
+  const overview = nav.find((n) => n.id === "overview");
+  const users = nav.find((n) => n.id === "users");
+  const audit = nav.find((n) => n.id === "audit");
+  assert.ok(overview && !overview.locked);
+  assert.ok(users && !users.locked);
+  assert.ok(audit && !audit.locked);
+});
+
+test("finance role cannot see users write surfaces", () => {
+  const nav = filterAdminNav("finance");
+  assert.equal(
+    nav.some((n) => n.id === "users"),
+    false,
+  );
+  assert.ok(nav.some((n) => n.id === "finance"));
+});
+
+test("support cannot manage roles/settings", () => {
+  const nav = filterAdminNav("support");
+  assert.equal(nav.some((n) => n.id === "roles"), false);
+  assert.equal(nav.some((n) => n.id === "settings"), false);
+  assert.ok(nav.some((n) => n.id === "users"));
+});
+
+test("gated commerce items appear locked for super_admin", () => {
+  const nav = filterAdminNav("super_admin");
+  const billing = nav.find((n) => n.id === "billing");
+  assert.ok(billing?.locked);
+});
+
+test("path access respects permissions", () => {
+  assert.equal(canAccessAdminPath("/admin/users", "finance"), false);
+  assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);
+  assert.equal(canAccessAdminPath("/admin/settings", "super_admin"), true);
+});
