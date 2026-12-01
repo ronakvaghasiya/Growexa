@@ -4,9 +4,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-15 — WhatsApp Automation (**In Progress** → scaffolding complete; live WABA sends fail-closed)
+- **Epic:** SCRUM-15 — WhatsApp Automation (**Done** — WABA/Meta-gated scaffolding; live sends fail-closed)
 - **Also open:** SCRUM-8 — Database & Authentication (**In Progress** — blocked children need Docker + human keys)
-- **Prior:** SCRUM-14 — Instagram Automation (**Done** — Meta-gated scaffolding)
+- **Next (board p1):** SCRUM-16 — Subscription & Billing (confirm vs p0 SCRUM-22 Security / SCRUM-8 remainder)
+- **Prior:** SCRUM-14 — Instagram Automation (**Done**)
 - **MVP bias:** Agency services + Lead CRM pilot remains primary; AI Studio + IG/WA scaffolding are explicit exceptions — live Meta sends stay fail-closed
 
 ## Decisions (active)
@@ -46,5 +47,5 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Human: provision WABA + Meta App Review evidence; apply pending migrations when Docker/Supabase available
-- Board: next epic after SCRUM-15 close (confirm vs higher-MVP/security backlog)
+- Confirm next epic: **SCRUM-16** (billing) vs **SCRUM-22** (security p0) vs finishing **SCRUM-8** blockers
+- Parallel: human unblocks SCRUM-8 secrets/Docker; apply pending migrations incl. WA/IG; Meta/WABA when product needs live messaging
