@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, type SupabasePublicConfig } from "../config";
+import { resolveAuthGate } from "../gate";
 import { hasAdminMfaAssurance } from "../mfa";
 import { safeRedirectPath } from "../redirects";
 
@@ -51,10 +52,16 @@ export async function updateSessionAndAuthorize(
 
   if (!isSupabaseConfigured(options.config)) {
     // Fail closed: no fake sessions when Supabase is not wired.
+    const gate = resolveAuthGate({
+      configured: false,
+      user: null,
+      loginPath: options.loginPath,
+      requestPath: request.nextUrl.pathname,
+    });
     const url = request.nextUrl.clone();
-    url.pathname = options.loginPath ?? "/login";
-    url.searchParams.set("error", "supabase_unconfigured");
-    url.searchParams.set("next", request.nextUrl.pathname);
+    url.pathname = gate.ok ? request.nextUrl.pathname : gate.path;
+    if (!gate.ok && gate.error) url.searchParams.set("error", gate.error);
+    if (!gate.ok && gate.next) url.searchParams.set("next", gate.next);
     return NextResponse.redirect(url);
   }
 
@@ -79,26 +86,31 @@ export async function updateSessionAndAuthorize(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    const url = request.nextUrl.clone();
-    url.pathname = options.loginPath ?? "/login";
-    url.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
+  let onboardingComplete = true;
+  if (user && options.requireOnboarding) {
+    onboardingComplete = await readOnboardingComplete(supabase, user.id);
   }
 
-  if (options.requireEmailVerified !== false && !user.email_confirmed_at) {
-    const url = request.nextUrl.clone();
-    url.pathname = options.verifyEmailPath ?? "/verify-email";
-    return NextResponse.redirect(url);
-  }
+  const gate = resolveAuthGate({
+    configured: true,
+    user: user
+      ? { id: user.id, email_confirmed_at: user.email_confirmed_at }
+      : null,
+    requireEmailVerified: options.requireEmailVerified,
+    requireOnboarding: options.requireOnboarding,
+    onboardingComplete,
+    loginPath: options.loginPath,
+    verifyEmailPath: options.verifyEmailPath,
+    onboardingPath: options.onboardingPath,
+    requestPath: request.nextUrl.pathname,
+  });
 
-  if (options.requireOnboarding) {
-    const done = await readOnboardingComplete(supabase, user.id);
-    if (!done) {
-      const url = request.nextUrl.clone();
-      url.pathname = options.onboardingPath ?? "/onboarding";
-      return NextResponse.redirect(url);
-    }
+  if (!gate.ok || !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = gate.ok ? (options.loginPath ?? "/login") : gate.path;
+    if (!gate.ok && gate.error) url.searchParams.set("error", gate.error);
+    if (!gate.ok && gate.next) url.searchParams.set("next", gate.next);
+    return NextResponse.redirect(url);
   }
 
   if (options.requirePlatformAdmin) {

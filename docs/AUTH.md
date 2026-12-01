@@ -10,12 +10,12 @@
 
 | Flow | Route(s) | Notes |
 | --- | --- | --- |
-| Register | `/register` (dashboard) | Email/password; email verification required before gated app |
+| Register | `/register` (dashboard) | Email/password; email verification required before workspace access |
 | Login / logout | `/login`, server action logout | Generic invalid-credential error |
 | Google OAuth | `/auth/google`, `/auth/callback` | Stubbed until Google client secrets provisioned |
-| Email verify | `/verify-email`, `/auth/callback` | Resend with basic rate limit |
-| Password reset | `/forgot-password`, `/reset-password` | Enumeration-safe generic response |
-| Role onboarding | `/onboarding` | RPC `complete_role_onboarding`; no admin self-reg |
+| Email verify | `/verify-email`, `/auth/callback` | Resend with basic rate limit; middleware gate via `resolveAuthGate` |
+| Password reset | `/forgot-password`, `/reset-password` | Enumeration-safe generic response; expired/policy errors surfaced |
+| Role onboarding | `/onboarding` | RPC `complete_role_onboarding`; no admin self-reg; error codes surfaced |
 | Protected dashboard | `/app/*` | Session + verified email + completed onboarding |
 | Admin + MFA | `/admin/*` (legacy `/privileged` → redirect) | Platform admin + AAL2 MFA assurance |
 
@@ -37,9 +37,22 @@
 
 Only same-origin relative paths starting with `/` (not `//`) are accepted as `next` redirects.
 
-## Blockers
+## Unit coverage (no live keys)
 
-- Live Supabase URL/keys (human)
-- Google OAuth client ID/secret (human)
-- SMTP / email templates in Supabase dashboard (human)
-- Local Docker for full integration against PostgREST (blocked here)
+- Password policy, redirect allowlist, role assertions, tenant helpers, MFA AAL
+- `resolveAuthGate` — unconfigured / unauthenticated / unverified / onboarding / pass
+- `isSupabaseConfigured` / `requireSupabasePublic`
+
+## Blockers (live E2E)
+
+Re-checked 2026-12-01 — still blocked; see `docs/SUPABASE.md` for Docker/group evidence.
+
+| Need | Env / action |
+| --- | --- |
+| Running Supabase (local or cloud) | Docker group membership **or** cloud project |
+| Public app keys | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
+| Server secret | `SUPABASE_SERVICE_ROLE_KEY` (never client) |
+| Google OAuth | Google client ID/secret in Supabase Auth providers |
+| Verify / reset email | SMTP + Auth email templates in Supabase dashboard |
+
+Until those exist, tickets SCRUM-59 / 64 / 65 / 67 / 68 / 69 stay **In Progress** — code/docs complete, live AC not proven.

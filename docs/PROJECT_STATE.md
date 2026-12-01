@@ -4,10 +4,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-15 — WhatsApp Automation (**Done** — WABA/Meta-gated scaffolding; live sends fail-closed)
-- **Also open:** SCRUM-8 — Database & Authentication (**In Progress** — blocked children need Docker + human keys)
-- **Next (board p1):** SCRUM-16 — Subscription & Billing (confirm vs p0 SCRUM-22 Security / SCRUM-8 remainder)
-- **Prior:** SCRUM-14 — Instagram Automation (**Done**)
+- **Epic focus:** SCRUM-8 — Database & Authentication (**In Progress** — children 59/64/65/67/68/69 blocked on Docker + human keys; code/docs hardened)
+- **Recently Done:** SCRUM-15 WhatsApp, SCRUM-14 Instagram, SCRUM-13 AI Studio, SCRUM-12 Lead CRM, SCRUM-11 Admin
+- **Next (board):** prefer **SCRUM-22** Security (p0) while SCRUM-8 waits on human Docker/keys; else SCRUM-16 Billing
 - **MVP bias:** Agency services + Lead CRM pilot remains primary; AI Studio + IG/WA scaffolding are explicit exceptions — live Meta sends stay fail-closed
 
 ## Decisions (active)
@@ -32,8 +31,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Blockers
 
-- Cloud Supabase project + keys (human) — SCRUM-8 remainder; admin/dashboard reads fail closed without keys
-- Docker socket denied here → `supabase start` / apply migrations incl. `20251201230000_lead_crm.sql`, `20261201110000_ai_studio.sql`, `20261201200000_instagram_automation.sql`, `20261201210000_whatsapp_automation.sql` not verified in this environment
+- Cloud Supabase project + keys (human) — SCRUM-8 remainder; admin/dashboard reads fail closed without keys (`apps/*/.env.local` have empty `NEXT_PUBLIC_SUPABASE_*`)
+- Docker socket denied (`cp` ∉ `docker` group; no passwordless sudo; rootless not viable without system `uidmap`) → `npx supabase start` fails; see `docs/SUPABASE.md`
+- Local Postgres up but no role for `cp` → not a safe migration workaround without sudo
 - Google OAuth client credentials (human)
 - Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_URL` + `N8N_LEAD_WEBHOOK_SECRET` for gated CRM/Studio add-ons
 - Meta App Review / Business Verification / Advanced Access (**pending**) — B-META-1; no invented tokens
@@ -47,5 +47,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Confirm next epic: **SCRUM-16** (billing) vs **SCRUM-22** (security p0) vs finishing **SCRUM-8** blockers
-- Parallel: human unblocks SCRUM-8 secrets/Docker; apply pending migrations incl. WA/IG; Meta/WABA when product needs live messaging
+- Human: `sudo usermod -aG docker $USER` (+ re-login) **or** provision cloud Supabase URL/anon/service_role into `.env.local`, then close SCRUM-59→69 live AC
+- Meanwhile: start **SCRUM-22** Security (p0) — does not depend on live Supabase E2E
+- Optional later: SCRUM-16 Billing; Meta/WABA when product needs live messaging

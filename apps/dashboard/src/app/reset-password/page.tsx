@@ -13,7 +13,14 @@ import {
 import { PASSWORD_POLICY_HINT } from "@growexa/auth";
 import { updatePasswordAction } from "@/lib/auth-actions";
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const errorParam = typeof params.error === "string" ? params.error : null;
+
   return (
     <PageShell>
       <Container className="py-16">
@@ -25,6 +32,17 @@ export default function ResetPasswordPage() {
           <CardContent>
             <form action={updatePasswordAction}>
               <Stack className="gap-3">
+                {errorParam ? (
+                  <p className="text-sm text-danger" role="alert">
+                    {errorParam === "password_policy"
+                      ? PASSWORD_POLICY_HINT
+                      : errorParam === "expired"
+                        ? "This reset link is invalid or expired. Request a new one."
+                        : errorParam === "supabase_unconfigured"
+                          ? "Supabase is not configured yet."
+                          : "Unable to update password."}
+                  </p>
+                ) : null}
                 <label className="text-sm font-medium" htmlFor="password">
                   New password
                 </label>

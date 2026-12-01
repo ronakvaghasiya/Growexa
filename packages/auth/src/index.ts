@@ -31,6 +31,12 @@ export {
 
 export { safeRedirectPath } from "./redirects";
 export { validatePassword, PASSWORD_POLICY_HINT, type PasswordPolicyResult } from "./password";
+export {
+  resolveAuthGate,
+  type AuthGateInput,
+  type AuthGateResult,
+  type AuthGateUser,
+} from "./gate";
 export { hasAdminMfaAssurance, adminMfaRequiredMessage, type AssuranceLevel } from "./mfa";
 export {
   canAccessTenantRow,
