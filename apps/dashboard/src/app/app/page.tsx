@@ -1,31 +1,46 @@
-import { AppFrame, Card, CardContent, CardDescription, CardHeader, CardTitle, Stack } from "@growexa/ui";
+import {
+  AppFrame,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Stack,
+} from "@growexa/ui";
+import { logoutAction } from "@/lib/auth-actions";
+import { createDashboardSupabase } from "@/lib/supabase";
 
-/**
- * Protected route placeholder — SCRUM-50.
- * No fake authentication; middleware denies unauthenticated access until auth epic lands.
- */
-export default function ProtectedWorkspacePage() {
+export default async function ProtectedWorkspacePage() {
+  const supabase = await createDashboardSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   return (
     <AppFrame
       sidebar={
         <Stack className="gap-2 text-sm">
           <p className="font-semibold">Workspace</p>
-          <p className="text-ink-muted">Leads (soon)</p>
-          <p className="text-ink-muted">Settings (soon)</p>
+          <p className="text-ink-muted">Leads (CRM next)</p>
+          <p className="text-ink-muted">Settings</p>
+          <form action={logoutAction}>
+            <Button type="submit" variant="ghost" size="sm">
+              Log out
+            </Button>
+          </form>
         </Stack>
       }
     >
       <Card>
         <CardHeader>
-          <CardTitle>Authenticated workspace placeholder</CardTitle>
+          <CardTitle>Authenticated workspace</CardTitle>
           <CardDescription>
-            This route is gated. Real session checks arrive with Database & Authentication (SCRUM-8).
+            Session gated by middleware (verified email + completed onboarding).
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-ink-muted">
-            If you can see this in production without auth, the gate failed — treat as a blocker.
-          </p>
+          <p className="text-sm text-ink-muted">Signed in as {user?.email ?? "unknown"}</p>
         </CardContent>
       </Card>
     </AppFrame>

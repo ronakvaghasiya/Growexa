@@ -1,18 +1,45 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@growexa/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Container,
+  PageShell,
+  Stack,
+} from "@growexa/ui";
+import { adminLogoutAction } from "@/lib/auth-actions";
+import { createAdminSupabase } from "@/lib/supabase";
 
-/**
- * This page must not be reachable until auth + admin allowlist are implemented.
- * Middleware returns 403 for all /privileged requests.
- */
-export default function PrivilegedPage() {
+export default async function PrivilegedPage() {
+  const supabase = await createAdminSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Should be unreachable</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p>If rendered, the privilege gate failed.</p>
-      </CardContent>
-    </Card>
+    <PageShell>
+      <Container className="py-16">
+        <Stack className="gap-4">
+          <Card className="max-w-xl">
+            <CardHeader>
+              <CardTitle>Privileged admin</CardTitle>
+              <CardDescription>
+                Reachable only with platform_admins membership + MFA AAL2.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-ink-muted">Signed in as {user?.email ?? "unknown"}</p>
+              <form action={adminLogoutAction} className="mt-4">
+                <Button type="submit" variant="secondary">
+                  Log out
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </Stack>
+      </Container>
+    </PageShell>
   );
 }

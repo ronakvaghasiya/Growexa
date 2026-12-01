@@ -18,8 +18,8 @@
 | Framework | Next.js 15 App Router + React 19 + TypeScript strict | Matches ticket prompts; SSR-friendly |
 | UI system | Shared `@growexa/ui` + Tailwind preset | Single CSS token system from provisional `DESIGN_SYSTEM.md` |
 | Env | Zod schemas in `@growexa/env` + per-app `.env.example` | Fail closed; secrets stay server-side / out of Git |
-| Auth | Not implemented in this epic | Dashboard `/app` gated; admin `/privileged` hard-denied |
-| Backend | Supabase planned (SCRUM-8/59) | Local scaffolding only until project provisioned |
+| Auth | Supabase + `@growexa/auth` (SCRUM-8) | Email/password, verify, reset, onboarding, admin MFA |
+| Backend | Supabase migrations under `supabase/` | Local/cloud project keys human-provisioned |
 | Automation | Local n8n sandbox docs (`infra/n8n`) | Not publicly exposed; inactive workflows |
 
 Design docs under `docs/` remain **provisional** pending founder PRD/brand approval. Architecture aligns with them without fabricating approvals.
@@ -36,8 +36,10 @@ apps/
 packages/
   ui/           # Button, Input, Card, layout primitives + theme CSS
   env/          # Validated client/server env schemas
+  auth/         # RBAC, redirects, MFA helpers, Supabase clients
   eslint-config/
   typescript-config/
+supabase/       # CLI config + SQL migrations (profiles/orgs/RLS)
 infra/n8n/      # Local sandbox compose + runbook
 .cursor/rules/  # Scoped MDC rules (SCRUM-56)
 docs/           # Research, design, architecture, project state
@@ -94,6 +96,7 @@ pnpm build
 
 ## 7. Open blockers (architecture)
 
-- Supabase cloud project not created yet (SCRUM-59 / SCRUM-8).
+- Supabase cloud project + keys not provisioned (human); Docker start blocked in some agent environments — see `docs/SUPABASE.md`.
+- Google OAuth provider credentials pending.
 - Founder PRD/brand approval pending — tokens remain provisional.
-- Employer/IP policy ticket SCRUM-271 remains To Do (linked from SCRUM-47); does not block local repo scaffolding.
+- Employer/IP policy ticket SCRUM-271 remains To Do (linked from SCRUM-47).

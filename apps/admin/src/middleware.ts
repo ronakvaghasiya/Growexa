@@ -1,22 +1,19 @@
-import { NextResponse } from "next/server";
+import { type NextRequest } from "next/server";
+import { updateSessionAndAuthorize } from "@growexa/auth/supabase/middleware";
 
-/**
- * Privileged admin routes remain denied until auth is implemented (SCRUM-8 / SCRUM-11).
- * No bypass cookies or mock roles.
- */
-export function middleware() {
-  return new NextResponse(
-    JSON.stringify({
-      error: "forbidden",
-      message: "Privileged admin routes are denied until authentication is implemented.",
-    }),
-    {
-      status: 403,
-      headers: {
-        "content-type": "application/json",
-      },
+export async function middleware(request: NextRequest) {
+  return updateSessionAndAuthorize(request, {
+    config: {
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     },
-  );
+    loginPath: "/login",
+    requireEmailVerified: true,
+    requireOnboarding: false,
+    requirePlatformAdmin: true,
+    requireMfaAal2: true,
+    mfaPath: "/mfa",
+  });
 }
 
 export const config = {

@@ -18,13 +18,15 @@ export default function AuthRequiredPage() {
           <CardHeader>
             <CardTitle>Authentication required</CardTitle>
             <CardDescription>
-              Protected dashboard routes are unavailable until real auth is wired (SCRUM-8). No mock
-              credentials are provided.
+              Protected dashboard routes require a verified Supabase session.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Link href="/">
-              <Button variant="secondary">Back to dashboard home</Button>
+          <CardContent className="flex gap-3">
+            <Link href="/login">
+              <Button>Sign in</Button>
+            </Link>
+            <Link href="/register">
+              <Button variant="secondary">Create account</Button>
             </Link>
           </CardContent>
         </Card>

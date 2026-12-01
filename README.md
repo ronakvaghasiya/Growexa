@@ -9,7 +9,8 @@ Agency services + Lead CRM pilot (MVP). Marketplace / broader SaaS is future sco
   - `apps/website` — public site (`:3000`)
   - `apps/dashboard` — customer CRM shell (`:3001`)
   - `apps/admin` — super admin shell (`:3002`)
-- **Shared:** `@growexa/ui`, `@growexa/env`, ESLint + TS configs
+- **Shared:** `@growexa/ui`, `@growexa/env`, `@growexa/auth`, ESLint + TS configs
+- **Data:** `supabase/` migrations (profiles, orgs, leads, RLS)
 
 Design tokens in `docs/DESIGN_SYSTEM.md` are **provisional** pending founder approval.
 
@@ -50,6 +51,7 @@ Never commit secrets (`.env`, `.env.local`, service-role keys).
 
 ## Security notes
 
-- Dashboard `/app/*` redirects without a real session cookie (no fake auth).
-- Admin `/privileged/*` returns **403** until auth is implemented.
+- Dashboard `/app/*` requires Supabase session + verified email + onboarding.
+- Admin `/privileged/*` requires `platform_admins` + MFA AAL2.
+- Never commit service-role keys; see `docs/SUPABASE.md` / `docs/AUTH.md`.
 - CI production job is gated on the GitHub `production` Environment approval.

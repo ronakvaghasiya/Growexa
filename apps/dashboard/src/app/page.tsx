@@ -19,19 +19,25 @@ export default function DashboardHomePage() {
           <div>
             <h1 className="font-display text-3xl font-semibold">Growexa Dashboard</h1>
             <p className="mt-2 text-ink-muted">
-              Customer app shell. Protected routes require real authentication — no fake login.
+              Agency Lead CRM shell with Supabase auth (SCRUM-8).
             </p>
           </div>
           <Card className="max-w-xl">
             <CardHeader>
-              <CardTitle>Protected area</CardTitle>
+              <CardTitle>Get started</CardTitle>
               <CardDescription>
-                Placeholder entry to authenticated workspace. Auth is not implemented yet.
+                Register, verify email, pick a role, then enter the protected workspace.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-wrap gap-3">
+              <Link href="/login">
+                <Button>Sign in</Button>
+              </Link>
+              <Link href="/register">
+                <Button variant="secondary">Register</Button>
+              </Link>
               <Link href="/app">
-                <Button>Enter /app (auth gate)</Button>
+                <Button variant="outline">Enter /app</Button>
               </Link>
             </CardContent>
           </Card>

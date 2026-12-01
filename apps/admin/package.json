@@ -11,6 +11,7 @@
     "test": "node -e \"console.log('No unit tests for @growexa/admin yet')\""
   },
   "dependencies": {
+    "@growexa/auth": "workspace:^",
     "@growexa/env": "workspace:*",
     "@growexa/ui": "workspace:*",
     "next": "^15.1.0",

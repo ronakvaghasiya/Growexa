@@ -1,20 +1,18 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest } from "next/server";
+import { updateSessionAndAuthorize } from "@growexa/auth/supabase/middleware";
 
-/**
- * Protected route gate for /app/* — no fake auth.
- * Until SCRUM-8 auth is implemented, deny access with an explicit challenge response.
- */
-export function middleware(request: NextRequest) {
-  const hasSession = Boolean(request.cookies.get("growexa_session")?.value);
-
-  if (!hasSession) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/auth-required";
-    url.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
-  }
-
-  return NextResponse.next();
+export async function middleware(request: NextRequest) {
+  return updateSessionAndAuthorize(request, {
+    config: {
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    },
+    loginPath: "/login",
+    requireEmailVerified: true,
+    requireOnboarding: true,
+    onboardingPath: "/onboarding",
+    verifyEmailPath: "/verify-email",
+  });
 }
 
 export const config = {
