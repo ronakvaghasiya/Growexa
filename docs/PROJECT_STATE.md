@@ -4,8 +4,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-8 — Database & Authentication (**In Progress** → implementing Done where AC met)
-- **Focus:** Local Supabase schema/migrations/RLS + `@growexa/auth` + dashboard/admin auth flows
+- **Epic:** SCRUM-8 — Database & Authentication (**In Progress** — 9/15 children Done)
+- **Focus:** Human-provision Supabase keys + Docker so SCRUM-59/64/65/67/68/69 can close
 - **MVP bias:** Agency services + Lead CRM pilot (locked)
 
 ## Decisions (active)
@@ -26,5 +26,5 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Human: provision Supabase project, copy keys into app `.env.local`, `npx supabase db push`
-- Then: epic SCRUM-9 (or next backlog epic after SCRUM-8 closes)
+- Human: Docker access + Supabase project keys → `npx supabase start` / `db push`, then re-verify SCRUM-59/64/65/67/68/69
+- After SCRUM-8 closes: **SCRUM-9 — Main Public Website**
