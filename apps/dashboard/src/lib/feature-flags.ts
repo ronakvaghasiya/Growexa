@@ -21,6 +21,11 @@ export const FEATURE_FLAGS = {
   billingLive: false,
   /** OAuth connected accounts (Meta, etc.) */
   oauthConnectionsLive: false,
+  /**
+   * Instagram automation scaffolding (SCRUM-14).
+   * UI + fail-closed gates on; live Meta sends still require credentials + App Review flag.
+   */
+  instagramAutomationLive: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

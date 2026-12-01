@@ -1,3 +1,4 @@
+import { evaluateMetaGates } from "./instagram/gates";
 import { isFeatureEnabled } from "./feature-flags";
 
 export type ConnectedProvider = {
@@ -10,6 +11,13 @@ export type ConnectedProvider = {
 
 export function listConnectedAccountProviders(): ConnectedProvider[] {
   const live = isFeatureEnabled("oauthConnectionsLive");
+  const metaGates = evaluateMetaGates();
+  const metaConnectable =
+    isFeatureEnabled("instagramAutomationLive") &&
+    metaGates.appConfigured &&
+    metaGates.encryptionConfigured &&
+    metaGates.reviewApproved;
+
   return [
     {
       id: "google",
@@ -20,8 +28,9 @@ export function listConnectedAccountProviders(): ConnectedProvider[] {
     {
       id: "meta",
       label: "Meta / Instagram",
-      status: "unavailable",
-      connectable: false,
+      // Never claim connected here without a real account row — UI uses ig-data for that.
+      status: metaConnectable ? "disconnected" : "unavailable",
+      connectable: metaConnectable,
     },
     {
       id: "whatsapp",

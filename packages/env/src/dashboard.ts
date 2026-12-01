@@ -23,6 +23,17 @@ const serverSchema = clientSchema.extend({
   N8N_LEAD_WEBHOOK_SECRET: z.string().min(1).optional(),
   /** Optional ops fallback for HMAC ingest verification */
   LEAD_INGEST_SECRET: z.string().min(1).optional(),
+  /** Optional Meta / Instagram — fail closed when unset (SCRUM-14) */
+  META_APP_ID: z.string().min(1).optional(),
+  META_APP_SECRET: z.string().min(1).optional(),
+  META_WEBHOOK_VERIFY_TOKEN: z.string().min(1).optional(),
+  IG_TOKEN_ENCRYPTION_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/)
+    .optional(),
+  META_GRAPH_API_VERSION: z.string().min(1).optional(),
+  /** Human-set only after Meta App Review evidence — never invent */
+  META_APP_REVIEW_STATUS: z.enum(["pending", "approved"]).optional(),
 });
 
 export function dashboardClientEnv(source?: Record<string, string | undefined>) {

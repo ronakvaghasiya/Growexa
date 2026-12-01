@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
 import { Badge, Button, EmptyState, Input } from "@growexa/ui";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
+import {
+  IgAccountStatus,
+  IgAnalyticsPanel,
+  IgGateBanner,
+  IgRuleBuilder,
+  IgRulesList,
+  IgTemplatesForm,
+} from "@/components/instagram/ig-automation-panels";
 import { isN8nConfigured } from "@/lib/crm/automation";
 import { createIngestCredentialAction } from "@/lib/crm/leads-actions";
+import { loadIgAutomationWorkspace } from "@/lib/instagram/ig-data";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Automation" };
@@ -12,18 +21,51 @@ export default async function AutomationPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireDashboardWorkspace("/app/automation");
+  const workspace = await requireDashboardWorkspace("/app/automation");
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : null;
   const n8nReady = isN8nConfigured();
+  const ig = await loadIgAutomationWorkspace(workspace.active.organizationId);
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="Automation"
-        description="Signed lead ingest + permitted n8n workflows. No fake “Connected to Instagram”."
+        description="Signed lead ingest, permitted n8n workflows, and Meta-gated Instagram scaffolding. No fake live IG connection."
       />
       <ErrorBanner code={error} />
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">Instagram automation</h2>
+        <IgGateBanner gates={ig.gates} />
+        <IgAccountStatus accounts={ig.accounts} gates={ig.gates} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">Reply templates</h2>
+        <IgTemplatesForm />
+        {ig.templates.length > 0 ? (
+          <ul className="divide-y divide-border border-y border-border text-sm">
+            {ig.templates.map((t) => (
+              <li key={t.id} className="py-2">
+                <span className="font-medium">{t.name}</span>
+                <span className="text-ink-muted"> — {t.body}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">Rule builder</h2>
+        <IgRuleBuilder templates={ig.templates} />
+        <IgRulesList rules={ig.rules} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">Instagram analytics</h2>
+        <IgAnalyticsPanel analytics={ig.analytics} />
+      </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Lead ingest webhook</h2>
