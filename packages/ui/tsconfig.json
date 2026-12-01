@@ -1,0 +1,9 @@
+{
+  "extends": "@growexa/typescript-config/react-library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": ["src", "tailwind.preset.ts"],
+  "exclude": ["src/**/*.test.ts", "node_modules"]
+}

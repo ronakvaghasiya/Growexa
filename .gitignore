@@ -69,6 +69,8 @@ web_modules/
 .env
 .env.*
 !.env.example
+!.env.*.example
+!**/.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -150,6 +152,16 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo
+
+# Local tooling / OS
+.DS_Store
+*.pem
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# n8n local overrides
+infra/n8n/.env
 
 # Nx (https://nx.dev/)
 .nx/cache

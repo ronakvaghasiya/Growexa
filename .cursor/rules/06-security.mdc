@@ -1,0 +1,12 @@
+---
+description: Auth, secrets, and webhook security
+globs: apps/**/middleware.ts,apps/**/app/api/**/*.{ts,tsx},**/auth/**/*.{ts,tsx},**/supabase/**/*
+alwaysApply: false
+---
+
+# Security
+
+- Least privilege; separate anon vs service-role keys.
+- Secrets only in env / secret stores — never in client bundles or Git.
+- Verify signed webhooks (HMAC) before side effects.
+- Add negative tests for unauthorized and cross-tenant access when touching auth.

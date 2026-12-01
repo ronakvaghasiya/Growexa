@@ -1,0 +1,12 @@
+---
+description: API and server-side conventions
+globs: apps/**/app/api/**/*.{ts,tsx},apps/**/server/**/*.{ts,tsx},packages/**/server/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Backend
+
+- Validate all inputs (Zod preferred).
+- Authorize on the server; never trust client role claims.
+- Prefer idempotent mutations for webhooks and retries.
+- Return safe error messages; log details server-side only.

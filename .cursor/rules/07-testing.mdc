@@ -1,0 +1,11 @@
+---
+description: Testing expectations
+globs: **/*.{test,spec}.{ts,tsx},**/tests/**/*,**/__tests__/**/*
+alwaysApply: false
+---
+
+# Testing
+
+- Prefer targeted unit/integration tests for the changed surface.
+- Run required lint/typecheck/build regression for affected packages.
+- Never fabricate passing results; report actual commands and outcomes.

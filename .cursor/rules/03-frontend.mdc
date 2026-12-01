@@ -1,0 +1,12 @@
+---
+description: Frontend and UI package conventions
+globs: apps/**/*.{tsx,ts,css},packages/ui/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# Frontend
+
+- Prefer `@growexa/ui` primitives and shared Tailwind tokens; no duplicate CSS systems.
+- Accessible by default: focus rings, keyboard operable controls, semantic HTML.
+- Responsive layouts; reuse provisional design tokens from `docs/DESIGN_SYSTEM.md`.
+- Cards only when they contain interaction; avoid decorative card sprawl.

@@ -1,0 +1,12 @@
+---
+description: Token-efficient agent working habits
+alwaysApply: true
+---
+
+# Token efficiency
+
+- Targeted search; inspect only files relevant to the current ticket.
+- Do not re-read unchanged context or dump large code blocks into chat.
+- No full-repo scans when a path is known.
+- Stop when acceptance criteria are met; report paths, checks, blockers briefly.
+- Never skip necessary security or integration checks just to save tokens.

@@ -1,0 +1,12 @@
+---
+description: Database and migration conventions
+globs: **/supabase/**/*,**/migrations/**/*,**/*schema*.{sql,ts}
+alwaysApply: false
+---
+
+# Database
+
+- Include tenant keys on tenant-owned rows.
+- Design for RLS; deny by default.
+- Index filter/join columns used by CRM lists.
+- Prefer reversible migrations; never edit applied migration history casually.

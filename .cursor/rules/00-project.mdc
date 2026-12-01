@@ -1,0 +1,14 @@
+---
+description: Growexa global project constraints
+alwaysApply: true
+---
+
+# Growexa project
+
+- Stack: pnpm + Turborepo; Next.js apps in `apps/website`, `apps/dashboard`, `apps/admin`; shared packages under `packages/`.
+- Work one ticket at a time; stop at acceptance criteria.
+- Reuse existing packages/components; avoid unrelated refactors and deps.
+- MVP bias: agency services + Lead CRM pilot; do not build marketplace/Meta scale features early.
+- Enforce tenant isolation mentally even before RLS lands; never invent cross-tenant access.
+- Never commit or print secrets (`.env`, service keys, tokens).
+- Design docs are provisional pending founder approval — align without fabricating approvals.
