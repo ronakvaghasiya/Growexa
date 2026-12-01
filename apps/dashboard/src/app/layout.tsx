@@ -1,15 +1,54 @@
 import type { Metadata } from "next";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { cookies } from "next/headers";
+import { ThemeProvider } from "@/components/theme-provider";
+import { parseThemePreference, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const sans = Source_Sans_3({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Growexa Dashboard",
-  description: "Customer dashboard shell",
+  title: {
+    default: "Growexa Dashboard",
+    template: "%s · Growexa",
+  },
+  description: "Agency Lead CRM and customer dashboard",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const themeBootScript = `
+(function(){
+  try {
+    var match = document.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]+)/);
+    var pref = match ? decodeURIComponent(match[1]) : "system";
+    var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  } catch (e) {}
+})();
+`;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const initialTheme = parseThemePreference(cookieStore.get(THEME_COOKIE)?.value);
+
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body>
+        <ThemeProvider initialTheme={initialTheme}>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

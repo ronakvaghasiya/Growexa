@@ -1,0 +1,232 @@
+import { can, type OrgMemberRole, type Permission, type Principal, type SelfServeRole } from "@growexa/auth";
+import { FEATURE_FLAGS, isFeatureEnabled } from "./feature-flags";
+
+export type NavItem = {
+  id: string;
+  label: string;
+  href: string;
+  /** Permission required to show + server-allow */
+  permission?: Permission;
+  /** Hide unless feature flag is on; when off, may still show as gated */
+  feature?: keyof typeof FEATURE_FLAGS;
+  /** Show locked affordance when feature is off */
+  gatedWhenDisabled?: boolean;
+  /** Only for these org types */
+  orgTypes?: SelfServeRole[];
+  /** Exclude these org types */
+  excludeOrgTypes?: SelfServeRole[];
+};
+
+const AGENCY_BUSINESS: SelfServeRole[] = ["agency", "business"];
+
+/** Primary sidebar inventory — filtered by membership + flags. */
+export const DASHBOARD_NAV: NavItem[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    href: "/app",
+    orgTypes: AGENCY_BUSINESS,
+  },
+  {
+    id: "leads",
+    label: "Leads",
+    href: "/app/leads",
+    permission: "leads:read",
+    orgTypes: AGENCY_BUSINESS,
+    feature: "leadCrmLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "pipeline",
+    label: "Pipeline",
+    href: "/app/pipeline",
+    permission: "leads:read",
+    orgTypes: AGENCY_BUSINESS,
+    feature: "leadCrmLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "follow-ups",
+    label: "Follow-ups",
+    href: "/app/follow-ups",
+    permission: "leads:read",
+    orgTypes: AGENCY_BUSINESS,
+    feature: "leadCrmLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "automation",
+    label: "Automation",
+    href: "/app/automation",
+    permission: "org:manage",
+    orgTypes: AGENCY_BUSINESS,
+    feature: "leadCrmLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "reports",
+    label: "Reports",
+    href: "/app/reports",
+    permission: "org:manage",
+    orgTypes: AGENCY_BUSINESS,
+    feature: "leadCrmLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "clients",
+    label: "Clients",
+    href: "/app/clients",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "creator-overview",
+    label: "Overview",
+    href: "/app/creator",
+    orgTypes: ["creator"],
+  },
+  {
+    id: "creator-studio",
+    label: "AI Studio",
+    href: "/app/creator/studio",
+    orgTypes: ["creator"],
+    feature: "creatorLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "creator-collabs",
+    label: "Collaborations",
+    href: "/app/creator/collabs",
+    orgTypes: ["creator"],
+    feature: "creatorLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "creator-automation",
+    label: "Automation",
+    href: "/app/creator/automation",
+    orgTypes: ["creator"],
+    feature: "creatorLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "brand-overview",
+    label: "Campaigns",
+    href: "/app/brand",
+    orgTypes: ["brand"],
+  },
+  {
+    id: "brand-discover",
+    label: "Discover",
+    href: "/app/brand/creators",
+    orgTypes: ["brand"],
+    feature: "brandLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "brand-media",
+    label: "Media",
+    href: "/app/brand/media",
+    orgTypes: ["brand"],
+    feature: "brandLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "brand-approvals",
+    label: "Approvals",
+    href: "/app/brand/approvals",
+    orgTypes: ["brand"],
+    feature: "brandLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    href: "/app/settings/profile",
+  },
+];
+
+export type VisibleNavItem = NavItem & { locked: boolean };
+
+export function buildPrincipal(input: {
+  orgRole: OrgMemberRole | null;
+  selfServeRole: SelfServeRole | null;
+  emailVerified: boolean;
+}): Principal {
+  return {
+    kind: "user",
+    orgRole: input.orgRole,
+    selfServeRole: input.selfServeRole,
+    platformRole: null,
+    emailVerified: input.emailVerified,
+    mfaAal: null,
+  };
+}
+
+export function filterNavForWorkspace(input: {
+  orgType: SelfServeRole;
+  orgRole: OrgMemberRole;
+  emailVerified: boolean;
+}): VisibleNavItem[] {
+  const principal = buildPrincipal({
+    orgRole: input.orgRole,
+    selfServeRole: input.orgType,
+    emailVerified: input.emailVerified,
+  });
+
+  return DASHBOARD_NAV.flatMap((item) => {
+    if (item.orgTypes && !item.orgTypes.includes(input.orgType)) return [];
+    if (item.excludeOrgTypes?.includes(input.orgType)) return [];
+    if (item.permission && !can(principal, item.permission)) return [];
+
+    const locked = Boolean(item.feature && !isFeatureEnabled(item.feature));
+    if (locked && !item.gatedWhenDisabled && item.feature) return [];
+
+    return [{ ...item, locked }];
+  });
+}
+
+/** Server-side route gate — deny paths the role must not reach. */
+export function canAccessPath(
+  pathname: string,
+  ctx: { orgType: SelfServeRole; orgRole: OrgMemberRole; emailVerified: boolean },
+): boolean {
+  const principal = buildPrincipal({
+    orgRole: ctx.orgRole,
+    selfServeRole: ctx.orgType,
+    emailVerified: ctx.emailVerified,
+  });
+
+  if (pathname.startsWith("/app/creator")) {
+    return ctx.orgType === "creator";
+  }
+  if (pathname.startsWith("/app/brand")) {
+    return ctx.orgType === "brand";
+  }
+  if (pathname.startsWith("/app/clients")) {
+    return ctx.orgType === "agency" && can(principal, "org:manage");
+  }
+  if (
+    pathname.startsWith("/app/leads") ||
+    pathname.startsWith("/app/pipeline") ||
+    pathname.startsWith("/app/follow-ups")
+  ) {
+    return (
+      (ctx.orgType === "agency" || ctx.orgType === "business") && can(principal, "leads:read")
+    );
+  }
+  if (pathname.startsWith("/app/automation") || pathname.startsWith("/app/reports")) {
+    return (
+      (ctx.orgType === "agency" || ctx.orgType === "business") && can(principal, "org:manage")
+    );
+  }
+  if (pathname.startsWith("/app/settings") || pathname === "/app/notifications") {
+    return true;
+  }
+  if (pathname === "/app" || pathname === "/app/") {
+    return ctx.orgType === "agency" || ctx.orgType === "business";
+  }
+  return true;
+}

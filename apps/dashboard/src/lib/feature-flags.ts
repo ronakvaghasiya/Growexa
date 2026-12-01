@@ -1,0 +1,39 @@
+import type { SelfServeRole } from "@growexa/auth";
+
+/**
+ * Explicit feature gates for dashboard chrome.
+ * Live integrations stay off until their epics + approvals land.
+ */
+export const FEATURE_FLAGS = {
+  /** Creator AI Studio / collabs / earnings — deferred post-pilot */
+  creatorLive: false,
+  /** Brand campaigns / discovery / media — deferred */
+  brandLive: false,
+  /** Agency multi-client CRM table — schema not shipped yet */
+  agencyClientsLive: false,
+  /** Lead CRM list/detail mutations — SCRUM-12 */
+  leadCrmLive: false,
+  /** In-app notifications persistence */
+  notificationsBackend: false,
+  /** Billing / entitlements service */
+  billingLive: false,
+  /** OAuth connected accounts (Meta, etc.) */
+  oauthConnectionsLive: false,
+} as const;
+
+export type FeatureFlag = keyof typeof FEATURE_FLAGS;
+
+export function isFeatureEnabled(flag: FeatureFlag): boolean {
+  return FEATURE_FLAGS[flag];
+}
+
+/** Org types deferred from MVP primary chrome unless explicitly enabled. */
+export function isDeferredOrgType(orgType: SelfServeRole): boolean {
+  return orgType === "creator" || orgType === "brand";
+}
+
+export function defaultHomePath(orgType: SelfServeRole): string {
+  if (orgType === "creator") return "/app/creator";
+  if (orgType === "brand") return "/app/brand";
+  return "/app";
+}

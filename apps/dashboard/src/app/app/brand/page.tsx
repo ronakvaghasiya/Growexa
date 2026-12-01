@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { Stack } from "@growexa/ui";
+import { GatedPanel, OverviewSection } from "@/components/gated-panel";
+import { EntryLink } from "@/components/overview-cards";
+import { isFeatureEnabled } from "@/lib/feature-flags";
+import { requireDashboardWorkspace } from "@/lib/workspace";
+
+export const metadata: Metadata = { title: "Brand overview" };
+
+export default async function BrandOverviewPage() {
+  await requireDashboardWorkspace("/app/brand");
+  const live = isFeatureEnabled("brandLive");
+
+  return (
+    <Stack className="gap-8">
+      <div>
+        <h1 className="font-display text-2xl font-semibold">Brand overview</h1>
+        <p className="mt-1 text-sm text-ink-muted">
+          Campaign, discovery, spend, and media booking — deferred after agency Lead CRM pilots.
+        </p>
+      </div>
+
+      <GatedPanel
+        title="Brand tools ship after agency Lead CRM pilots"
+        description="Campaign CTAs stay gated until campaign services exist. Tenant-scoped metrics only — none fabricated."
+      />
+
+      <OverviewSection title="Campaign & media">
+        <div className="divide-y divide-border border-y border-border">
+          <EntryLink
+            href="/app/brand"
+            title="Campaign overview"
+            description="Budget / status / approval patterns are future UI only."
+            locked={!live}
+          />
+          <EntryLink
+            href="/app/brand/creators"
+            title="Creator discovery"
+            description="Marketplace discovery gated."
+            locked={!live}
+          />
+          <EntryLink
+            href="/app/brand/media"
+            title="Media booking"
+            description="Regional media marketplace deferred."
+            locked={!live}
+          />
+          <EntryLink
+            href="/app/brand/approvals"
+            title="Approvals"
+            description="Approval workflow not enabled."
+            locked={!live}
+          />
+        </div>
+      </OverviewSection>
+    </Stack>
+  );
+}

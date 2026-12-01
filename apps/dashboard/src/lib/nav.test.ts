@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { canAccessPath, filterNavForWorkspace } from "./nav";
+
+test("agency member sees leads but not clients", () => {
+  const nav = filterNavForWorkspace({
+    orgType: "agency",
+    orgRole: "member",
+    emailVerified: true,
+  });
+  const ids = nav.map((n) => n.id);
+  assert.ok(ids.includes("leads"));
+  assert.ok(ids.includes("overview"));
+  assert.ok(!ids.includes("clients"));
+  assert.ok(!ids.includes("creator-overview"));
+  const leads = nav.find((n) => n.id === "leads");
+  assert.equal(leads?.locked, true);
+});
+
+test("agency admin sees clients locked until feature on", () => {
+  const nav = filterNavForWorkspace({
+    orgType: "agency",
+    orgRole: "admin",
+    emailVerified: true,
+  });
+  const clients = nav.find((n) => n.id === "clients");
+  assert.ok(clients);
+  assert.equal(clients?.locked, true);
+});
+
+test("creator nav excludes lead CRM", () => {
+  const nav = filterNavForWorkspace({
+    orgType: "creator",
+    orgRole: "owner",
+    emailVerified: true,
+  });
+  const ids = nav.map((n) => n.id);
+  assert.ok(ids.includes("creator-overview"));
+  assert.ok(ids.includes("creator-studio"));
+  assert.ok(!ids.includes("leads"));
+  assert.equal(nav.find((n) => n.id === "creator-studio")?.locked, true);
+});
+
+test("brand cannot access creator routes", () => {
+  assert.equal(
+    canAccessPath("/app/creator", {
+      orgType: "brand",
+      orgRole: "owner",
+      emailVerified: true,
+    }),
+    false,
+  );
+  assert.equal(
+    canAccessPath("/app/brand", {
+      orgType: "brand",
+      orgRole: "owner",
+      emailVerified: true,
+    }),
+    true,
+  );
+});
+
+test("business member denied automation manage routes", () => {
+  assert.equal(
+    canAccessPath("/app/automation", {
+      orgType: "business",
+      orgRole: "member",
+      emailVerified: true,
+    }),
+    false,
+  );
+  assert.equal(
+    canAccessPath("/app/leads", {
+      orgType: "business",
+      orgRole: "member",
+      emailVerified: true,
+    }),
+    true,
+  );
+});
+
+test("unverified principal still filtered by permission helper via empty manage", () => {
+  const nav = filterNavForWorkspace({
+    orgType: "agency",
+    orgRole: "admin",
+    emailVerified: false,
+  });
+  assert.ok(!nav.some((n) => n.id === "clients"));
+});
