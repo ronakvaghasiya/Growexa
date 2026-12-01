@@ -4,8 +4,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-12 — AI Lead Management & CRM (**In Progress** → shipping)
+- **Epic:** SCRUM-12 — AI Lead Management & CRM (**Done**)
 - **Also open:** SCRUM-8 — Database & Authentication (**In Progress** — blocked children need Docker + human keys)
+- **Next (board order):** SCRUM-13 — AI Studio (p1; confirm vs MVP bias before starting)
 - **MVP bias:** Agency services + Lead CRM pilot (locked)
 
 ## Decisions (active)
@@ -38,6 +39,5 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Apply `20251201230000_lead_crm.sql` when Supabase/Docker available
-- Human unblocks SCRUM-8 secrets; optional AI/email/n8n keys for gated features
-- Next epic after SCRUM-12 close (see board)
+- Confirm whether to start **SCRUM-13 — AI Studio** or skip to a higher-MVP epic
+- Parallel: human unblocks SCRUM-8 secrets/Docker; apply `20251201230000_lead_crm.sql`
