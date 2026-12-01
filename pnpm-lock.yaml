@@ -29,6 +29,9 @@ importers:
       '@growexa/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@growexa/security':
+        specifier: workspace:*
+        version: link:../../packages/security
       '@growexa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -84,6 +87,9 @@ importers:
       '@growexa/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@growexa/security':
+        specifier: workspace:*
+        version: link:../../packages/security
       '@growexa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -136,6 +142,9 @@ importers:
       '@growexa/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@growexa/security':
+        specifier: workspace:*
+        version: link:../../packages/security
       '@growexa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -266,6 +275,31 @@ importers:
       typescript-eslint:
         specifier: ^8.18.1
         version: 8.74.0(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
+
+  packages/security:
+    dependencies:
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      '@growexa/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@growexa/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.7
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@1.21.7)
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
 
   packages/typescript-config: {}
 

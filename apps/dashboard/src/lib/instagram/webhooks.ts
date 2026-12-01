@@ -1,5 +1,12 @@
-import { hmacSha256Hex, safeEqualHex, sha256Hex } from "./crypto";
+import { sha256Hex } from "@growexa/security/crypto";
+import {
+  decideWebhookIngest,
+  verifyMetaSignature,
+  type WebhookIngestDecision,
+} from "@growexa/security/webhooks";
 import { isMetaWebhookVerifyConfigured, type MetaEnv } from "./gates";
+
+export { verifyMetaSignature };
 
 export type WebhookChallengeResult =
   | { ok: true; challenge: string }
@@ -28,21 +35,7 @@ export function verifyWebhookChallenge(
   return { ok: true, challenge: query.challenge };
 }
 
-/** Meta `X-Hub-Signature-256: sha256=<hex>` */
-export function verifyMetaSignature(input: {
-  appSecret: string;
-  rawBody: string | Buffer;
-  signatureHeader: string | null;
-}): boolean {
-  if (!input.signatureHeader) return false;
-  const provided = input.signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
-  const expected = hmacSha256Hex(input.appSecret, input.rawBody).toLowerCase();
-  return safeEqualHex(provided, expected);
-}
-
-export type IngestDecision =
-  | { ok: true; status: "accepted" | "duplicate"; providerEventId: string; requestHash: string }
-  | { ok: false; errorCode: string; status: number };
+export type IngestDecision = WebhookIngestDecision;
 
 export function ingestWebhookEvent(input: {
   rawBody: string;
@@ -51,25 +44,7 @@ export function ingestWebhookEvent(input: {
   providerEventId: string | null;
   alreadySeen: boolean;
 }): IngestDecision {
-  if (!input.appSecret) {
-    return { ok: false, errorCode: "meta_unconfigured", status: 503 };
-  }
-  if (!verifyMetaSignature({
-    appSecret: input.appSecret,
-    rawBody: input.rawBody,
-    signatureHeader: input.signatureHeader,
-  })) {
-    return { ok: false, errorCode: "invalid_signature", status: 401 };
-  }
-  const requestHash = sha256Hex(input.rawBody);
-  const providerEventId = input.providerEventId?.trim();
-  if (!providerEventId) {
-    return { ok: false, errorCode: "missing_event_id", status: 400 };
-  }
-  if (input.alreadySeen) {
-    return { ok: true, status: "duplicate", providerEventId, requestHash };
-  }
-  return { ok: true, status: "accepted", providerEventId, requestHash };
+  return decideWebhookIngest(input);
 }
 
 export type NormalizedIgEvent =

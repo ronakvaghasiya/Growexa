@@ -1,6 +1,10 @@
 import { createServiceRoleClient } from "@growexa/auth/supabase/server";
 import { scoreLead } from "@/lib/crm/lead-scoring";
-import { takeRateLimitToken } from "@/lib/crm/rate-limit";
+import {
+  rateLimitHeaders,
+  rateLimitKey,
+  takeRateLimitToken,
+} from "@/lib/crm/rate-limit";
 import {
   sha256Hex,
   validateIngestPayload,
@@ -115,13 +119,21 @@ export async function POST(request: Request) {
   }
 
   const limit = matched.rate_limit_per_minute ?? 60;
-  const rl = takeRateLimitToken(`ingest:${orgId}:${matched.id}`, limit);
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    null;
+  const rl = takeRateLimitToken(
+    rateLimitKey({
+      scope: "lead-ingest",
+      organizationId: orgId,
+      credentialId: matched.id,
+      ip: clientIp,
+    }),
+    limit,
+  );
   if (!rl.allowed) {
-    return json(
-      { ok: false, error: "rate_limited" },
-      429,
-      { "Retry-After": String(Math.ceil((rl.resetAt - Date.now()) / 1000)) },
-    );
+    return json({ ok: false, error: "rate_limited" }, 429, rateLimitHeaders(rl));
   }
 
   const requestHash = sha256Hex(bodyText);

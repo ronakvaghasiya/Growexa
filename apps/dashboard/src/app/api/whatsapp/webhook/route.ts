@@ -1,4 +1,5 @@
 import { createServiceRoleClient } from "@growexa/auth/supabase/server";
+import { rateLimitKey, rateLimitedJsonResponse, takeRateLimitToken } from "@growexa/security/rate-limit";
 import { evaluateWhatsAppGates } from "@/lib/whatsapp/gates";
 import {
   ingestWebhookEvent,
@@ -30,6 +31,18 @@ export async function POST(request: Request) {
   const gates = evaluateWhatsAppGates();
   if (!gates.appConfigured) {
     return Response.json({ ok: false, error: "meta_unconfigured" }, { status: 503 });
+  }
+
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  const rl = takeRateLimitToken(
+    rateLimitKey({ scope: "wa-webhook", ip: clientIp }),
+    120,
+  );
+  if (!rl.allowed) {
+    return rateLimitedJsonResponse(rl);
   }
 
   const rawBody = await request.text();

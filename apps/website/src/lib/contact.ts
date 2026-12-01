@@ -1,5 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { rateLimitKey, takeRateLimitToken } from "@growexa/security/rate-limit";
+import {
+  defaultOptionalConsentChecked,
+  recordConsent,
+} from "@growexa/security/privacy";
 
 export type ContactIntent = "pilot" | "demo" | "waitlist" | "services" | "general";
 export type ContactSegment = "agency" | "business" | "creator" | "brand" | "other";
@@ -72,6 +77,9 @@ async function writeStore(rows: StoredEnquiry[]): Promise<void> {
   await writeFile(file, `${JSON.stringify(rows, null, 2)}\n`, "utf8");
 }
 
+/** Exported for UI — optional marketing must stay unchecked by default. */
+export const optionalMarketingConsentDefault = defaultOptionalConsentChecked();
+
 export async function submitContact(payload: ContactPayload): Promise<ContactResult> {
   // Spam honeypot
   if (payload.companyWebsite && payload.companyWebsite.trim().length > 0) {
@@ -91,6 +99,29 @@ export async function submitContact(payload: ContactPayload): Promise<ContactRes
     message: payload.message.trim(),
     companyWebsite: undefined,
   };
+
+  const rl = takeRateLimitToken(
+    rateLimitKey({ scope: "contact", userId: normalized.email }),
+    5,
+    15 * 60 * 1000,
+  );
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: "Too many enquiries from this email. Please wait before trying again.",
+    };
+  }
+
+  // Required contact consent only — records versioned evidence; no optional precheck.
+  recordConsent({
+    organizationId: process.env.CONTACT_CRM_ORG_ID?.trim() || "public-website",
+    subjectId: normalized.email,
+    purpose: "product_updates",
+    granted: true,
+    policyVersion: "privacy-draft-2026-12-01",
+    source: "website_contact",
+    evidence: "required_enquiry_consent",
+  });
 
   const existing = await readStore();
   const now = Date.now();

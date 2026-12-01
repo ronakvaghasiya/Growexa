@@ -188,8 +188,22 @@ Sources:
 
 ---
 
+## Part D — Commercial licensing refresh (SCRUM-270)
+
+| Check | Result | Type |
+| --- | --- | --- |
+| n8n Community/SUL review | Unchanged — Modes A/B preferred; Mode D blocked | Verified (public docs) + **B-N8N-1** |
+| Third-party n8n templates in repo | Still **none** | Repo fact (2026-12-01) |
+| Dependency licenses | Workspace packages `UNLICENSED` private; npm deps via lockfile — full SPDX inventory not yet generated | Repo fact |
+| Replace unlicensed components | N/A — no unlicensed templates present | Repo fact |
+
+**SCRUM-270 acceptance:** written rights evidence **or** blocked status — **blocked on B-N8N-1** (email license@n8n.io) and optional SPDX pass before public distribution. No invented approvals.
+
+---
+
 ## Change log
 
 | Date | Change |
 | --- | --- |
 | 2026-12-01 | Initial compliance pack for SCRUM-29/30/31 |
+| 2026-12-01 | SCRUM-270 licensing refresh + Part D |

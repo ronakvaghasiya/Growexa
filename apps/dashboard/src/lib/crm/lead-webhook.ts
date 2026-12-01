@@ -1,33 +1,19 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { hmacSha256Hex, sha256Hex } from "@growexa/security/crypto";
+import { verifyHmacSha256Signature } from "@growexa/security/webhooks";
 
-export function sha256Hex(value: string): string {
-  return createHash("sha256").update(value, "utf8").digest("hex");
-}
-
-export function hmacSha256Hex(secret: string, body: string): string {
-  return createHmac("sha256", secret).update(body, "utf8").digest("hex");
-}
-
-export function safeEqualHex(a: string, b: string): boolean {
-  try {
-    const ba = Buffer.from(a, "hex");
-    const bb = Buffer.from(b, "hex");
-    if (ba.length !== bb.length || ba.length === 0) return false;
-    return timingSafeEqual(ba, bb);
-  } catch {
-    return false;
-  }
-}
+export { hmacSha256Hex, sha256Hex };
 
 export function verifyIngestSignature(input: {
   secret: string;
   body: string;
   signatureHeader: string | null;
 }): boolean {
-  if (!input.signatureHeader) return false;
-  const provided = input.signatureHeader.replace(/^sha256=/i, "").trim().toLowerCase();
-  const expected = hmacSha256Hex(input.secret, input.body).toLowerCase();
-  return safeEqualHex(provided, expected);
+  return verifyHmacSha256Signature({
+    secret: input.secret,
+    rawBody: input.body,
+    signatureHeader: input.signatureHeader,
+    prefix: "sha256=",
+  });
 }
 
 export type IngestPayload = {
