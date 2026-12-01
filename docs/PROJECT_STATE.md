@@ -4,8 +4,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-7 — Project Architecture & Setup
-- **Focus:** Monorepo + three app shells + shared UI/env/rules/CI
+- **Epic:** SCRUM-7 — Project Architecture & Setup (**Done** — commit `54cd4f6`)
+- **Focus:** Next up SCRUM-8 Database & Authentication
 - **MVP bias:** Agency services + Lead CRM pilot (locked)
 
 ## Decisions (active)
@@ -23,5 +23,4 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Complete SCRUM-7 verification and Done transitions where AC met
-- Next epic: **SCRUM-8 — Database & Authentication**
+- Start epic **SCRUM-8 — Database & Authentication** (incl. Supabase project provisioning)
