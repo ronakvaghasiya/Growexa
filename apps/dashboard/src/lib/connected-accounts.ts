@@ -1,4 +1,5 @@
 import { evaluateMetaGates } from "./instagram/gates";
+import { evaluateWhatsAppGates } from "./whatsapp/gates";
 import { isFeatureEnabled } from "./feature-flags";
 
 export type ConnectedProvider = {
@@ -12,11 +13,17 @@ export type ConnectedProvider = {
 export function listConnectedAccountProviders(): ConnectedProvider[] {
   const live = isFeatureEnabled("oauthConnectionsLive");
   const metaGates = evaluateMetaGates();
+  const waGates = evaluateWhatsAppGates();
   const metaConnectable =
     isFeatureEnabled("instagramAutomationLive") &&
     metaGates.appConfigured &&
     metaGates.encryptionConfigured &&
     metaGates.reviewApproved;
+  const waConnectable =
+    isFeatureEnabled("whatsappAutomationLive") &&
+    waGates.appConfigured &&
+    waGates.encryptionConfigured &&
+    waGates.reviewApproved;
 
   return [
     {
@@ -35,8 +42,8 @@ export function listConnectedAccountProviders(): ConnectedProvider[] {
     {
       id: "whatsapp",
       label: "WhatsApp Business",
-      status: "unavailable",
-      connectable: false,
+      status: waConnectable ? "disconnected" : "unavailable",
+      connectable: waConnectable,
     },
   ];
 }

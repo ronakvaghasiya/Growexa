@@ -9,9 +9,20 @@ import {
   IgRulesList,
   IgTemplatesForm,
 } from "@/components/instagram/ig-automation-panels";
+import {
+  WaAccountStatus,
+  WaAnalyticsPanel,
+  WaConsentForm,
+  WaGateBanner,
+  WaInboxPanel,
+  WaKnowledgeForm,
+  WaTemplatesForm,
+  WaTemplatesList,
+} from "@/components/whatsapp/wa-automation-panels";
 import { isN8nConfigured } from "@/lib/crm/automation";
 import { createIngestCredentialAction } from "@/lib/crm/leads-actions";
 import { loadIgAutomationWorkspace } from "@/lib/instagram/ig-data";
+import { loadWaAutomationWorkspace } from "@/lib/whatsapp/wa-data";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Automation" };
@@ -25,13 +36,16 @@ export default async function AutomationPage({
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : null;
   const n8nReady = isN8nConfigured();
-  const ig = await loadIgAutomationWorkspace(workspace.active.organizationId);
+  const [ig, wa] = await Promise.all([
+    loadIgAutomationWorkspace(workspace.active.organizationId),
+    loadWaAutomationWorkspace(workspace.active.organizationId),
+  ]);
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="Automation"
-        description="Signed lead ingest, permitted n8n workflows, and Meta-gated Instagram scaffolding. No fake live IG connection."
+        description="Signed lead ingest, permitted n8n workflows, and Meta-gated Instagram / WhatsApp scaffolding. No fake live messaging."
       />
       <ErrorBanner code={error} />
 
@@ -65,6 +79,38 @@ export default async function AutomationPage({
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Instagram analytics</h2>
         <IgAnalyticsPanel analytics={ig.analytics} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">WhatsApp automation</h2>
+        <WaGateBanner gates={wa.gates} />
+        <WaAccountStatus accounts={wa.accounts} gates={wa.gates} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">WhatsApp inbox</h2>
+        <WaInboxPanel conversations={wa.conversations} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">WhatsApp templates</h2>
+        <WaTemplatesForm />
+        <WaTemplatesList templates={wa.templates} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">WhatsApp knowledge base</h2>
+        <WaKnowledgeForm docs={wa.knowledgeDocs} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">WhatsApp consent</h2>
+        <WaConsentForm />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">WhatsApp analytics</h2>
+        <WaAnalyticsPanel analytics={wa.analytics} />
       </section>
 
       <section className="space-y-3">
