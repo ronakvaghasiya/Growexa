@@ -5,8 +5,10 @@ import type { SelfServeRole } from "@growexa/auth";
  * Live integrations stay off until their epics + approvals land.
  */
 export const FEATURE_FLAGS = {
-  /** Creator AI Studio / collabs / earnings — deferred post-pilot */
+  /** Creator collabs / automation / earnings chrome — still deferred */
   creatorLive: false,
+  /** AI Studio tools — SCRUM-13 (founder-confirmed despite MVP bias) */
+  aiStudioLive: true,
   /** Brand campaigns / discovery / media — deferred */
   brandLive: false,
   /** Agency multi-client CRM table — schema not shipped yet */

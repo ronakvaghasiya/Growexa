@@ -38,7 +38,8 @@ test("creator nav excludes lead CRM", () => {
   assert.ok(ids.includes("creator-overview"));
   assert.ok(ids.includes("creator-studio"));
   assert.ok(!ids.includes("leads"));
-  assert.equal(nav.find((n) => n.id === "creator-studio")?.locked, true);
+  assert.equal(nav.find((n) => n.id === "creator-studio")?.locked, false);
+  assert.equal(nav.find((n) => n.id === "creator-collabs")?.locked, true);
 });
 
 test("brand cannot access creator routes", () => {

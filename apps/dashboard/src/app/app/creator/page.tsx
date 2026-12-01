@@ -10,28 +10,32 @@ export const metadata: Metadata = { title: "Creator overview" };
 export default async function CreatorOverviewPage() {
   await requireDashboardWorkspace("/app/creator");
   const live = isFeatureEnabled("creatorLive");
+  const studioLive = isFeatureEnabled("aiStudioLive");
 
   return (
     <Stack className="gap-8">
       <div>
         <h1 className="font-display text-2xl font-semibold">Creator overview</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Creator workspace is not in the current pilot. No fabricated follower or earnings metrics.
+          Collaborations, automation, and earnings stay gated. AI Studio is available when keys and
+          credits are configured — no fabricated follower metrics.
         </p>
       </div>
 
-      <GatedPanel
-        title="Creator workspace not in current pilot"
-        description="Talk to Growexa about Lead CRM for inquiry tracking. AI Studio, collaborations, automation, and earnings stay gated until post-pilot approval."
-      />
+      {!studioLive ? (
+        <GatedPanel
+          title="Creator workspace not in current pilot"
+          description="Talk to Growexa about Lead CRM for inquiry tracking. Creator surfaces stay gated until approval."
+        />
+      ) : null}
 
       <OverviewSection title="Entry points">
         <div className="divide-y divide-border border-y border-border">
           <EntryLink
             href="/app/creator/studio"
             title="AI Studio"
-            description="Out of MVP — cost and scope gated."
-            locked={!live}
+            description="Gated generation tools — live model calls require OPENAI_API_KEY and credits."
+            locked={!studioLive}
           />
           <EntryLink
             href="/app/creator/collabs"

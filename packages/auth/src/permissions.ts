@@ -6,6 +6,8 @@ export type Permission =
   | "leads:delete"
   | "campaigns:read"
   | "campaigns:write"
+  | "studio:read"
+  | "studio:generate"
   | "org:manage"
   | "members:manage"
   | "admin:access"
@@ -22,6 +24,8 @@ const ORG_MATRIX: Record<OrgMemberRole, ReadonlySet<Permission>> = {
     "leads:delete",
     "campaigns:read",
     "campaigns:write",
+    "studio:read",
+    "studio:generate",
     "org:manage",
     "members:manage",
   ]),
@@ -31,10 +35,19 @@ const ORG_MATRIX: Record<OrgMemberRole, ReadonlySet<Permission>> = {
     "leads:delete",
     "campaigns:read",
     "campaigns:write",
+    "studio:read",
+    "studio:generate",
     "org:manage",
     "members:manage",
   ]),
-  member: new Set(["leads:read", "leads:write", "campaigns:read", "campaigns:write"]),
+  member: new Set([
+    "leads:read",
+    "leads:write",
+    "campaigns:read",
+    "campaigns:write",
+    "studio:read",
+    "studio:generate",
+  ]),
 };
 
 /** Default deny. No client-supplied role escalation — principal is server-derived only. */
@@ -59,6 +72,8 @@ export function permissionsFor(principal: Principal): Permission[] {
     "leads:delete",
     "campaigns:read",
     "campaigns:write",
+    "studio:read",
+    "studio:generate",
     "org:manage",
     "members:manage",
     "admin:access",

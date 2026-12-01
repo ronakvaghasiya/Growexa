@@ -92,7 +92,8 @@ export const DASHBOARD_NAV: NavItem[] = [
     label: "AI Studio",
     href: "/app/creator/studio",
     orgTypes: ["creator"],
-    feature: "creatorLive",
+    permission: "studio:read",
+    feature: "aiStudioLive",
     gatedWhenDisabled: true,
   },
   {

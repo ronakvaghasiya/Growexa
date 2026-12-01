@@ -27,6 +27,8 @@ test("member can read/write leads but not delete or manage org", () => {
   assert.equal(can(memberVerified, "leads:write"), true);
   assert.equal(can(memberVerified, "leads:delete"), false);
   assert.equal(can(memberVerified, "org:manage"), false);
+  assert.equal(can(memberVerified, "studio:read"), true);
+  assert.equal(can(memberVerified, "studio:generate"), true);
 });
 
 test("owner has manage permissions", () => {
