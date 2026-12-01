@@ -166,6 +166,7 @@ export function ContactForm() {
               type="checkbox"
               name="consent"
               value="yes"
+              required
               className="mt-1 h-[18px] w-[18px] accent-[var(--color-brand)]"
               aria-invalid={!!fieldErrors.consent}
               aria-describedby={fieldErrors.consent ? "consent-error" : undefined}

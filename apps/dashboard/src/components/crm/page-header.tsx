@@ -1,0 +1,55 @@
+import type { ReactNode } from "react";
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 className="font-display text-2xl font-semibold text-ink">{title}</h1>
+        {description ? <p className="mt-1 text-sm text-ink-muted">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+const ERROR_COPY: Record<string, string> = {
+  validation: "Check the highlighted fields and try again.",
+  forbidden: "You do not have permission for that action.",
+  not_found: "Lead not found in this workspace.",
+  invalid_transition: "That stage change is not allowed.",
+  invalid_status: "Unknown stage.",
+  invalid_assignee: "Assignee must be an active workspace member.",
+  assign_conflict: "Lead changed concurrently — refresh and retry.",
+  create_failed: "Could not create lead (database unavailable or denied).",
+  update_failed: "Could not save lead.",
+  supabase_unconfigured: "Supabase is not configured in this environment.",
+  ai_gated: "AI qualification is gated until OPENAI_API_KEY is set.",
+  email_gated: "Follow-up email is gated until RESEND_API_KEY is set.",
+  no_email: "Lead has no email address.",
+  duplicate_reminder: "Identical follow-up reminder already exists.",
+  csv_empty: "CSV had no valid rows.",
+  all_duplicates: "All CSV rows were duplicates for this tenant.",
+  import_failed: "CSV import failed.",
+  secret_too_short: "Ingest secret must be at least 16 characters.",
+};
+
+export function ErrorBanner({ code }: { code: string | null | undefined }) {
+  if (!code) return null;
+  const message = ERROR_COPY[code] ?? `Action failed (${code}).`;
+  return (
+    <div
+      role="alert"
+      className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
+    >
+      {message}
+    </div>
+  );
+}

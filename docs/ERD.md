@@ -24,6 +24,12 @@ profiles ───────────────────────�
 organizations ◄── organization_memberships
    │
    ├── leads (organization_id tenant key)
+   │     ├── lead_activities (append-only)
+   │     ├── lead_follow_ups
+   │     ├── lead_assignments
+   │     └── lead_email_deliveries
+   ├── lead_ingest_credentials / lead_ingest_receipts
+   ├── ai_usage_events / automation_dispatches
    ├── campaigns (organization_id)
    ├── creators (organization_id)
    └── audit_logs (organization_id nullable)
@@ -60,6 +66,8 @@ platform_admins (user_id)  — separate from org roles; never self-serve
 4. `20251201120300_crm_and_audit.sql`
 5. `20251201120400_rls_policies.sql`
 6. `20251201120500_onboarding_rpc.sql`
+7. `20251201220000_admin_panel.sql`
+8. `20251201230000_lead_crm.sql`
 
 ## Constraints & indexes (highlights)
 

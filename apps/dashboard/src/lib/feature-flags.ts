@@ -11,8 +11,8 @@ export const FEATURE_FLAGS = {
   brandLive: false,
   /** Agency multi-client CRM table — schema not shipped yet */
   agencyClientsLive: false,
-  /** Lead CRM list/detail mutations — SCRUM-12 */
-  leadCrmLive: false,
+  /** Lead CRM list/detail/pipeline/follow-ups — SCRUM-12 */
+  leadCrmLive: true,
   /** In-app notifications persistence */
   notificationsBackend: false,
   /** Billing / entitlements service */

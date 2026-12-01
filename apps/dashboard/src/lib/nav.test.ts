@@ -14,7 +14,7 @@ test("agency member sees leads but not clients", () => {
   assert.ok(!ids.includes("clients"));
   assert.ok(!ids.includes("creator-overview"));
   const leads = nav.find((n) => n.id === "leads");
-  assert.equal(leads?.locked, true);
+  assert.equal(leads?.locked, false);
 });
 
 test("agency admin sees clients locked until feature on", () => {

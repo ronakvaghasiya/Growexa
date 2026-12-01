@@ -12,6 +12,17 @@ const serverSchema = clientSchema.extend({
   GROWEXA_ENV: z.enum(["development", "test", "staging", "production"]).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  /** Optional — AI qualification stays gated when unset */
+  OPENAI_API_KEY: z.string().min(1).optional(),
+  GROWEXA_AI_MODEL: z.string().min(1).optional(),
+  /** Optional — follow-up email stays gated when unset */
+  RESEND_API_KEY: z.string().min(1).optional(),
+  GROWEXA_EMAIL_FROM: z.string().min(1).optional(),
+  /** Optional — n8n outbound stays gated when unset */
+  N8N_LEAD_WEBHOOK_URL: z.string().url().optional(),
+  N8N_LEAD_WEBHOOK_SECRET: z.string().min(1).optional(),
+  /** Optional ops fallback for HMAC ingest verification */
+  LEAD_INGEST_SECRET: z.string().min(1).optional(),
 });
 
 export function dashboardClientEnv(source?: Record<string, string | undefined>) {

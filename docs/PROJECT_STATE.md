@@ -4,9 +4,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-11 — Super Admin Panel (**Done**)
+- **Epic:** SCRUM-12 — AI Lead Management & CRM (**In Progress** → shipping)
 - **Also open:** SCRUM-8 — Database & Authentication (**In Progress** — blocked children need Docker + human keys)
-- **Next:** SCRUM-12 — AI Lead Management & CRM
 - **MVP bias:** Agency services + Lead CRM pilot (locked)
 
 ## Decisions (active)
@@ -20,14 +19,18 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Marketplace / billing / finance / payments admin surfaces: gated unavailable (no fake metrics or live charges)
 - Dashboard chrome: role-aware nav + feature gates; creator/brand empty (no fake metrics)
 - Workspace switcher = authorized org memberships (cookie `gx_workspace`); client roster gated until CRM schema
+- **Lead CRM live** (`leadCrmLive=true`): list/detail/pipeline/follow-ups/reports/import/export/ingest
+- AI qualification / follow-up email / n8n outbound gated until `OPENAI_API_KEY` / `RESEND_API_KEY` / `N8N_LEAD_WEBHOOK_*` set — no fake scores or “connected” states
+- Deterministic lead scoring rubric only; optional validated AI intent can add bounded points
 - Public pricing = inquiry CTA only until founder + CA approve list prices
-- Contact enquiries persist to local `.data/` and/or optional `CONTACT_WEBHOOK_URL`
+- Contact enquiries persist to local `.data/` and/or optional `CONTACT_WEBHOOK_URL` / CRM ingest env trio
 
 ## Blockers
 
 - Cloud Supabase project + keys (human) — SCRUM-8 remainder; admin/dashboard reads fail closed without keys
-- Docker socket denied here → `supabase start` / apply `20251201220000_admin_panel.sql` not verified in this environment
+- Docker socket denied here → `supabase start` / apply migrations incl. `20251201230000_lead_crm.sql` not verified in this environment
 - Google OAuth client credentials (human)
+- Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_URL` + `N8N_LEAD_WEBHOOK_SECRET` for gated CRM add-ons
 - Billing / notifications / OAuth / marketplace / payments backends not shipped (UI gated empty)
 - Founder PRD/brand approval (design tokens provisional)
 - Legal review for Privacy/Terms drafts (pages marked draft)
@@ -35,5 +38,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Start **SCRUM-12 — AI Lead Management & CRM**
-- Parallel: human unblocks SCRUM-8 secrets/Docker; apply `20251201220000_admin_panel.sql` when available
+- Apply `20251201230000_lead_crm.sql` when Supabase/Docker available
+- Human unblocks SCRUM-8 secrets; optional AI/email/n8n keys for gated features
+- Next epic after SCRUM-12 close (see board)

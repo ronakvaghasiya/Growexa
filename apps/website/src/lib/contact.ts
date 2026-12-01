@@ -112,6 +112,37 @@ export async function submitContact(payload: ContactPayload): Promise<ContactRes
     createdAt: new Date(now).toISOString(),
   };
 
+  const crmIngest = process.env.CONTACT_CRM_INGEST_URL;
+  const crmOrgId = process.env.CONTACT_CRM_ORG_ID;
+  const crmSecret = process.env.CONTACT_CRM_INGEST_SECRET;
+  if (crmIngest && crmOrgId && crmSecret) {
+    const payload = {
+      full_name: normalized.name,
+      email: normalized.email,
+      phone: normalized.phone,
+      source: `website_${normalized.intent}`,
+      notes: normalized.message,
+      consent: true,
+      external_id: record.id,
+    };
+    const body = JSON.stringify(payload);
+    const res = await fetch(crmIngest, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-growexa-org-id": crmOrgId,
+        "x-growexa-ingest-secret": crmSecret,
+        "x-growexa-idempotency-key": record.id,
+      },
+      body,
+    });
+    if (!res.ok) {
+      return { ok: false, error: "Delivery failed. Try again shortly or email us directly." };
+    }
+    await writeStore([...existing, record]);
+    return { ok: true, id: record.id, delivery: "webhook" };
+  }
+
   const webhook = process.env.CONTACT_WEBHOOK_URL;
   if (webhook) {
     const res = await fetch(webhook, {
