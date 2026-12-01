@@ -1,0 +1,12 @@
+{
+  "extends": "@growexa/typescript-config/base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "noEmit": true,
+    "rootDir": "src",
+    "jsx": "preserve"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "node_modules"]
+}

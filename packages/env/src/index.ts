@@ -1,4 +1,4 @@
-export { websiteClientEnv, websiteServerEnv } from "./website.js";
-export { dashboardClientEnv, dashboardServerEnv } from "./dashboard.js";
-export { adminClientEnv, adminServerEnv } from "./admin.js";
-export { createEnv, type EnvMode } from "./create-env.js";
+export { websiteClientEnv, websiteServerEnv } from "./website";
+export { dashboardClientEnv, dashboardServerEnv } from "./dashboard";
+export { adminClientEnv, adminServerEnv } from "./admin";
+export { createEnv, type EnvMode } from "./create-env";

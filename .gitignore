@@ -167,3 +167,7 @@ infra/n8n/.env
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Supabase local artifacts
+supabase/.branches
+supabase/.temp

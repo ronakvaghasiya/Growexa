@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createEnv, resolveMode } from "./create-env.js";
+import { createEnv, resolveMode } from "./create-env";
 
 const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url(),
