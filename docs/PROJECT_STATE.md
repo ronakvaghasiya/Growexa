@@ -4,9 +4,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic:** SCRUM-10 — Customer Dashboard (**In Progress** → shipping shell + role overviews)
+- **Epic:** SCRUM-10 — Customer Dashboard (**Done**)
 - **Also open:** SCRUM-8 — Database & Authentication (**In Progress** — blocked children need Docker + human keys)
-- **Next after SCRUM-10:** SCRUM-11 — Super Admin Panel
+- **Next:** SCRUM-11 — Super Admin Panel
 - **MVP bias:** Agency services + Lead CRM pilot (locked)
 
 ## Decisions (active)
@@ -33,5 +33,5 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Finish SCRUM-10 Done when AC verified
-- Then **SCRUM-11 — Super Admin Panel** (or continue SCRUM-8 unblock in parallel)
+- Start **SCRUM-11 — Super Admin Panel**
+- Parallel: human unblocks SCRUM-8 secrets/Docker when available
