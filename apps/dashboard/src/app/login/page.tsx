@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BrandMark,
   Button,
   Card,
   CardContent,
@@ -29,8 +30,12 @@ export default async function LoginPage({
       <Container className="py-16">
         <Card className="mx-auto max-w-md">
           <CardHeader>
+            <div className="mb-3 flex items-center gap-2.5">
+              <BrandMark className="h-8 w-8" />
+              <span className="font-display text-lg font-semibold tracking-tight text-ink">Growexa</span>
+            </div>
             <CardTitle>Sign in</CardTitle>
-            <CardDescription>Growexa dashboard — agency Lead CRM</CardDescription>
+            <CardDescription>Customer dashboard — CRM, automation, and growth tools</CardDescription>
           </CardHeader>
           <CardContent>
             <Stack className="gap-4">

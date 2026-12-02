@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fail-closed scaffolding (MVP-deferred live marketplace) |
+| Status | Fail-closed scaffolding (live regional marketplace pending approvals) |
 | Flag | `FEATURE_FLAGS.regionalMediaLive = false` + `platform_feature_flags.regional_media_live` |
 | Migration | `supabase/migrations/20261202130000_regional_media.sql` |
 
@@ -44,7 +44,7 @@
 
 ## Blockers for live regional media
 
-- Founder approval to flip regional media flags (MVP bias: agency Lead CRM first)
+- Founder approval to flip regional media flags (agency Lead CRM remains primary live path until then)
 - Cloud Supabase + migrations applied (SCRUM-8 Docker/keys)
 - Authorized Gujarat directory data source + written permission
 - Payment/settlement provider + GST/TDS review (`docs/GST_COMPLIANCE.md` B-GST-2)

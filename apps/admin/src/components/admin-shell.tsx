@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Badge, Button, cn } from "@growexa/ui";
+import { Badge, BrandMark, Button, cn } from "@growexa/ui";
 import type { VisibleAdminNavItem } from "@/lib/nav";
 import { adminLogoutAction } from "@/lib/auth-actions";
 
@@ -112,9 +112,21 @@ export function AdminShell({
           <div className="mb-4 flex items-center justify-between gap-2 px-1">
             <Link
               href="/admin"
-              className={cn("font-display text-lg font-semibold tracking-tight text-brand", collapsed && "sr-only")}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                collapsed && "justify-center",
+              )}
+              aria-label="Growexa Admin"
             >
-              Growexa Admin
+              <BrandMark className={collapsed ? "h-7 w-7" : "h-8 w-8"} />
+              <span
+                className={cn(
+                  "font-display text-lg font-semibold tracking-tight text-brand",
+                  collapsed && "sr-only",
+                )}
+              >
+                Growexa Admin
+              </span>
             </Link>
             <Button
               type="button"
@@ -146,7 +158,10 @@ export function AdminShell({
               className="absolute inset-y-0 left-0 flex w-[min(100%,20rem)] flex-col bg-bg-muted p-4 shadow-sm"
             >
               <div className="mb-4 flex items-center justify-between">
-                <p className="font-display text-lg font-semibold">Growexa Admin</p>
+                <p className="inline-flex items-center gap-2 font-display text-lg font-semibold">
+                  <BrandMark className="h-7 w-7" />
+                  Growexa Admin
+                </p>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setMobileOpen(false)}>
                   Close
                 </Button>

@@ -51,7 +51,7 @@
 - `next.config.ts` applies non-CSP headers via `nextSecurityHeaderEntries({ omitCsp: true })`
 - **CSP nonce pipeline:** middleware generates per-request nonce → `x-nonce` + request/response `Content-Security-Policy` with `script-src 'self' 'nonce-…' 'strict-dynamic'` (no script `unsafe-inline` / `unsafe-eval`)
 - Root layouts call `headers()` so Next injects the nonce into App Router flight/framework scripts; dashboard theme boot + website analytics pass `nonce` explicitly
-- Styles still allow `unsafe-inline` (Tailwind MVP)
+- Styles still allow `unsafe-inline` (Tailwind/Next until style-nonce pipeline)
 - `frame-ancestors 'none'` (dashboard/admin); website `SAMEORIGIN`
 - E2E: prefer nonce-compatible runs; `E2E_STRIP_CSP=1` is a debug-only Playwright fallback
 - **Pending live:** production header probe after deploy

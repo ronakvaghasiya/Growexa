@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fail-closed scaffolding (MVP-deferred live marketplace) |
+| Status | Fail-closed scaffolding (live marketplace pending approvals) |
 | Flag | `FEATURE_FLAGS.marketplaceLive = false` + `platform_feature_flags.marketplace_live` |
 | Migration | `supabase/migrations/20261202120000_creator_marketplace.sql` |
 
@@ -30,7 +30,7 @@
 
 ## Blockers for live marketplace
 
-- Founder approval to flip marketplace flags (MVP bias: agency Lead CRM first)
+- Founder approval to flip marketplace flags (agency Lead CRM remains primary live path until then)
 - Cloud Supabase + migrations applied (SCRUM-8 Docker/keys)
 - Campaign backend maturity for applications
 - Payment/settlement provider + GST/TDS review (`docs/GST_COMPLIANCE.md` B-GST-2)

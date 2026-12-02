@@ -36,7 +36,7 @@ export function createCspNonce(): string {
 /**
  * Production-oriented CSP without broad unsafe-eval.
  * With `nonce`: script-src includes `'nonce-…'` + `'strict-dynamic'` (Next.js documented pattern).
- * Styles keep `unsafe-inline` for Tailwind MVP unless disabled.
+ * Styles keep `unsafe-inline` for Tailwind/Next until a style-nonce pipeline exists.
  */
 export function buildContentSecurityPolicy(opts: SecurityHeadersOptions): string {
   const allowStyleInline = opts.allowUnsafeInlineStyles !== false;

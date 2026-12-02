@@ -26,8 +26,8 @@
 | A-05 | Medium | Credential rotation/recovery undocumented | **Fixed** — seal/rotate + recovery notes |
 | A-06 | Low | GST / licensing / employer IP pending human | **Documented blockers** — not invented |
 | A-07 | High (env) | Empty Supabase keys / no Docker → RLS not live-tested | **Local mitigated** (SCRUM-8) — keys + RLS verified locally; cloud/staging still human |
-| A-08 | Medium | In-process rate limiter not multi-node | **Accepted for MVP**; document upgrade path |
-| A-09 | Low | Style-src `unsafe-inline` for Tailwind | **Accepted MVP**; script nonce pipeline (Batch O) — no script unsafe-inline/eval |
+| A-08 | Medium | In-process rate limiter not multi-node | **Accepted interim**; document upgrade path |
+| A-09 | Low | Style-src `unsafe-inline` for Tailwind | **Accepted interim**; script nonce pipeline (Batch O) — no script unsafe-inline/eval |
 | A-10 | Info | Payments/marketplace not live — attack surface gated | **OK** |
 
 ## Retest evidence

@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     template: "%s · Growexa Admin",
   },
   description: "Growexa platform administration",
+  icons: {
+    icon: "/brand/favicon.svg",
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

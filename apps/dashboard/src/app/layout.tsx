@@ -24,6 +24,9 @@ export const metadata: Metadata = {
     template: "%s · Growexa",
   },
   description: "Growexa customer dashboard — CRM, automation, and growth tools",
+  icons: {
+    icon: "/brand/favicon.svg",
+  },
 };
 
 const themeBootScript = `

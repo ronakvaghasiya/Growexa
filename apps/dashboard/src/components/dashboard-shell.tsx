@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button, cn } from "@growexa/ui";
+import { BrandMark, Button, cn } from "@growexa/ui";
 import { SidebarNav } from "./sidebar-nav";
 import { DashboardHeader } from "./dashboard-header";
 import type { VisibleNavItem } from "@/lib/nav";
@@ -96,11 +96,20 @@ export function DashboardShell({
             <Link
               href="/app"
               className={cn(
-                "font-display text-lg font-semibold tracking-tight text-brand",
-                collapsed && "sr-only",
+                "inline-flex items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                collapsed && "justify-center",
               )}
+              aria-label="Growexa"
             >
-              Growexa
+              <BrandMark className={collapsed ? "h-7 w-7" : "h-8 w-8"} />
+              <span
+                className={cn(
+                  "font-display text-lg font-semibold tracking-tight text-brand",
+                  collapsed && "sr-only",
+                )}
+              >
+                Growexa
+              </span>
             </Link>
             <Button
               type="button"
@@ -130,7 +139,10 @@ export function DashboardShell({
               className="absolute inset-y-0 left-0 flex w-[min(100%,20rem)] flex-col bg-bg-muted p-4 shadow-sm"
             >
               <div className="mb-4 flex items-center justify-between">
-                <p className="font-display text-lg font-semibold">Growexa</p>
+                <p className="inline-flex items-center gap-2 font-display text-lg font-semibold">
+                  <BrandMark className="h-7 w-7" />
+                  Growexa
+                </p>
                 <Button
                   type="button"
                   variant="ghost"

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Growexa">
+  <rect width="32" height="32" rx="7" fill="#0B1420"/>
+  <path fill="#0E7C74" d="M8 22V10h4.2l3.3 7.4L18.8 10H23v12h-3.2v-7.1L16.4 22h-2.8l-3.4-7.1V22H8z"/>
+  <circle cx="24.5" cy="8.5" r="2.2" fill="#C98512"/>
+</svg>

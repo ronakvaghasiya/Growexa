@@ -185,6 +185,7 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 
 | Component | Notes |
 | --- | --- |
+| BrandMark | Shared SVG mark for website/dashboard/admin shells |
 | Button / Input / Badge / EmptyState | Semantic tokens only |
 | AppFrame / PageShell / Container | Shell layout |
 | Feature gates | User-facing badge: availability labels (not ticket IDs) |
@@ -214,7 +215,7 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | D-05 | Token theme = Volt Lattice (A over Harbor Forge B); Harbor Forge = kill-switch | Provisional — founder brand lock pending |
 | D-08 | No SCRUM/Jira/sprint/debug copy in product UI | Active |
 | D-09 | Brand lock decision point documented; no invented founder approval | Active |
-| D-10 | Original Growexa mark/wordmark/favicon under `apps/website/public/brand/` | Provisional |
+| D-10 | Growexa mark/wordmark/favicon under `apps/*/public/brand/` + `packages/ui` `BrandMark` | Provisional |
 
 ---
 
@@ -234,3 +235,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | 2026-12-01 | Initial ink + sea-green system |
 | 2026-12-02 | Compared A/B; selected Graphite Signal; Harbor Forge kill-switch |
 | 2026-12-02 | Website redesign: Volt Lattice selected over Harbor Forge; sans display stack; shared tokens + logo + demos |
+| 2026-12-02 | Batch 1: BrandMark in `@growexa/ui`; favicon/mark mirrored to dashboard/admin; jargon scrub |

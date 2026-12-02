@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fail-closed scaffolding (MVP-deferred live campaigns) |
+| Status | Fail-closed scaffolding (live campaigns pending approvals) |
 | Flag | `FEATURE_FLAGS.campaignsLive = false` + `platform_feature_flags.campaigns_live` |
 | Migration | `supabase/migrations/20261202140000_campaign_management.sql` |
 
@@ -44,7 +44,7 @@
 
 ## Blockers for live campaigns
 
-- Founder approval to flip campaign flags (MVP bias: agency Lead CRM first)
+- Founder approval to flip campaign flags (agency Lead CRM remains primary live path until then)
 - Cloud Supabase + migrations applied (SCRUM-8 Docker/keys)
 - Payment/settlement provider + GST/TDS review (`docs/GST_COMPLIANCE.md` B-GST-2)
 - Marketplace maturity for opted-in creator directory (SCRUM-17)

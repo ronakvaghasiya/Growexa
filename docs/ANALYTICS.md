@@ -25,4 +25,4 @@ Migration `20261202110000_analytics_reporting.sql`:
 
 ## Provenance
 
-Every metric is `verified`, `estimated`, or `unavailable`. Marketplace GMV stays `unavailable` for MVP.
+Every metric is `verified`, `estimated`, or `unavailable`. Marketplace GMV stays `unavailable` until marketplace live + verified ledger.

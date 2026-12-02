@@ -9,7 +9,7 @@
 
 ## Scope
 
-MVP bias: **agency + Lead CRM**. Agency management schema ships with `agencyClientsLive=true` (data fail-closed without Supabase). Creator marketplace + regional media + campaigns schemas ship fail-closed (`marketplaceLive=false`, `regionalMediaLive=false`, `campaignsLive=false`); no seed listings/GMV/clients.
+Primary live paths: **agency + Lead CRM**. Agency management schema ships with `agencyClientsLive=true` (data fail-closed without Supabase). Creator marketplace + regional media + campaigns schemas ship fail-closed (`marketplaceLive=false`, `regionalMediaLive=false`, `campaignsLive=false`); no seed listings/GMV/clients.
 
 ## Entities
 

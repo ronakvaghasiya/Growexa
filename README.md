@@ -1,6 +1,6 @@
 # Growexa
 
-Agency services + Lead CRM pilot (MVP). Marketplace / broader SaaS is future scope.
+Full commercial SaaS (all 20 epics). Sprint 17 paid pilot is an interim revenue milestone — marketplace/Meta/Razorpay stay fail-closed until approvals.
 
 ## Stack
 

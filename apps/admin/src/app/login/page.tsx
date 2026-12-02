@@ -1,4 +1,5 @@
 import {
+  BrandMark,
   Button,
   Card,
   CardContent,
@@ -25,6 +26,10 @@ export default async function AdminLoginPage({
       <Container className="py-16">
         <Card className="mx-auto max-w-md">
           <CardHeader>
+            <div className="mb-3 flex items-center gap-2.5">
+              <BrandMark className="h-8 w-8" />
+              <span className="font-display text-lg font-semibold tracking-tight text-ink">Growexa Admin</span>
+            </div>
             <CardTitle>Admin sign in</CardTitle>
             <CardDescription>
               Platform admins only. Privileged routes require MFA (AAL2).
