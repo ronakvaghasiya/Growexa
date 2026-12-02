@@ -55,6 +55,16 @@ test.describe("seeded agency client links", () => {
     const gated = await main.getByText(/unavailable/i).count();
     test.skip(gated > 0, "agency clients gated or supabase unavailable");
 
+    // Starter plan caps at 3 clients. Parallel agency seeded suites share one tenant and
+    // can fill the quota — revoke leftovers so create stays verifiable.
+    for (let i = 0; i < 6; i += 1) {
+      const revokeBtn = main.getByRole("button", { name: /revoke/i }).first();
+      if ((await revokeBtn.count()) === 0) break;
+      await revokeBtn.click();
+      await page.waitForURL(/revoked=1|\/app\/clients/, { timeout: 45_000 });
+      await expect(main.getByText(/client link revoked/i)).toBeVisible({ timeout: 15_000 });
+    }
+
     await expect(main.getByLabel(/display name/i)).toBeVisible({ timeout: 30_000 });
     await main.getByLabel(/display name/i).fill(clientName);
     await main.getByRole("button", { name: /create client link/i }).click();
@@ -69,8 +79,9 @@ test.describe("seeded agency client links", () => {
 
     await page.waitForURL(/revoked=1|\/app\/clients/, { timeout: 45_000 });
     await expect(main.getByText(/client link revoked/i)).toBeVisible({ timeout: 15_000 });
+    // Assert this client is gone — list may still have links from parallel seeded suites
+    // sharing the same local tenant (not a product empty-state requirement).
     await expect(main.getByText(clientName)).toHaveCount(0);
-    await expect(main.getByText(/no linked clients yet/i)).toBeVisible({ timeout: 15_000 });
   });
 
   test("unauthenticated API write fails closed", async ({ request, baseURL }) => {

@@ -219,9 +219,9 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | **3** | Dashboard commercial chrome | **Shipped 2026-12-02** — sectioned shell, status strips, gated copy scrub; notificationsBackend still off |
 | **4** | Admin depth | **Shipped 2026-12-02** — schema-backed admin reads + org/user mutation polish; CMS/P&L still Unavailable; shots `docs/assets/commercial-batch-4/` |
 | **5** | Module fills (CRM+/Studio/Agency) | **Shipped 2026-12-02** — settings write; invite redeem (no fake SMTP); CRM cancel/reschedule; studio honesty; admin MFA login redirect |
-| **6** | Marketplace / regional / campaigns | Activate only after approvals; Gujarat authorized import |
-| **7** | Commercial tracking | Pricing approval → Razorpay sandbox→live; metrics ledger; pilot CRM hygiene |
-| **8** | E2E release | Staging/prod DNS; smoke; Meta/WA App Review; backup/IP/GST human gates |
+| **6** | Backend integration verification | **Shipped 2026-12-02** — local migrations+seed; provider fail-closed audit; seeded E2E 18/18; CSP/health probe; matrix `docs/INTEGRATION_VERIFICATION.md` |
+| **7** | Commercial readiness | Pricing approval → Razorpay **sandbox** evidence; staging CRM/agency push; SMTP invites; ₹0 metrics ledger — still no Meta/marketplace live flips |
+| **8** | Marketplace / regional / campaigns + release | Activate only after approvals; Gujarat authorized import; staging/prod DNS; Meta/WA App Review; backup/IP/GST |
 
 ---
 
@@ -245,8 +245,9 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | Unit | ~98 `*.test.ts` across dashboard libs, packages (billing/auth/security/ui) |
 | Integration | `tests/integration` tenant isolation + contracts |
 | E2E | Playwright: website, auth, dashboard, admin, billing, automation, CRM/agency seeded specs |
+| Batch 6 verification | `docs/INTEGRATION_VERIFICATION.md` — local migrations+seed; dashboard seeded 18/18; website smoke 24/24; CSP/health probe |
 | Visual | `docs/assets/website-redesign/`, `homepage-interactive/` — **pending owner approval** |
-| Gaps | Prod smoke; authenticated visual regression; live provider E2E |
+| Gaps | Prod smoke; authenticated visual regression; live provider E2E; cloud `db push` |
 
 ---
 
