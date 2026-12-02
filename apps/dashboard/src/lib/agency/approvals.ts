@@ -1,3 +1,4 @@
+import type { OrgMemberRole, SelfServeRole } from "@growexa/auth";
 import { canPerform } from "./permissions";
 import type {
   AgencyApprovalRequest,
@@ -9,6 +10,7 @@ export function validateApprovalRequest(input: {
   title: string;
   assetRef?: string | null;
   version?: number;
+  clientOrganizationId?: string;
 }): { ok: true } | { ok: false; error: string } {
   const title = input.title.trim();
   if (title.length < 1 || title.length > 200) {
@@ -23,7 +25,49 @@ export function validateApprovalRequest(input: {
   if (input.version != null && (!Number.isInteger(input.version) || input.version < 1)) {
     return { ok: false, error: "invalid_version" };
   }
+  if (input.clientOrganizationId != null) {
+    const id = input.clientOrganizationId.trim();
+    if (!id) return { ok: false, error: "invalid_input" };
+  }
   return { ok: true };
+}
+
+/** Server-side gate for create — agency workspace + org:manage equivalent. */
+export function authorizeApprovalCreate(input: {
+  orgType: SelfServeRole | string;
+  orgRole: OrgMemberRole | string;
+  canManageOrg: boolean;
+}): { ok: true } | { ok: false; error: "forbidden" | "not_agency_workspace" } {
+  if (input.orgType !== "agency") {
+    return { ok: false, error: "not_agency_workspace" };
+  }
+  if (!input.canManageOrg) {
+    return { ok: false, error: "forbidden" };
+  }
+  if (input.orgRole !== "owner" && input.orgRole !== "admin") {
+    return { ok: false, error: "forbidden" };
+  }
+  return { ok: true };
+}
+
+/** Cross-tenant denial — request must belong to active agency workspace. */
+export function assertApprovalBelongsToAgency(
+  request: AgencyApprovalRequest,
+  agencyOrganizationId: string,
+): { ok: true } | { ok: false; error: "forbidden" } {
+  if (request.agencyOrganizationId !== agencyOrganizationId) {
+    return { ok: false, error: "forbidden" };
+  }
+  return { ok: true };
+}
+
+export function validateApprovalDecision(
+  decision: string,
+): { ok: true; decision: "approved" | "rejected" | "canceled" } | { ok: false; error: string } {
+  if (decision === "approved" || decision === "rejected" || decision === "canceled") {
+    return { ok: true, decision };
+  }
+  return { ok: false, error: "invalid_decision" };
 }
 
 export function canDecideApproval(input: {

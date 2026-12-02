@@ -48,6 +48,7 @@ const ERROR_COPY: Record<string, string> = {
   not_agency_workspace: "Client links are only available on agency workspaces.",
   agency_clients_gated: "Client management is unavailable in this environment.",
   agency_team_gated: "Team management is unavailable in this environment.",
+  agency_approvals_gated: "Approvals are unavailable in this environment.",
   invalid_email: "Enter a valid email address.",
   invalid_expiry: "Invitation expiry must be in the future.",
   invalid_role: "Choose a valid team role.",
@@ -55,6 +56,13 @@ const ERROR_COPY: Record<string, string> = {
   seat_limit: "Seat limit reached for this plan.",
   privilege_escalation: "You cannot invite someone at a higher role than your own.",
   invitation_not_pending: "That invitation is no longer pending.",
+  invalid_title: "Title must be 1–200 characters.",
+  invalid_asset_ref: "Asset reference must be 1–500 characters when provided.",
+  invalid_decision: "Choose approve, deny, or cancel.",
+  invalid_note: "Decision note is too long.",
+  invalid_reviewer: "Reviewer must be a valid user.",
+  link_inactive: "That client link is inactive or revoked.",
+  not_pending: "That approval is no longer pending.",
 };
 
 export function ErrorBanner({ code }: { code: string | null | undefined }) {

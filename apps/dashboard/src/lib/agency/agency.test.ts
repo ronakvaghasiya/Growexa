@@ -46,7 +46,11 @@ import {
   canDecideApproval,
   decideApproval,
   supersedeApproval,
+  authorizeApprovalCreate,
+  assertApprovalBelongsToAgency,
+  validateApprovalDecision,
 } from "./approvals";
+import { mapApprovalRpcError } from "./approval-errors";
 import {
   validateTaskCreate,
   canAssignTask,
@@ -440,6 +444,38 @@ test("permissions: default deny matrix", () => {
 
 test("approvals: reviewer scope + versioned decisions", () => {
   assert.equal(validateApprovalRequest({ title: "" }).ok, false);
+  assert.equal(
+    validateApprovalRequest({ title: "Ok", clientOrganizationId: "" }).ok,
+    false,
+  );
+  assert.equal(validateApprovalDecision("approved").ok, true);
+  assert.equal(validateApprovalDecision("nope").ok, false);
+
+  assert.equal(
+    authorizeApprovalCreate({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeApprovalCreate({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeApprovalCreate({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+
   const req: AgencyApprovalRequest = {
     id: "r1",
     agencyOrganizationId: AGENCY,
@@ -449,6 +485,8 @@ test("approvals: reviewer scope + versioned decisions", () => {
     status: "pending",
     reviewerUserId: "reviewer-1",
   };
+  assert.equal(assertApprovalBelongsToAgency(req, "other-agency").ok, false);
+  assert.equal(assertApprovalBelongsToAgency(req, AGENCY).ok, true);
   assert.equal(
     canDecideApproval({
       role: "manager",
@@ -477,6 +515,9 @@ test("approvals: reviewer scope + versioned decisions", () => {
   }
   const next = supersedeApproval(req);
   assert.equal(next.status, "superseded");
+  assert.equal(mapApprovalRpcError("link_inactive"), "link_inactive");
+  assert.equal(mapApprovalRpcError("not_pending"), "not_pending");
+  assert.equal(mapApprovalRpcError("invalid_title"), "invalid_title");
   assert.equal(next.version, 2);
 });
 

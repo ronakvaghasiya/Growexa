@@ -15,6 +15,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Batch H (2026-12-02):** Provider-approval fail-closed path — `docs/PROVIDER_APPROVALS.md` + admin/dashboard checklists (`/admin/settings`, `/app/settings/integrations`); paid-pilot CRM/agency empty-state honesty (no invented GMV); admin nav section `mvp`→`core`; Harbor Forge kill-switch retained.
 - **Batch I (2026-12-02):** Agency client link write path — security-definer create/revoke RPCs + server actions + `/app/clients` UI + session-scoped API; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Batch J (2026-12-02):** Agency team invite persistence — security-definer create/revoke RPCs + server actions + `/app/agency/team` UI + session-scoped API; invite email marked pending SMTP (no fake send); unit + seeded E2E; Harbor Forge kill-switch retained.
+- **Batch K (2026-12-02):** Agency approvals write path — security-definer create/decide RPCs + server actions + `/app/agency/approvals` UI + session-scoped API; versioned decisions; cross-tenant fail-closed; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Graphite Signal provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
@@ -43,8 +44,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Do not invent pilot/customer metrics for screenshots — seed starts empty-tenant; CRM E2E may create real leads in local DB only
 - Agency client link write path shipped locally (create/revoke); staging/cloud still needs human Supabase push
 - Agency team invite persistence shipped locally (create/revoke); email delivery still pending cloud SMTP; staging/cloud needs human Supabase push
+- Agency approvals write path shipped locally (create/approve/deny/cancel); staging/cloud needs human Supabase push
 
 ## Next action
 
-- Batch K: agency approvals write path, invite accept/redeem flow once SMTP ready, or founder brand lock when owner decides; do not flip live Meta/Razorpay/marketplace without owner + provider approval
+- Batch L: agency tasks write path, invite accept/redeem once SMTP ready, or founder brand lock when owner decides; do not flip live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision

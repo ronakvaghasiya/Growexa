@@ -16,7 +16,7 @@
 
 ## Schema
 
-Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql` + `20261202170000_agency_team_invite_write.sql`:
+Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql` + `20261202170000_agency_team_invite_write.sql` + `20261202180000_agency_approvals_write.sql`:
 
 - `agency_workspace_settings` — agency workspace context
 - `agency_client_links` — explicit agency↔client; revoke sets `revoked_at` immediately
@@ -26,6 +26,7 @@ Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_ag
 - `agency_membership_audit` — append-only membership changes
 - `agency_client_permissions` — client-scoped owner/manager/staff (default deny)
 - `agency_approval_requests` + `agency_approval_decisions` — versioned decisions
+- `agency_create_approval_request` / `agency_decide_approval` — security-definer create/decide (active link required; owner/admin create; decide also allows designated reviewer / client member / client:approve roles)
 - `agency_tasks` + `agency_task_activity` — client-scoped tasks
 - `agency_client_reports` — sourced metrics only (`source_label`)
 - `agency_branding` — approved agency branding for exports
@@ -41,17 +42,18 @@ Helpers: `is_agency_client_linked`, `has_agency_client_access` (RLS).
 | `/app/agency/settings` | Workspace settings |
 | `/app/agency/team` | Create / list / revoke pending invites (email delivery pending SMTP) |
 | `/app/agency/dashboard` | Multi-client aggregate (authorized only) |
-| `/app/agency/approvals` | Client approval workflow |
+| `/app/agency/approvals` | Create / list / approve / deny / cancel client approvals |
 | `/app/agency/tasks` | Client-scoped tasks |
 | `/app/agency/reports` | Client reports |
 | `/app/agency/branding` | White-label branding |
 | `/app/agency/billing` | Quota / usage display |
 | `/api/agency/clients` | GET/POST/DELETE fail-closed (session-scoped) |
 | `/api/agency/invitations` | GET/POST/DELETE fail-closed (session-scoped; no fake email success) |
+| `/api/agency/approvals` | GET/POST/PATCH fail-closed (session-scoped) |
 
 ## Domain
 
-`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write paths: `client-link-actions.ts`, `invitation-actions.ts` + RPCs.
+`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write paths: `client-link-actions.ts`, `invitation-actions.ts`, `approval-actions.ts` + RPCs.
 
 ## Blockers
 

@@ -81,9 +81,12 @@ export type AgencyApprovalRequest = {
   agencyOrganizationId: string;
   clientOrganizationId: string;
   title: string;
+  assetRef?: string | null;
   version: number;
   status: AgencyApprovalStatus;
   reviewerUserId: string | null;
+  /** Client display name when joined from link; never invented. */
+  clientDisplayName?: string | null;
 };
 
 export type AgencyClientReport = {

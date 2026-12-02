@@ -1,5 +1,11 @@
 import { createDashboardSupabase, dashboardSupabaseReady } from "../supabase";
-import type { AgencyClientLink, AgencyTeamInvitation, AgencyTeamRole } from "./types";
+import type {
+  AgencyApprovalRequest,
+  AgencyApprovalStatus,
+  AgencyClientLink,
+  AgencyTeamInvitation,
+  AgencyTeamRole,
+} from "./types";
 
 /** Load active agency client links — empty when Supabase unavailable; never invent rows. */
 export async function loadAgencyClientLinks(
@@ -84,5 +90,80 @@ export async function loadAgencyTeamInvitations(
     };
   } catch {
     return { available: false, invitations: [] };
+  }
+}
+
+function parseApprovalStatus(value: unknown): AgencyApprovalStatus {
+  if (
+    value === "pending" ||
+    value === "approved" ||
+    value === "rejected" ||
+    value === "superseded" ||
+    value === "canceled"
+  ) {
+    return value;
+  }
+  return "pending";
+}
+
+/** Load approval requests for an agency — empty when unavailable; never invent rows. */
+export async function loadAgencyApprovals(
+  agencyOrganizationId: string,
+): Promise<{ available: boolean; approvals: AgencyApprovalRequest[] }> {
+  if (!dashboardSupabaseReady()) {
+    return { available: false, approvals: [] };
+  }
+
+  try {
+    const supabase = await createDashboardSupabase();
+    const { data, error } = await supabase
+      .from("agency_approval_requests")
+      .select(
+        "id, agency_organization_id, client_organization_id, title, asset_ref, version, status, reviewer_user_id",
+      )
+      .eq("agency_organization_id", agencyOrganizationId)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) {
+      return { available: false, approvals: [] };
+    }
+
+    const clientIds = [
+      ...new Set(data.map((row) => String(row.client_organization_id))),
+    ];
+    const displayNames = new Map<string, string | null>();
+    if (clientIds.length > 0) {
+      const { data: links } = await supabase
+        .from("agency_client_links")
+        .select("client_organization_id, display_name")
+        .eq("agency_organization_id", agencyOrganizationId)
+        .in("client_organization_id", clientIds);
+      for (const link of links ?? []) {
+        displayNames.set(
+          String(link.client_organization_id),
+          link.display_name ? String(link.display_name) : null,
+        );
+      }
+    }
+
+    return {
+      available: true,
+      approvals: data.map((row) => {
+        const clientOrganizationId = String(row.client_organization_id);
+        return {
+          id: String(row.id),
+          agencyOrganizationId: String(row.agency_organization_id),
+          clientOrganizationId,
+          title: String(row.title),
+          assetRef: row.asset_ref ? String(row.asset_ref) : null,
+          version: Number(row.version) || 1,
+          status: parseApprovalStatus(row.status),
+          reviewerUserId: row.reviewer_user_id ? String(row.reviewer_user_id) : null,
+          clientDisplayName: displayNames.get(clientOrganizationId) ?? null,
+        };
+      }),
+    };
+  } catch {
+    return { available: false, approvals: [] };
   }
 }
