@@ -22,7 +22,7 @@ export default async function BrandCampaignApplicationsPage() {
         <GatedPanel
           title="Application review gated"
           description="Also requires GROWEXA_CAMPAIGN_APPLICATIONS_LIVE when campaignsLive flips."
-          badge="MVP-deferred"
+          badge="Unavailable"
         />
       ) : null}
       <EmptyState

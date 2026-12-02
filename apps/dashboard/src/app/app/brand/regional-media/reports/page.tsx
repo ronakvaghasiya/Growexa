@@ -23,7 +23,7 @@ export default async function BrandRegionalMediaReportsPage() {
             ? "Honest empty — only submitted tenant-scoped metrics will appear."
             : "Report schema ships; live queries stay off until regionalMediaLive."
         }
-        badge={live ? "Empty" : "MVP-deferred"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

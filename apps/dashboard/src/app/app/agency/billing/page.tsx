@@ -60,7 +60,7 @@ export default async function AgencyBillingLimitsPage() {
       {!dashboardSupabaseReady() ? (
         <EmptyState
           title="Quota snapshot unavailable"
-          description="Draft limits shown for scaffolding only. Live usage requires Supabase + entitlements."
+          description="Draft limits shown for planning only. Live usage requires billing entitlements."
         />
       ) : null}
     </div>

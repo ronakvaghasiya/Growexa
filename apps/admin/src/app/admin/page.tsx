@@ -14,7 +14,7 @@ export default async function AdminOverviewPage() {
 
   const cards = [
     { label: "Profiles", value: users, href: "/admin/users" },
-    { label: "Active pilots", value: pilots.active, href: "/admin/orgs" },
+    { label: "Active orgs", value: pilots.active, href: "/admin/orgs" },
     { label: "Paused", value: pilots.paused, href: "/admin/orgs" },
     { label: "Disabled", value: pilots.disabled, href: "/admin/orgs" },
     { label: "Agencies", value: byType.agency ?? 0, href: "/admin/agencies" },
@@ -27,12 +27,12 @@ export default async function AdminOverviewPage() {
     <div>
       <PageHeader
         title="Overview"
-        description="Pilot tenant counts only — no vanity metrics. Marketplace and finance surfaces stay gated."
+        description="Organization and profile counts only — no vanity metrics. Marketplace and finance surfaces stay gated until enabled."
       />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Badge>MVP pilot</Badge>
-        <Badge variant="warning">Billing deferred</Badge>
-        <Badge variant="warning">Finance deferred</Badge>
+        <Badge>Commercial ops</Badge>
+        <Badge variant="warning">Billing gated</Badge>
+        <Badge variant="warning">Finance gated</Badge>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (

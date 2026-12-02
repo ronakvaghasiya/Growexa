@@ -16,7 +16,7 @@ export type NavItem = {
   external?: boolean;
 };
 
-/** Primary header links — SITEMAP.md §3.1 (MVP-biased). */
+/** Primary header links — SITEMAP.md §3.1. */
 export const primaryNav: NavItem[] = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },

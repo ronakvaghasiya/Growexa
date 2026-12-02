@@ -24,7 +24,7 @@ export default async function CreatorCampaignsPage() {
         <GatedPanel
           title="Campaign invites gated"
           description="Schema ships; live invites require campaignsLive + GROWEXA_CAMPAIGN_INVITATIONS_LIVE."
-          badge="MVP-deferred"
+          badge="Unavailable"
         />
       ) : null}
       <EmptyState

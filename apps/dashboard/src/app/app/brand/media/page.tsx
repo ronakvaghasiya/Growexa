@@ -7,7 +7,7 @@ import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Media booking" };
 
-/** Legacy brand media path — points at regional media scaffolding. */
+/** Legacy brand media path — redirects to regional media workspace. */
 export default async function BrandMediaPage() {
   await requireDashboardWorkspace("/app/brand/media");
   const live = isFeatureEnabled("regionalMediaLive");
@@ -17,8 +17,8 @@ export default async function BrandMediaPage() {
       <h1 className="font-display text-2xl font-semibold">Media</h1>
       <GatedPanel
         title={live ? "Use regional media directory" : "Regional media marketplace deferred"}
-        description="SCRUM-18 scaffolding lives under /app/brand/regional-media. Live bookings stay fail-closed until regionalMediaLive."
-        badge={live ? "Redirect" : "MVP-deferred"}
+        description="Regional media booking lives under /app/brand/regional-media. Live bookings stay off until regional media is enabled."
+        badge={live ? "Redirect" : "Unavailable"}
       />
       <Link href="/app/brand/regional-media">
         <Button variant="outline" size="sm">

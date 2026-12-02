@@ -21,9 +21,9 @@ export default async function MediaOwnerHomePage() {
         description={
           live
             ? "Submit via /api/regional-media/register. Pages stay draft/pending_review until admin verification."
-            : "Owner registration scaffolding is ready; live submits stay off until regionalMediaLive."
+            : "Owner registration submits stay off until regional media is enabled."
         }
-        badge={live ? "Empty" : "MVP-deferred"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

@@ -23,7 +23,7 @@ export default async function BrandShortlistPage() {
         <GatedPanel
           title="Shortlist gated"
           description="Brand shortlist mutations stay off until marketplaceLive. No cross-tenant lists."
-          badge="MVP-deferred"
+          badge="Unavailable"
         />
       ) : (
         <EmptyState

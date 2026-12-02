@@ -2,12 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Design date | 2026-12-01 |
-| Ticket | SCRUM-44 (T-020) + decision hub for SCRUM-35–46 |
-| Epic | SCRUM-6 — UI/UX Design & Wireframes |
-| Status | **Provisional** tokens — not brand-approved; **no Figma library claimed** |
-| Related specs | `SITEMAP.md`, `USER_FLOWS.md`, `WIREFRAMES.md`, `UI_SPEC.md` |
-| Product context | `PRD.md` (draft), MVP = agency + Lead CRM |
+| Design date | 2026-12-02 (Batch A redesign prep) |
+| Status | **Provisional** — direction selected in-repo; **founder brand lock still required** |
+| Related | `UI_SPEC.md`, `WIREFRAMES.md`, `@growexa/ui` tokens |
+| Product context | Full commercial SaaS (all 20 epics); Sprint 17 paid pilot = interim milestone |
 
 ---
 
@@ -15,42 +13,63 @@
 
 | Label | Meaning |
 | --- | --- |
-| **Provisional** | Design default until founder/brand sign-off |
-| **Proposed decision** | Needs explicit approval before marketing polish |
+| **Provisional** | Default until founder/brand sign-off |
+| **Proposed decision** | Needs explicit approval |
 | **Assumption** | Implementation convenience |
 
 ---
 
-## 0. Spec index (epic SCRUM-6)
+## 0. Visual direction comparison (2026-12-02)
 
-| Ticket | Deliverable |
+Two cohesive premium directions proposed before locking fonts/colors. Screenshots of live apps should be captured when browsers are available; selection below is **implementation default**, not founder approval.
+
+### Direction A — Graphite Signal (**selected default**)
+
+| Aspect | Choice |
 | --- | --- |
-| SCRUM-35 | `SITEMAP.md` |
-| SCRUM-36 | `USER_FLOWS.md` |
-| SCRUM-37–43 | `WIREFRAMES.md` |
-| SCRUM-44 | This file (tokens / components / a11y) |
-| SCRUM-45–46 | `UI_SPEC.md` |
+| Feel | Cool ops SaaS; calm density; brand-first marketing |
+| Display | `Newsreader` → Georgia |
+| UI | `Manrope` → Segoe UI |
+| Mono | `IBM Plex Mono` |
+| Light bg / ink | `#F3F5F7` / `#0F1720` |
+| Brand / hover | `#0B6E6A` / `#085652` |
+| Accent | `#3D5A80` (steel — sparse) |
+| Dark brand | `#3ECFCB` on `#0B1118` |
+
+**Why pick:** Distances from cream+terracotta and purple-indigo AI clichés; readable tables for admin/CRM; teal brand still reads “growth” without tropical gradient noise.
+
+### Direction B — Harbor Forge (**rejected this pass**)
+
+| Aspect | Choice |
+| --- | --- |
+| Feel | Naval enterprise; heavier authority |
+| Display | `Literata` |
+| UI | `IBM Plex Sans` |
+| Light bg / ink | `#F5F7FA` / `#0B1C2C` |
+| Brand / accent | `#0B3A5B` / `#B87333` copper |
+
+**Why not:** Copper accent drifts toward brochure warmth; denser navy can flatten marketing hero energy. Keep as alternate if founder prefers banking tone.
 
 ---
 
 ## 1. Design principles (provisional)
 
-1. **Brand-first public surfaces** — “Growexa” is a hero-level signal on marketing pages; one composition per viewport.
-2. **Pilot honesty** — No marketplace/Meta scale chrome in MVP; gates over fake features.
-3. **CRM clarity** — Dense data UI (tables, filters) over decorative cards; cards only when interaction needs a container.
-4. **India-first ops** — Forms tolerate phone + email; copy in clear English (Gujarati localization = future).
-5. **Accessible by default** — WCAG 2.2 AA contrast targets for text/UI.
+1. **Brand-first public surfaces** — “Growexa” is a hero-level signal; one composition per viewport.
+2. **Honest gates** — Fail-closed modules use clear empty states; no fake metrics, no internal ticket IDs in UI.
+3. **Simple advanced workflows** — Progressive disclosure; dashboard chrome stays uncluttered.
+4. **Admin density** — Efficient tables, filters, auditability; safe destructive confirms.
+5. **Accessible by default** — WCAG 2.2 AA contrast targets.
+
+**Product copy rule:** Never expose SCRUM/Jira IDs, sprint labels, Cursor instructions, or debug placeholders in customer-facing or admin UI, metadata, or public routes. Keep ticket refs in internal docs only.
 
 ---
 
 ## 2. Typography
 
-**Proposed stack** (avoid Inter/Roboto/Arial/system-only):
-
 | Role | Family (provisional) | Fallback | Notes |
 | --- | --- | --- | --- |
-| Display / brand | `"Fraunces"` or `"Literata"` | `Georgia, serif` | Marketing hero + wordmark |
-| UI / body | `"Source Sans 3"` | `Segoe UI, sans-serif` | App chrome, forms, tables |
+| Display / brand | `"Newsreader"` | `Georgia, serif` | Marketing hero + wordmark |
+| UI / body | `"Manrope"` | `Segoe UI, sans-serif` | App chrome, forms, tables |
 | Mono / data | `"IBM Plex Mono"` | `ui-monospace, monospace` | IDs, payloads, audit |
 
 | Token | Size | Line | Weight | Use |
@@ -64,47 +83,47 @@
 
 ---
 
-## 3. Color — semantic tokens
+## 3. Color — semantic tokens (Graphite Signal)
 
-Direction: **ink + sea-green** (growth / ops), warm sand highlight — **not** purple-indigo AI cliché, not cream+terracotta brochure cliché.
+Avoid: purple-on-white, cream+terracotta, broadsheet hairlines, excessive gradients/glow/pill clusters.
 
 ### 3.1 Light mode
 
 | Token | Hex (provisional) | Role |
 | --- | --- | --- |
-| `--color-bg` | `#F7F6F2` | Page background (subtle grain OK) |
+| `--color-bg` | `#F3F5F7` | Page background |
 | `--color-bg-elevated` | `#FFFFFF` | Panels / sheets |
-| `--color-bg-muted` | `#ECEAE4` | Zebra, sidebar |
-| `--color-ink` | `#14201B` | Primary text |
-| `--color-ink-muted` | `#5C6B64` | Secondary text |
-| `--color-border` | `#D5D2C8` | Dividers |
-| `--color-brand` | `#0F6B5C` | Primary actions, links |
-| `--color-brand-hover` | `#0B5549` | Hover |
-| `--color-accent` | `#C45C26` | Sparse emphasis (not primary CTA flood) |
-| `--color-success` | `#1B7F4A` | Won / success |
-| `--color-warning` | `#A67C00` | Due soon |
+| `--color-bg-muted` | `#E6EAEF` | Zebra, sidebar |
+| `--color-ink` | `#0F1720` | Primary text |
+| `--color-ink-muted` | `#5A6675` | Secondary text |
+| `--color-border` | `#CFD6DE` | Dividers |
+| `--color-brand` | `#0B6E6A` | Primary actions, links |
+| `--color-brand-hover` | `#085652` | Hover |
+| `--color-accent` | `#3D5A80` | Sparse emphasis |
+| `--color-success` | `#1B7F4A` | Success |
+| `--color-warning` | `#9A6B00` | Warning |
 | `--color-danger` | `#B42318` | Errors / destructive |
-| `--color-info` | `#1D5C8F` | Info banners |
-| `--color-focus` | `#0F6B5C` | Focus ring (3px outline offset) |
+| `--color-info` | `#1D5C8F` | Info |
+| `--color-focus` | `#0B6E6A` | Focus ring |
 
 ### 3.2 Dark mode
 
 | Token | Hex (provisional) | Role |
 | --- | --- | --- |
-| `--color-bg` | `#0E1512` | Page |
-| `--color-bg-elevated` | `#18211C` | Panels |
-| `--color-bg-muted` | `#1F2A24` | Sidebar |
-| `--color-ink` | `#E8EDE9` | Text |
-| `--color-ink-muted` | `#9AA89F` | Secondary |
-| `--color-border` | `#2C3A33` | Dividers |
-| `--color-brand` | `#3DBFA8` | Actions (lighten for contrast) |
-| `--color-brand-hover` | `#5FCFBC` | Hover |
-| `--color-accent` | `#E08A55` | Emphasis |
+| `--color-bg` | `#0B1118` | Page |
+| `--color-bg-elevated` | `#121A22` | Panels |
+| `--color-bg-muted` | `#18222C` | Sidebar |
+| `--color-ink` | `#E8EEF4` | Text |
+| `--color-ink-muted` | `#9AA8B5` | Secondary |
+| `--color-border` | `#2A3642` | Dividers |
+| `--color-brand` | `#3ECFCB` | Actions |
+| `--color-brand-hover` | `#5FDAD6` | Hover |
+| `--color-accent` | `#7EA0C4` | Emphasis |
 | `--color-success` | `#3DDC84` | |
 | `--color-warning` | `#E6B84D` | |
 | `--color-danger` | `#F97066` | |
 | `--color-info` | `#7AB7E0` | |
-| `--color-focus` | `#3DBFA8` | |
+| `--color-focus` | `#3ECFCB` | |
 
 ### 3.3 Contrast targets
 
@@ -112,10 +131,9 @@ Direction: **ink + sea-green** (growth / ops), warm sand highlight — **not** p
 | --- | --- |
 | Body text on `--color-bg` | ≥ 4.5:1 |
 | Large display text | ≥ 3:1 |
-| UI borders for non-text | ≥ 3:1 against adjacent bg where meaning depends on edge |
-| Brand button text on brand fill | ≥ 4.5:1 (use white/`#F7F6F2` on `--color-brand` light) |
+| Brand button text on brand fill | ≥ 4.5:1 (use white / near-white on light brand) |
 
-**Assumption:** Final hex may shift after brand pass; keep semantic names stable.
+**Assumption:** Final hex may shift after brand pass; keep semantic names stable. Implemented in `packages/ui/src/globals.css` + Tailwind preset.
 
 ---
 
@@ -124,83 +142,79 @@ Direction: **ink + sea-green** (growth / ops), warm sand highlight — **not** p
 | Token | Value |
 | --- | --- |
 | `--space-1` … `--space-8` | 4, 8, 12, 16, 24, 32, 48, 64 px |
-| `--radius-sm` | 4px |
-| `--radius-md` | 8px |
-| `--radius-lg` | 12px |
-| `--radius-pill` | Avoid for primary chrome; use sparingly for status chips only |
+| `--radius-sm` / `md` / `lg` | 6 / 8 / 12 px |
+| `--radius-pill` | Avoid for primary chrome |
 
-App density: default vertical rhythm `--space-4`; table cell padding `--space-2` / `--space-3`.
+App density: vertical rhythm `--space-4`; table cells `--space-2` / `--space-3`. Admin may tighten one step.
 
 ---
 
 ## 5. Elevation & motion
 
 - Prefer borders + background shift over multi-layer shadows.
-- Motion (public): 2–3 intentional — hero fade/slide, CTA hover, form success. Duration 150–280ms; `ease-out`.
-- Respect `prefers-reduced-motion: reduce` → instant or opacity-only.
+- Motion (public): 2–3 intentional — hero fade/slide, CTA hover, form success. 150–280ms `ease-out`.
+- Respect `prefers-reduced-motion: reduce`.
 
 ---
 
-## 6. Components (inventory)
+## 6. Surface roles
 
-| Component | Variants / states | Notes |
+| Surface | Intent |
+| --- | --- |
+| Website | Conversion; brand-first; audience pages + CTAs; no internal jargon |
+| Dashboard | Role nav; progressive disclosure; actionable empty states |
+| Admin | Dense tables; filters; bulk/safe destructive; auditability |
+
+---
+
+## 7. Components (inventory)
+
+Shared primitives live in `@growexa/ui`. Cards only when they contain interaction.
+
+| Component | Notes |
+| --- | --- |
+| Button / Input / Badge / EmptyState | Semantic tokens only |
+| AppFrame / PageShell / Container | Shell layout |
+| Feature gates | User-facing badge: `Unavailable` (not ticket IDs) |
+
+---
+
+## 8. Accessibility checklist
+
+- Focus visible on interactive elements
+- Hit target ≥ 44×44 CSS px on mobile for primary actions
+- Forms: label association; errors announced
+- Modals: Escape; return focus
+- Color not sole status indicator
+- Skip link on app + marketing
+- Dark/light meet contrast targets
+
+---
+
+## 9. Decisions log
+
+| ID | Decision | Status |
 | --- | --- | --- |
-| Button | primary, secondary, ghost, danger; sm/md; loading; disabled | Primary = brand fill |
-| Link | standalone, inline | Underline on focus/hover |
-| Input / Textarea / Select | default, focus, error, disabled | Visible label always |
-| Checkbox / Radio | | |
-| FormField | label + control + hint + error | Error in `role="alert"` or polite live |
-| Badge / StatusChip | stage colors mapped semantically | New/Contacted/… |
-| Table | sortable header, empty, loading skeleton | |
-| Pagination | | |
-| Modal / ConfirmDialog | required for destructive | Focus trap |
-| Toast | success/error | |
-| Sidebar / NavDrawer | desktop / mobile | |
-| WorkspaceSwitcher | agency | |
-| EmptyState | title, body, CTA | |
-| FeatureGate | lock reason | Deferred features |
-| Tabs | | Reports filters |
-| PageHeader | title + actions | |
+| D-01 | Full commercial IA across 20 epics; pilot = interim revenue gate | Owner direction 2026-12-02 |
+| D-02 | Marketplace / Meta live flips stay fail-closed until approvals | Active |
+| D-03 | Pricing page = inquiry until business rules approved | Pending founder |
+| D-05 | Token theme = Graphite Signal (A over B) | Provisional implementation |
+| D-08 | No SCRUM/Jira/sprint/debug copy in product UI | Active |
 
 ---
 
-## 7. Accessibility checklist
+## 10. Pending founder approval
 
-- [ ] Focus visible on all interactive elements
-- [ ] Hit target ≥ 44×44 CSS px on mobile for primary actions
-- [ ] Forms: label association; errors announced
-- [ ] Modals: Escape closes; return focus
-- [ ] Color not sole status indicator (icon/text too)
-- [ ] Skip link to main content on app + marketing
-- [ ] Dark/light both meet contrast targets above
+1. Lock Graphite Signal (or switch to Harbor Forge) fonts + palette.
+2. Public nav audience mix and marketing claims language.
+3. Publish any list prices.
+4. Live Meta / Razorpay / marketplace activation.
 
 ---
 
-## 8. Cross-ticket decisions log
-
-| ID | Decision | Source tickets | Status |
-| --- | --- | --- | --- |
-| D-01 | MVP IA = public + auth + Lead CRM + agency clients + super admin | SCRUM-35 | Provisional |
-| D-02 | Creator/Brand dashboards deferred with feature gates | SCRUM-35, 39, 40 | Provisional |
-| D-03 | Pricing page = inquiry CTA until business rules approved | SCRUM-37, PRD | Pending founder |
-| D-04 | Agency needs ≥1 client before CRM write | SCRUM-36, 41 | Proposed |
-| D-05 | Token theme ink + sea-green + sparse warm accent | SCRUM-44 | Provisional |
-| D-06 | Hi-fi dimensions in `UI_SPEC.md` marked provisional | SCRUM-45, 46 | Provisional |
-| D-07 | No Figma artifacts produced in SCRUM-6 pass | All | Verified (repo docs only) |
-
----
-
-## 9. Pending founder approval
-
-1. Brand typefaces and final palette.
-2. Whether `/for/brands` and `/for/creators` appear in public nav for MVP.
-3. Confirm agency-must-have-client rule (D-04).
-4. Approve publishing any price figures (block until then).
-
----
-
-## 10. Change log
+## 11. Change log
 
 | Date | Change |
 | --- | --- |
-| 2026-12-01 | Initial design system + epic decision hub (SCRUM-44) |
+| 2026-12-01 | Initial ink + sea-green system |
+| 2026-12-02 | Compared A/B; selected Graphite Signal; commercial product language; UI copy rule |

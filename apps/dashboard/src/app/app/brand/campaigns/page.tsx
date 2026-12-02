@@ -30,8 +30,8 @@ export default async function BrandCampaignsPage() {
       {!live ? (
         <GatedPanel
           title="Campaign management gated"
-          description="Schema + domain validation ship; live create/publish/settle stay off (MVP-deferred)."
-          badge="MVP-deferred"
+          description="Campaign create, publish, and settle stay off until campaigns are enabled."
+          badge="Unavailable"
         />
       ) : null}
 

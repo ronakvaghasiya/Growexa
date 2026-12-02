@@ -47,7 +47,7 @@ export function evaluateRegionalMediaGates(input: {
 
   const reasons: string[] = [];
   if (!regionalMediaLiveFlag) {
-    reasons.push("regionalMediaLive flag off (MVP-deferred)");
+    reasons.push("regionalMediaLive flag off");
   }
   if (!bookingsAllowed) {
     reasons.push("bookings gated until GROWEXA_REGIONAL_MEDIA_BOOKINGS_LIVE");

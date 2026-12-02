@@ -9,7 +9,7 @@ import { pageMetadata } from "../lib/seo";
 export const metadata = pageMetadata({
   title: "Growexa",
   description:
-    "Agency services and Lead CRM pilot. Create. Automate. Collaborate. Grow. — without fabricated marketplace claims.",
+    "Agency services and SaaS growth tools. Create. Automate. Collaborate. Grow. — without fabricated marketplace claims.",
   path: "/",
 });
 
@@ -21,7 +21,7 @@ export default function HomePage() {
       <Section
         eyebrow="Who it’s for"
         title="Built first for agencies and businesses"
-        description="Creator and brand surfaces stay soft-gated. The paid pilot path is Lead CRM delivery."
+        description="Agencies and businesses start with Lead CRM. Creator and brand modules unlock as they go live."
       >
         <div className="grid gap-8 md:grid-cols-2">
           <AudienceTeaser

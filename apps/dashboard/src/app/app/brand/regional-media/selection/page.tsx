@@ -18,8 +18,8 @@ export default async function BrandRegionalMediaSelectionPage() {
       {!live ? (
         <GatedPanel
           title="Selection drafts gated"
-          description="Bulk selection scaffolding is ready in schema; mutations stay off until regionalMediaLive."
-          badge="MVP-deferred"
+          description="Bulk selection mutations stay off until regional media is enabled."
+          badge="Unavailable"
         />
       ) : (
         <GatedPanel

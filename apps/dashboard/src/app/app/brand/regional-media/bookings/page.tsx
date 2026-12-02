@@ -24,7 +24,7 @@ export default async function BrandRegionalMediaBookingsPage() {
             ? "Honest empty ledger — bookings appear after quote conversion."
             : "Requires regionalMediaLive + GROWEXA_REGIONAL_MEDIA_BOOKINGS_LIVE. Payments stay off until provider."
         }
-        badge={live ? "Gated" : "MVP-deferred"}
+        badge={live ? "Gated" : "Unavailable"}
       />
     </div>
   );

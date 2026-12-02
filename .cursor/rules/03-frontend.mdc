@@ -6,7 +6,8 @@ alwaysApply: false
 
 # Frontend
 
-- Prefer `@growexa/ui` primitives and shared Tailwind tokens; no duplicate CSS systems.
-- Accessible by default: focus rings, keyboard operable controls, semantic HTML.
-- Responsive layouts; reuse provisional design tokens from `docs/DESIGN_SYSTEM.md`.
-- Cards only when they contain interaction; avoid decorative card sprawl.
+- Prefer `@growexa/ui` primitives and Graphite Signal tokens (`docs/DESIGN_SYSTEM.md`); no duplicate CSS systems.
+- Website: brand-first, conversion-focused. Dashboard: simple chrome for advanced workflows. Admin: dense, data-driven, auditable.
+- Accessible by default: focus rings, keyboard operable controls, semantic HTML; WCAG AA contrast.
+- Responsive layouts; real loading/empty/error/success states; cards only when they contain interaction.
+- Never expose SCRUM, Jira IDs, sprint labels, Cursor instructions, or debug/placeholder copy in product UI, metadata, or public routes.

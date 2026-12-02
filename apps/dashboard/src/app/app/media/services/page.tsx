@@ -23,7 +23,7 @@ export default async function MediaServicesPage() {
             ? "Honest empty — create draft offers after your page is verified."
             : "Pricing schema ships; publish flows stay off until regionalMediaLive."
         }
-        badge={live ? "Empty" : "MVP-deferred"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

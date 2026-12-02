@@ -48,7 +48,7 @@ export default async function BrandRegionalMediaPage({
         <GatedPanel
           title="Regional media directory gated"
           description="Schema + Gujarat taxonomy + filter validation ship; live directory stays empty until regionalMediaLive."
-          badge="MVP-deferred"
+          badge="Unavailable"
         />
       ) : null}
 

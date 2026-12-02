@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Research date | 2026-12-01 |
-| Tickets | SCRUM-25 (business model), SCRUM-32 (MVP scope) |
+| Research date | 2026-12-01; **commercial mandate update 2026-12-02** |
+| Tickets | SCRUM-25 (business model), SCRUM-32 (final product scope) |
 | Epic | SCRUM-5 — Growexa — Business Research & Planning |
-| Status | Draft for founder review — **not approved** |
-| Related docs | `COMPETITORS.md`, `BUSINESS_RULES.md`, `COST_MODEL.md`, `COMPLIANCE.md`, `VALIDATION.md` |
+| Status | Draft for founder review — **not brand/pricing approved**; owner product direction recorded 2026-12-02 |
+| Related docs | `COMPETITORS.md`, `BUSINESS_RULES.md`, `COST_MODEL.md`, `COMPLIANCE.md`, `VALIDATION.md`, `DESIGN_SYSTEM.md` |
 
 ---
 
@@ -17,216 +17,194 @@
 | **Verified fact** | From a cited public source or inspectable repo state |
 | **Assumption** | Working hypothesis; not validated with customers or vendors |
 | **Proposed decision** | Draft product/business choice awaiting founder approval |
-| **Pending founder approval** | Explicit gate before committing product, pricing, or go-to-market |
+| **Owner decision** | Explicit owner product direction (2026-12-02) |
+| **Pending founder approval** | Explicit gate before committing pricing, brand lock, or live activation |
 | **Blocker** | External confirmation or human action required |
 
 ---
 
-## 1. Product thesis (proposed)
+## 0. Owner-approved product direction (2026-12-02)
 
-**Proposed decision:** Growexa is an India-first growth operating system for creator-economy businesses. Near-term revenue is **agency services** (implementation, Lead CRM setup, automation consulting). Medium-term revenue is **SaaS** (Lead CRM + dashboards). **Marketplace** and broader multi-tenant SaaS expansion are **future**, not MVP.
+**Owner decision:** Deliver the **full commercial Growexa SaaS**, not an MVP-only product.
 
-**Assumption:** Early customers will pay for outcomes (leads captured, pipelines organized, follow-ups automated) before they will pay for a self-serve platform alone.
+- All **20 existing epics** remain committed (~280 tasks): public website, role-based dashboard, super admin, AI lead CRM, AI Studio, Instagram and WhatsApp automation, subscription billing, creator and regional media marketplaces, campaign and agency management, analytics, security, deployment, and acquisition.
+- **Sprint 17 paid pilot** is an **interim revenue milestone**, not a scope reduction.
+- Revenue **target** after commercial launch: **₹1–5 lakh monthly gross** — model costs, margin, and net profit separately; **no guaranteed outcomes**.
+- Keep advanced workflows **simple for users**.
+- Real authorized frontend/backend/database integration, validated inputs, tenant isolation, responsive accessible UI with loading/empty/error/success states, and actual positive/negative tests are required for implementation completion.
+- Mock data, placeholders, sandbox-only integrations, and unverified approvals **do not** constitute production readiness.
+- Provider approvals remain mandatory before live Meta / Razorpay / marketplace activation.
+
+---
+
+## 1. Product thesis
+
+**Owner decision + proposed GTM sequencing:** Growexa is an India-first growth operating system for creator-economy businesses.
+
+| Horizon | Focus |
+| --- | --- |
+| Near-term cash | Agency services (implementation, Lead CRM setup, automation consulting) + Sprint 17 paid pilots |
+| Committed product | Full SaaS across all 20 epics (not a permanent MVP subset) |
+| Activation gates | Credentials, compliance, and provider approvals before live channel/billing claims |
+
+**Assumption:** Early customers will pay for outcomes (leads captured, pipelines organized, follow-ups automated) before pure self-serve marketplace GMV.
 
 ---
 
 ## 2. Dual revenue model (SCRUM-25)
 
-### 2.1 Agency services — primary near-term
+### 2.1 Agency services — primary near-term cash
 
 | Element | Definition |
 | --- | --- |
-| Offer | Discovery → Lead CRM pilot → optional automation setup → retainer |
+| Offer | Discovery → Lead CRM engagement → optional automation setup → retainer |
 | Buyer | Agency owners and SMB marketing leads |
 | Cash timing | Project fees + monthly retainers (see `BUSINESS_RULES.md`) |
-| Success | Signed paid pilot within validation window (`VALIDATION.md`) |
+| Success | Signed paid engagements; Sprint 17 pilot is interim milestone |
 
-**Proposed decision:** First paid pilot = **agency Lead CRM engagement** (not marketplace GMV, not Meta automation at scale).
+**Proposed decision:** First paid engagements = **agency Lead CRM** (does not shrink final marketplace / Meta / billing scope).
 
-### 2.2 SaaS — later / post-pilot
+### 2.2 SaaS subscriptions — committed commercial product
 
 | Element | Definition |
 | --- | --- |
-| Offer | Subscription access to Lead CRM, business dashboard, basic admin |
-| Buyer | Agencies and businesses that graduate from pilot |
+| Offer | Subscription access to role dashboards, Lead CRM, AI Studio, automation modules (when approved), analytics, admin |
+| Buyer | Agencies, businesses, brands, creators per role entitlements |
 | Cash timing | Monthly/annual subscription (pricing **unvalidated**) |
-| Gate | Product-market fit evidence from paid pilots + compliance clearances for channel features |
+| Gate | Price lock + Razorpay credentials + founder approval before live charges |
 
-### 2.3 Marketplace — future (out of MVP)
+### 2.3 Marketplaces & campaigns — committed, fail-closed until ready
 
-Creator–brand matching, escrow/GMV take-rate, and campaign marketplace flows are **future**. Do not block MVP release on marketplace economics. See commission placeholders in `BUSINESS_RULES.md` (explicitly unvalidated).
+Creator–brand matching, regional media, campaigns, escrow/GMV take-rate remain **in final scope**. Live discovery/bookings/settlements stay fail-closed until schema, compliance, and founder/provider gates clear. Commission figures in `BUSINESS_RULES.md` remain unvalidated.
 
 ---
 
 ## 3. Four customer segments
 
-Shared segment names used across all Growexa planning docs: **Creators**, **Brands**, **Agencies**, **Businesses**.
+Shared segment names: **Creators**, **Brands**, **Agencies**, **Businesses**.
 
 ### 3.1 Creators
 
 | Field | Content |
 | --- | --- |
 | Buyer | Individual Instagram/YouTube/etc. creators monetizing audience |
-| Problem | Manual DMs, weak lead capture from comments/stories, no simple CRM for brand inquiries |
-| Offer (MVP) | Agency-assisted Lead CRM setup for inquiry tracking; **not** self-serve Auto-DM at Meta scale |
-| Offer (future) | Creator tools, collab applications, optional marketplace access |
-| Success metric | ≥1 paid creator pilot **or** creator-sourced lead that converts into agency/business pilot (`VALIDATION.md`) |
-| Evidence note | Competitor creator pricing observed on Influish / Manychat — see `COMPETITORS.md`. **No Growexa WTP interviews completed.** |
+| Problem | Manual DMs, weak lead capture, no simple CRM for brand inquiries |
+| Offer (interim) | Agency-assisted Lead CRM; AI Studio when keys/credits configured |
+| Offer (final) | Creator dashboard, marketplace profile/services, collabs, automation after Meta approval |
+| Success metric | Paid creator engagement **or** creator-sourced lead converting to agency/business revenue |
+| Evidence note | Competitor creator pricing on Influish / Manychat — see `COMPETITORS.md`. **No Growexa WTP interviews completed.** |
 
 ### 3.2 Brands
 
 | Field | Content |
 | --- | --- |
 | Buyer | Brand marketing / influencer marketing managers |
-| Problem | Fragmented creator outreach, campaign tracking, and lead follow-up across tools |
-| Offer (MVP) | Out of primary pilot path; brand may appear as **client of an agency** using Growexa Lead CRM |
-| Offer (future) | Brand dashboard, campaign workflows, marketplace posting |
-| Success metric | Brand is a **downstream beneficiary** of agency pilot KPIs (leads organized, response SLA), not a separate MVP SKU |
-| Evidence note | Brand marketplace competitors (Influish brand page, Collabstr) documented in `COMPETITORS.md`. |
+| Problem | Fragmented creator outreach, campaign tracking, lead follow-up |
+| Offer (interim) | Often as **client of an agency** on Growexa Lead CRM |
+| Offer (final) | Brand dashboard, campaigns, marketplace posting, regional media booking |
+| Success metric | Measurable campaign ops + spend discipline; no fabricated GMV |
+| Evidence note | Brand marketplace competitors documented in `COMPETITORS.md`. |
 
 ### 3.3 Agencies
 
 | Field | Content |
 | --- | --- |
 | Buyer | Digital / influencer / performance agency founders or ops leads |
-| Problem | Client leads live in sheets/DMs; no shared pipeline; hard to prove ROI |
-| Offer (MVP) | **Paid Lead CRM pilot** + optional n8n-backed automation **on client-owned or agency-owned instances** per `COMPLIANCE.md` |
-| Offer (future) | Multi-client SaaS seats, white-label reporting, marketplace tooling |
-| Success metric | **First paid pilot signed**; pilot delivers measurable lead capture + pipeline stage usage |
-| Evidence note | **Primary MVP buyer.** Pricing proposals unvalidated (`BUSINESS_RULES.md`). |
+| Problem | Client leads in sheets/DMs; no shared pipeline; hard to prove ROI |
+| Offer (interim + final) | **Lead CRM** + multi-client workspaces + reporting; automation on authorized instances |
+| Success metric | **Paid pilot / retainer signed**; pipeline stage usage; path to SaaS seats |
+| Evidence note | **Primary near-term buyer.** Pricing unvalidated (`BUSINESS_RULES.md`). |
 
 ### 3.4 Businesses
 
 | Field | Content |
 | --- | --- |
-| Buyer | SMB owners / in-house growth leads (e-commerce, local services, D2C) |
-| Problem | Inbound Instagram/WhatsApp/web leads not systematically followed up |
-| Offer (MVP) | Business dashboard + Lead CRM (direct or via Growexa agency engagement) |
-| Offer (future) | Self-serve SaaS + channel automations after Meta/n8n gates clear |
-| Success metric | Business pilot converts to paid monthly engagement **or** SaaS trial with documented usage |
-| Evidence note | Direct competitor for messaging automation: Manychat (`COMPETITORS.md`). |
+| Buyer | SMB owners / in-house growth leads |
+| Problem | Inbound web/IG/WA leads not systematically followed up |
+| Offer | Business dashboard + Lead CRM (direct or via agency) |
+| Success metric | Paid monthly engagement **or** SaaS subscription with documented usage |
+| Evidence note | Messaging automation competitor: Manychat (`COMPETITORS.md`). |
 
 ---
 
-## 4. MVP vs future boundary (locked for planning)
+## 4. Final product scope vs interim milestones (SCRUM-32)
 
-### 4.1 In scope — MVP
+### 4.1 Committed final product (all 20 epics)
 
-| Capability | Notes |
+| Module | Acceptance posture |
 | --- | --- |
-| Public website | Marketing site: positioning, contact/pilot CTA, legal stubs as separate tickets allow |
-| Basic admin | Super-admin: users, tenants/clients, feature flags for pilot |
-| Business dashboard | Pipeline views, lead list, stage changes, basic reporting |
-| Lead CRM pilot | Capture → qualify → assign → follow-up tasks; import/export; audit log light |
-| Agency delivery playbook | Manual + light automation ops run by Growexa (not self-serve Meta scale) |
+| Public website | Conversion-focused; brand-first; no fabricated proof; no internal ticket IDs in UI |
+| Customer dashboard | Role-based nav; progressive disclosure; real empty/loading/error/success |
+| Super admin | Dense tables; filters; auditability; least privilege + MFA where required |
+| AI Lead CRM | Authorized CRUD + pipeline + follow-ups + import; tenant isolation |
+| AI Studio | Live model calls only with keys/credits; no fake generations |
+| Instagram / WhatsApp | Scaffolding OK; **live messaging only after Meta App Review / approvals** |
+| Billing | Razorpay live charges only after keys + price lock |
+| Creator / regional marketplaces + campaigns | Schema + gated UI; live flips require approval |
+| Agency management | Multi-client workspaces with explicit permissions |
+| Analytics / security / deploy / acquisition | Real metrics or honest zeros; secrets never fabricated |
 
-### 4.2 Out of scope — MVP (future)
+### 4.2 Interim — Sprint 17 paid pilot
 
-| Capability | Why deferred |
+| Element | Rule |
 | --- | --- |
-| Creator–brand marketplace / GMV | Future revenue stream; needs separate compliance + trust design |
-| Full AI Studio | High cost/variance; wait for pilot learning (`COST_MODEL.md`) |
-| Instagram / WhatsApp automation **at scale** | Blocked on Meta App Review, permissions, messaging policy (`COMPLIANCE.md`) |
-| End-user n8n workflow builder inside Growexa SaaS | Likely needs commercial/OEM license (`COMPLIANCE.md`) |
-| Multi-region enterprise SSO / SOC2 claims | Not required for first pilots |
+| Purpose | Revenue + learning milestone |
+| Does **not** | Remove marketplace, Meta, billing, or other epics from backlog |
+| Honesty | UI must not claim live Meta/marketplace/billing when gated |
+
+### 4.3 Module acceptance (measurable)
+
+For each shipped module:
+
+1. Authorized FE/BE/DB path (or documented fail-closed gate).
+2. Tenant isolation verified for multi-tenant data.
+3. Loading / empty / error / success states present.
+4. Automated or scripted positive + negative tests exist for critical paths.
+5. No mock customer data presented as production truth.
 
 ---
 
-## 5. MVP feature scope detail (SCRUM-32)
-
-### 5.1 Public website
-
-**User stories**
-
-1. As a visitor, I can understand Growexa’s agency + Lead CRM offer in one scroll without marketplace promises that are not shippable.
-2. As a prospect, I can submit a pilot inquiry (name, email/phone, segment, problem).
-3. As a visitor, I can open Privacy / Terms pages when those tickets ship (linked stubs acceptable until then).
-
-**Measurable acceptance**
-
-- Homepage states **agency services + Lead CRM pilot** as current offer; marketplace labeled future or omitted.
-- Inquiry form stores submission and notifies founders (email or CRM) within 5 minutes under test.
-- Mobile viewport ≥375px: CTA and form usable without horizontal scroll.
-
-**Release gate:** Content approved by founder; no fabricated customer logos or testimonials.
-
-### 5.2 Basic admin
-
-**User stories**
-
-1. As a super admin, I can create an organization (agency/business) and invite users.
-2. As a super admin, I can disable a pilot tenant without deleting audit history.
-3. As a super admin, I can see pilot lead volume per tenant (count only).
-
-**Measurable acceptance**
-
-- Role model: at least `super_admin`, `org_admin`, `member`.
-- Invite/disable flows covered by automated or scripted QA checklist.
-- No cross-tenant lead leakage in test suite.
-
-**Release gate:** Auth + tenant isolation review complete (security ticket path preserved; not claimed Done here).
-
-### 5.3 Business dashboard
-
-**User stories**
-
-1. As an org admin, I can see leads by stage and filter by owner/source/date.
-2. As a member, I can update lead stage and add a note.
-3. As an org admin, I can export leads to CSV.
-
-**Measurable acceptance**
-
-- Stages configurable for pilot (default proposed: New → Contacted → Qualified → Won → Lost).
-- Dashboard loads ≤3s p95 on staging with ≤1k leads (**Assumption:** staging hardware similar to base cost scenario).
-- CSV export matches on-screen filter for a gold-path test.
-
-### 5.4 Lead CRM pilot
-
-**User stories**
-
-1. As an agency operator, I can create a lead manually or via website form webhook.
-2. As an agency operator, I can assign an owner and due date for follow-up.
-3. As a founder, I can run a 14–30 day pilot with ≤3 tenants and measure conversion.
-
-**Measurable acceptance**
-
-- Lead fields (MVP proposed): name, contact, source, stage, owner, next action, notes.
-- Webhook/form intake documented with sample payload.
-- Pilot scorecard filled weekly per `VALIDATION.md` (empty until real pilots).
-
-**Release gate:** At least one **internal** dry-run completed; external paid pilot is a business gate, not a code gate.
-
----
-
-## 6. Release gates (MVP)
+## 5. Release gates
 
 | Gate | Owner | Blocker if unmet |
 | --- | --- | --- |
-| Founder approves MVP in/out list in this PRD | Founder | Scope creep into marketplace / Meta scale |
-| Pricing placeholders marked unvalidated; no public price page live without `BUSINESS_RULES` approval | Founder + CA path | Misleading offers |
-| n8n deployment mode confirmed for any client automation (`COMPLIANCE.md`) | Founder + license@n8n.io if gray | IP/license risk |
-| Meta App Review **not** required for CRM-only MVP; required before IG/WA product claims | Eng + Founder | Policy violation |
-| Paid pilot experiment designed; evidence log empty until real data (`VALIDATION.md`) | Founder | Fake traction |
-| Cost model reviewed for pilot burn (`COST_MODEL.md`); CA review for P&L claims | Founder + CA | Misleading financials |
+| Founder brand lock (fonts/colors) | Founder | Marketing polish provisional |
+| Pricing / public list prices | Founder + CA path | Misleading offers |
+| Razorpay live | Founder + keys | No live charges |
+| n8n deployment mode | Founder + license@n8n.io if needed | IP/license risk |
+| Meta App Review before IG/WA product claims | Eng + Founder | Policy violation |
+| Marketplace / regional / campaigns live flip | Founder + compliance | Fake inventory / GMV risk |
+| Paid pilot evidence log | Founder | Fake traction |
+| Cost / P&L claims | Founder + CA | Misleading financials |
+| Production-ready declaration | Eng + Founder | **Requires evidence** — never claim without audits/tests |
+
+---
+
+## 6. UI quality standard (SCRUM-9/10/11)
+
+- Audit real screens before redesign; cohesive brand system (see `DESIGN_SYSTEM.md` Graphite Signal default).
+- Website: conversion; Dashboard: simple advanced workflows; Admin: dense + auditable.
+- Never expose SCRUM/Jira/sprint/Cursor/debug copy in product UI or public metadata.
+- Capture before/after screenshots; no market-superiority claims without evidence.
 
 ---
 
 ## 7. Assumptions
 
-1. India is the primary GTM geography for pilots (INR billing later).
-2. Agencies convert faster than pure creators for B2B cash.
-3. Lead CRM alone (without Meta automation) is valuable enough for a paid pilot.
-4. Repo currently has no production workflow templates to relicense (see `COMPLIANCE.md` provenance).
+1. India is the primary GTM geography (INR billing).
+2. Agencies convert faster than pure creators for near-term B2B cash.
+3. Lead CRM alone can sell a paid pilot without Meta scale features.
+4. Full epic backlog remains the definition of done for commercial launch.
 
 ---
 
 ## 8. Pending founder approval
 
-1. Confirm dual-revenue sequencing: **agency first → SaaS → marketplace**.
-2. Confirm first pilot SKU name, duration, and price band (`BUSINESS_RULES.md`).
-3. Confirm whether Brands are sold direct in MVP or only via Agencies.
-4. Approve public website claims language (no Meta “approved partner” claims unless true).
-5. Decide n8n posture for MVP: **agency-owned backend only** vs client-owned installs.
+1. Brand typefaces/palette lock (Graphite Signal vs Harbor Forge).
+2. Pilot SKU name, duration, price band (`BUSINESS_RULES.md`).
+3. Public claims language (no Meta “approved partner” unless true).
+4. n8n posture for client automation.
+5. Live activation order for marketplace / Meta / Razorpay.
 
 ---
 
@@ -235,10 +213,11 @@ Shared segment names used across all Growexa planning docs: **Creators**, **Bran
 | ID | Blocker | Required human action |
 | --- | --- | --- |
 | B-PRD-1 | No customer validation interviews yet | Run scripts in `VALIDATION.md` |
-| B-PRD-2 | Pricing unvalidated | Founder sets pilot price; CA reviews GST treatment |
-| B-PRD-3 | n8n commercial confirmation not obtained | Email license@n8n.io with intended architecture |
-| B-PRD-4 | Meta IG/WA product features blocked for scale | App Review + Business Verification before launch claims |
-| B-PRD-5 | Marketplace economics deferred | Do not publish take-rate without `BUSINESS_RULES` + CA |
+| B-PRD-2 | Pricing unvalidated | Founder sets prices; CA reviews GST |
+| B-PRD-3 | n8n commercial confirmation | Email license@n8n.io with intended architecture |
+| B-PRD-4 | Meta IG/WA scale blocked | App Review + Business Verification before launch claims |
+| B-PRD-5 | Marketplace economics unvalidated | Do not publish take-rate without CA |
+| B-PRD-6 | Production readiness unproven | Close audit gaps; never declare ready without evidence |
 
 ---
 
@@ -246,12 +225,12 @@ Shared segment names used across all Growexa planning docs: **Creators**, **Bran
 
 | Source | URL | Used for |
 | --- | --- | --- |
-| Influish pricing | https://influish.com/pricing | Creator tool price anchors (observed competitor) |
-| Influish brand | https://influish.com/brand | Brand campaign positioning (observed) |
-| Manychat pricing | https://manychat.com/pricing | Messaging automation competitor anchors |
+| Influish pricing | https://influish.com/pricing | Creator tool price anchors |
+| Influish brand | https://influish.com/brand | Brand campaign positioning |
+| Manychat pricing | https://manychat.com/pricing | Messaging automation anchors |
 | Collabstr pricing | https://collabstr.com/pricing | Marketplace alternative anchors |
 | n8n License FAQ | https://docs.n8n.io/n8n-community-license/community-license/license-faq | Automation delivery constraints |
-| Meta IG Messaging | https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/messaging-api | Why Meta scale is out of MVP |
+| Meta IG Messaging | https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/messaging-api | Why Meta live needs approval |
 | Meta WA pricing | https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing | Pass-through messaging cost awareness |
 
 ---
@@ -260,4 +239,5 @@ Shared segment names used across all Growexa planning docs: **Creators**, **Bran
 
 | Date | Change |
 | --- | --- |
-| 2026-12-01 | Initial draft for SCRUM-25 + SCRUM-32 |
+| 2026-12-01 | Initial draft for SCRUM-25 + SCRUM-32 (MVP-framed) |
+| 2026-12-02 | Owner commercial mandate: full 20-epic scope; Sprint 17 interim; ₹1–5L/mo target (no guarantee); UI quality + production evidence gates |

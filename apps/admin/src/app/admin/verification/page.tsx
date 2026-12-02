@@ -17,7 +17,7 @@ export default async function Page() {
       {!queueLive || !marketplaceLive ? (
         <GatedPanel
           title="Verification queue gated"
-          description="marketplace_verification_requests schema ships with SCRUM-17. Live review requires marketplaceLive + verificationQueueLive. Status and rejection reason are audited when enabled."
+          description="Creator verification review is not enabled. Live review requires marketplace and verification queue flags. Status and rejection reason are audited when enabled."
           badge="Marketplace gated"
         />
       ) : (

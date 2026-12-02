@@ -41,17 +41,17 @@ export const FEATURE_FLAGS = {
   analyticsLive: true,
   /**
    * Creator marketplace live actions (SCRUM-17).
-   * Schema + gated UI scaffolding ship; discovery/listings/payouts stay fail-closed (MVP-deferred).
+   * Schema + gated UI scaffolding ship; discovery/listings/payouts stay fail-closed (Unavailable).
    */
   marketplaceLive: false,
   /**
    * Regional media marketplace (SCRUM-18).
-   * Schema + gated UI scaffolding ship; directory/bookings/import stay fail-closed (MVP-deferred).
+   * Schema + gated UI scaffolding ship; directory/bookings/import stay fail-closed (Unavailable).
    */
   regionalMediaLive: false,
   /**
    * Campaign management (SCRUM-19).
-   * Schema + gated UI scaffolding ship; wizard/applications/settlements stay fail-closed (MVP-deferred).
+   * Schema + gated UI scaffolding ship; wizard/applications/settlements stay fail-closed (Unavailable).
    */
   campaignsLive: false,
 } as const;

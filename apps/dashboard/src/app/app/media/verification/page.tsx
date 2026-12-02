@@ -21,9 +21,9 @@ export default async function MediaVerificationPage() {
         description={
           live
             ? "Evidence paths stay private — never exposed on directory DTOs."
-            : "Verification queue scaffolding ships; live submit stays off until regionalMediaLive."
+            : "Verification submit stays off until regional media is enabled."
         }
-        badge={live ? "Empty" : "MVP-deferred"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

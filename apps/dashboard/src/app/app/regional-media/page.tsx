@@ -46,8 +46,8 @@ export default async function AgencyRegionalMediaPage({
       {!live ? (
         <GatedPanel
           title="Regional media gated"
-          description="Agency directory scaffolding ships; live listings stay empty until regionalMediaLive."
-          badge="MVP-deferred"
+          description="Directory listings stay empty until regional media is enabled."
+          badge="Unavailable"
         />
       ) : null}
 

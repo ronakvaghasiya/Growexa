@@ -43,8 +43,8 @@ export default async function BrandCreatorsPage({
       {!live ? (
         <GatedPanel
           title="Creator discovery gated"
-          description="Marketplace discovery is MVP-deferred. Schema + filter validation ship; live directory stays empty until marketplaceLive."
-          badge="MVP-deferred"
+          description="Creator discovery is unavailable. Directory stays empty until marketplace is enabled."
+          badge="Unavailable"
         />
       ) : null}
 

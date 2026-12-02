@@ -1,8 +1,8 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Shared Growexa theme — provisional tokens from docs/DESIGN_SYSTEM.md.
- * Not brand-approved; semantic names are stable pending founder sign-off.
+ * Shared Growexa theme — Graphite Signal tokens (docs/DESIGN_SYSTEM.md).
+ * Semantic names stable; hex provisional pending founder brand lock.
  */
 const preset: Config = {
   content: [],

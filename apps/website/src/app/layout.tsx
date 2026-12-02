@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Manrope, Newsreader } from "next/font/google";
 import { PageShell } from "@growexa/ui";
 import { Analytics } from "../components/analytics";
 import { SiteFooter } from "../components/site-footer";
@@ -8,13 +8,13 @@ import { pageMetadata } from "../lib/seo";
 import { SITE_NAME } from "../lib/site";
 import "./globals.css";
 
-const display = Fraunces({
+const display = Newsreader({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Source_Sans_3({
+const sans = Manrope({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -23,7 +23,7 @@ const sans = Source_Sans_3({
 export const metadata: Metadata = {
   ...pageMetadata({
     title: SITE_NAME,
-    description: "Agency services and Lead CRM pilot from Growexa.",
+    description: "Agency services and commercial SaaS growth tools from Growexa.",
     path: "/",
   }),
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),

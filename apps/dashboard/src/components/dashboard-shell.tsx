@@ -81,7 +81,7 @@ export function DashboardShell({
       <div className="flex min-h-screen">
         <aside
           className={cn(
-            "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-bg-muted p-3 lg:flex",
+            "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-bg-muted/90 p-3 lg:flex",
             collapsed ? "w-[72px]" : "w-60",
           )}
         >
@@ -89,7 +89,7 @@ export function DashboardShell({
             <Link
               href="/app"
               className={cn(
-                "font-display text-lg font-semibold tracking-tight text-ink",
+                "font-display text-lg font-semibold tracking-tight text-brand",
                 collapsed && "sr-only",
               )}
             >

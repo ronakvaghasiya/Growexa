@@ -29,7 +29,7 @@ export default function TermsPage() {
           <p>
             Growexa currently offers agency/business Lead CRM pilot access and related implementation
             services as scoped in a written SOW. Creator/brand SaaS, AI Studio, marketplace booking,
-            and Meta-channel automation are outside MVP unless explicitly enabled in writing.
+            and Meta-channel automation stay inactive unless explicitly enabled in writing after provider approval.
           </p>
         </Section>
 

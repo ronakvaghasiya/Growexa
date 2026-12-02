@@ -24,8 +24,8 @@ export default async function CreatorMarketplaceProfilePage() {
       {!live ? (
         <GatedPanel
           title="Creator marketplace deferred"
-          description="Profile editor scaffolding is ready in schema; live edits stay off until marketplaceLive + founder approval. No fabricated reach metrics."
-          badge="MVP-deferred"
+          description="Profile editing stays off until marketplace is enabled. No fabricated reach metrics."
+          badge="Unavailable"
         />
       ) : (
         <EmptyState

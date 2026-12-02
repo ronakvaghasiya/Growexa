@@ -38,7 +38,7 @@ export function evaluateMarketplaceGates(input: {
 
   const reasons: string[] = [];
   if (!marketplaceLiveFlag) {
-    reasons.push("marketplaceLive flag off (MVP-deferred)");
+    reasons.push("marketplaceLive flag off");
   }
   if (!applicationsAllowed) {
     reasons.push("campaign applications gated until campaign backend + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE");

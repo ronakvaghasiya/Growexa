@@ -16,7 +16,7 @@ export default function FeaturesPage() {
       <Container>
         <p className="text-sm font-medium uppercase tracking-wide text-brand">Features</p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-          Lead CRM capabilities for the pilot path
+          Lead CRM and growth operations capabilities
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-muted">
           Focused on lead list, pipeline, follow-ups, and agency multi-client delivery—not AI Studio or marketplace booking.

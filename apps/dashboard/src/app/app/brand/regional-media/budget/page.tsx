@@ -23,7 +23,7 @@ export default async function BrandRegionalMediaBudgetPage() {
             ? "Submit line items via /api/regional-media/budget. GST not calculated pending B-GST-2."
             : "Quote engine ships fail-closed until regionalMediaLive."
         }
-        badge={live ? "Empty" : "MVP-deferred"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

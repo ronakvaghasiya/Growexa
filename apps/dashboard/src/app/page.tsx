@@ -19,7 +19,7 @@ export default function DashboardHomePage() {
           <div>
             <h1 className="font-display text-3xl font-semibold">Growexa Dashboard</h1>
             <p className="mt-2 text-ink-muted">
-              Agency Lead CRM shell with Supabase auth (SCRUM-8).
+              Sign in to manage leads, clients, and growth workflows.
             </p>
           </div>
           <Card className="max-w-xl">

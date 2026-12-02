@@ -19,14 +19,14 @@ export default async function BrandOverviewPage() {
       <div>
         <h1 className="font-display text-2xl font-semibold">Brand overview</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Campaign, discovery, spend, and media booking — deferred after agency Lead CRM pilots.
+          Campaign, discovery, spend, and media booking unlock when those modules are enabled.
           Marketplace discovery stays fail-closed (no invented inventory).
         </p>
       </div>
 
       <GatedPanel
-        title="Brand tools ship after agency Lead CRM pilots"
-        description="Campaign CTAs stay gated until campaignsLive. Tenant-scoped metrics only — none fabricated."
+        title="Brand tools not enabled yet"
+        description="Campaign actions stay gated until campaigns are enabled. Tenant-scoped metrics only — none fabricated."
       />
 
       <OverviewSection title="Campaign & media">
@@ -34,13 +34,13 @@ export default async function BrandOverviewPage() {
           <EntryLink
             href="/app/brand/campaigns"
             title="Campaigns"
-            description="Wizard, briefs, budgets, deliverables — scaffolding; live fail-closed."
+            description="Wizard, briefs, budgets, and deliverables stay unavailable until campaigns are enabled."
             locked={!campaignsLive}
           />
           <EntryLink
             href="/app/brand/creators"
             title="Creator discovery"
-            description="Marketplace discovery MVP-deferred; honest empty directory."
+            description="Creator discovery is unavailable. Directory stays empty until marketplace is enabled."
             locked={!marketplaceLive}
           />
           <EntryLink
@@ -52,13 +52,13 @@ export default async function BrandOverviewPage() {
           <EntryLink
             href="/app/brand/regional-media"
             title="Regional media"
-            description="Gujarat directory scaffolding; live listings fail-closed."
+            description="Gujarat regional directory stays empty until regional media is enabled."
             locked={!regionalMediaLive}
           />
           <EntryLink
             href="/app/brand/media"
             title="Media booking"
-            description="Points at regional media scaffolding (SCRUM-18)."
+            description="Opens the regional media booking workspace when enabled."
             locked={!regionalMediaLive}
           />
           <EntryLink

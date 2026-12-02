@@ -25,8 +25,8 @@ export default async function CreatorOverviewPage() {
 
       {!studioLive ? (
         <GatedPanel
-          title="Creator workspace not in current pilot"
-          description="Talk to Growexa about Lead CRM for inquiry tracking. Creator surfaces stay gated until approval."
+          title="Creator workspace unavailable"
+          description="Creator marketplace surfaces stay gated until marketplace features are enabled."
         />
       ) : null}
 
@@ -41,7 +41,7 @@ export default async function CreatorOverviewPage() {
           <EntryLink
             href="/app/creator/profile"
             title="Marketplace profile"
-            description="MVP-deferred — schema ready; live edits off."
+            description="Profile editing is unavailable until marketplace is enabled."
             locked={!marketplaceLive}
           />
           <EntryLink
@@ -71,7 +71,7 @@ export default async function CreatorOverviewPage() {
           <EntryLink
             href="/app/creator/automation"
             title="Automation"
-            description="Meta-scale automation blocked for pilot."
+            description="Instagram and WhatsApp automation stay gated until provider approval."
             locked={!live}
           />
           <EntryLink

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Manrope, Newsreader } from "next/font/google";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { parseThemePreference, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
-const display = Fraunces({
+const display = Newsreader({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Source_Sans_3({
+const sans = Manrope({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     default: "Growexa Dashboard",
     template: "%s · Growexa",
   },
-  description: "Agency Lead CRM and customer dashboard",
+  description: "Growexa customer dashboard — CRM, automation, and growth tools",
 };
 
 const themeBootScript = `

@@ -22,7 +22,7 @@ export default async function BrandCampaignDeliverablesPage() {
         <GatedPanel
           title="Deliverables gated"
           description="Also requires GROWEXA_CAMPAIGN_DELIVERABLES_LIVE for mutations."
-          badge="MVP-deferred"
+          badge="Unavailable"
         />
       ) : null}
       <EmptyState

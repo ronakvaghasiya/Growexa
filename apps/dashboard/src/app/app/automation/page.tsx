@@ -45,7 +45,7 @@ export default async function AutomationPage({
     <div className="space-y-8">
       <PageHeader
         title="Automation"
-        description="Signed lead ingest, permitted n8n workflows, and Meta-gated Instagram / WhatsApp scaffolding. No fake live messaging."
+        description="Signed lead ingest, permitted workflows, and Instagram / WhatsApp automation when provider access is approved. No fake live messaging."
       />
       <ErrorBanner code={error} />
 

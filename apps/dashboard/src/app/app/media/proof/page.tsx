@@ -22,7 +22,7 @@ export default async function MediaProofPage() {
             ? "Honest empty — proofs attach to accepted bookings only."
             : "Proof schema ships; live submit stays off until regionalMediaLive."
         }
-        badge={live ? "Empty" : "MVP-deferred"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

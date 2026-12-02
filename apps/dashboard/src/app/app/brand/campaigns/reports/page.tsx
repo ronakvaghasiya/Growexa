@@ -23,7 +23,7 @@ export default async function BrandCampaignReportsPage() {
         <GatedPanel
           title="Reports gated"
           description="Export requires owner/admin + completed/active campaign when live."
-          badge="MVP-deferred"
+          badge="Unavailable"
         />
       ) : null}
       <EmptyState

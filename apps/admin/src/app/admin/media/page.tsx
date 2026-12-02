@@ -16,7 +16,7 @@ export default async function Page() {
         description={
           live
             ? "Honest empty — verified pages and import batches appear after authorized sources land."
-            : "Schema ships (SCRUM-18). Ownership evidence, reject/revoke audit, and import stay off until regionalMediaLive. Queue empty — no fabricated pages."
+            : "Regional media moderation is not enabled. Ownership evidence, reject/revoke, and import stay off. Queue empty — no fabricated pages."
         }
         badge={live ? "Empty" : "Schema gated"}
       />

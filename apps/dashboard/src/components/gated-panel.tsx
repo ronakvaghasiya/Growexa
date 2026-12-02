@@ -5,7 +5,7 @@ import { Badge, Button, EmptyState } from "@growexa/ui";
 export function GatedPanel({
   title,
   description,
-  badge = "Not in current pilot",
+  badge = "Unavailable",
 }: {
   title: string;
   description: string;

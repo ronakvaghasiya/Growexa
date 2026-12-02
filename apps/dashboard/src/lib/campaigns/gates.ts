@@ -50,7 +50,7 @@ export function evaluateCampaignGates(input: {
 
   const reasons: string[] = [];
   if (!campaignsLiveFlag) {
-    reasons.push("campaignsLive flag off (MVP-deferred)");
+    reasons.push("campaignsLive flag off");
   }
   if (!invitationsAllowed) {
     reasons.push("invitations gated until GROWEXA_CAMPAIGN_INVITATIONS_LIVE");
