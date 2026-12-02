@@ -3,9 +3,8 @@
  * Local-only: login as seeded tenant and capture CRM/agency empty-state screenshots.
  * Reads supabase/.env.seed — never prints passwords.
  *
- * Note: Next.js App Router may leave the resolved RSC segment in a hidden #S:* node
- * while #main still shows loading.tsx. This script relocates that segment for capture
- * so docs show the real empty tenant UI (no fabricated metrics).
+ * Batch F removed route-level loading.tsx under /app so streamed content lands in
+ * #main directly (avoids Next App Router #S:* vs #main stuck-hidden Suspense swap).
  *
  * Usage: node ./scripts/screenshot-seeded-crm.mjs
  */
@@ -36,39 +35,25 @@ function loadEnvFile(path) {
   return out;
 }
 
-async function revealStreamedMain(page, readyText) {
-  await page.waitForFunction(
-    (text) => {
-      const nodes = [...document.querySelectorAll("h1, h2, [role=status]")];
-      return nodes.some((n) => (n.textContent || "").includes(text));
-    },
-    readyText,
-    { timeout: 60000 },
-  );
+async function waitForVisibleReady(page, readyText) {
+  await page.getByText(readyText).first().waitFor({ state: "visible", timeout: 60000 });
 
-  await page.evaluate((text) => {
+  const stuckHidden = await page.evaluate((text) => {
     const main = document.getElementById("main");
-    if (!main) return;
-    const match = [...document.querySelectorAll("h1, h2, [role=status]")].find((n) =>
+    if (!main) return "missing-main";
+    const inMain = [...main.querySelectorAll("h1, h2, [role=status]")].some((n) =>
       (n.textContent || "").includes(text),
     );
-    const host = match?.closest("[id^='S:']") || match?.closest(".space-y-6");
-    if (!host) return;
-    if (main.contains(host)) {
-      host.style.display = "block";
-      host.style.visibility = "visible";
-      return;
-    }
-    main.innerHTML = "";
-    host.style.display = "block";
-    host.style.visibility = "visible";
-    host.style.position = "static";
-    host.style.height = "auto";
-    host.style.opacity = "1";
-    main.appendChild(host);
+    if (inMain) return null;
+    const hiddenHost = [...document.querySelectorAll("[id^='S:']")].find((host) =>
+      (host.textContent || "").includes(text),
+    );
+    return hiddenHost ? "stuck-in-S-segment" : "ready-text-not-in-main";
   }, readyText);
 
-  await page.getByText(readyText).first().waitFor({ state: "visible", timeout: 10000 });
+  if (stuckHidden) {
+    throw new Error(`Suspense reveal regression: ${stuckHidden} for "${readyText}"`);
+  }
 }
 
 async function main() {
@@ -97,15 +82,13 @@ async function main() {
 
   for (const [path, file, readyText] of shots) {
     await page.goto(`${DASHBOARD_URL}${path}`, { waitUntil: "networkidle", timeout: 60000 });
-    await revealStreamedMain(page, readyText);
+    await waitForVisibleReady(page, readyText);
     await page.screenshot({ path: resolve(OUT_DIR, file), fullPage: true });
     console.log(`wrote docs/assets/batch-e/${file}`);
   }
 
   await browser.close();
-  console.log(
-    "Auth'd CRM/agency screenshots complete (empty tenant; Suspense reveal used for capture).",
-  );
+  console.log("Auth'd CRM/agency screenshots complete (empty tenant; no Suspense reveal hack).");
 }
 
 main().catch((err) => {

@@ -37,7 +37,7 @@ export default defineConfig({
     {
       name: "dashboard-chromium",
       use: { ...devices["Desktop Chrome"], baseURL: dashboardUrl },
-      testMatch: /auth|dashboard|billing|automation/,
+      testMatch: /auth|dashboard|billing|automation|crm-seeded/,
     },
     {
       name: "admin-chromium",

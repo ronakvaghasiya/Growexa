@@ -33,6 +33,18 @@
 - Non-MFA admin sessions redirected to `/mfa`.
 - Platform admin roles: `super_admin` \| `support` \| `moderation` \| `finance` (column on `platform_admins`; no self-promotion).
 
+### Operator MFA enroll (local — admin screenshots)
+
+Use the seeded operator from gitignored `supabase/.env.seed` (`SEED_OPERATOR_EMAIL` / `SEED_OPERATOR_PASSWORD`). Never commit or paste TOTP secrets into the repo, chat, or docs.
+
+1. Ensure local Supabase + `apps/admin` env point at localhost; run `pnpm seed:local` if the operator row is missing.
+2. Sign in at admin `/login` with the operator credentials.
+3. Middleware sends AAL1 sessions to `/mfa`.
+4. On `/mfa`, use **Start TOTP enrollment** then complete verification with a code from **your** authenticator app.
+5. After AAL2, `/admin/*` screenshots are allowed. If enroll does not surface a scannable QR/secret in the UI, stop — do not invent a factor secret; fix the enroll UX or enroll via an approved operator process outside git.
+
+Recovery must re-verify MFA. Recovery alone does not authorize privileged routes.
+
 ## Redirect allowlist
 
 Only same-origin relative paths starting with `/` (not `//`) are accepted as `next` redirects.
