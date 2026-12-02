@@ -57,6 +57,23 @@ test("brand marketplace nav stays locked while marketplaceLive is off", () => {
   assert.equal(nav.find((n) => n.id === "brand-shortlist")?.locked, true);
 });
 
+test("regional media nav stays locked while regionalMediaLive is off", () => {
+  const brand = filterNavForWorkspace({
+    orgType: "brand",
+    orgRole: "owner",
+    emailVerified: true,
+  });
+  assert.equal(brand.find((n) => n.id === "brand-regional-media")?.locked, true);
+
+  const agency = filterNavForWorkspace({
+    orgType: "agency",
+    orgRole: "admin",
+    emailVerified: true,
+  });
+  assert.equal(agency.find((n) => n.id === "agency-regional-media")?.locked, true);
+  assert.equal(agency.find((n) => n.id === "media-owner")?.locked, true);
+});
+
 test("brand cannot access creator routes", () => {
   assert.equal(
     canAccessPath("/app/creator", {

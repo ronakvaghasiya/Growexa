@@ -12,6 +12,7 @@ test("MVP live flags stay off except Lead CRM, AI Studio, IG + WA + analytics sc
   assert.equal(isFeatureEnabled("whatsappAutomationLive"), true);
   assert.equal(isFeatureEnabled("analyticsLive"), true);
   assert.equal(isFeatureEnabled("marketplaceLive"), false);
+  assert.equal(isFeatureEnabled("regionalMediaLive"), false);
   assert.equal(isFeatureEnabled("notificationsBackend"), false);
   assert.equal(isFeatureEnabled("leadCrmLive"), true);
 });

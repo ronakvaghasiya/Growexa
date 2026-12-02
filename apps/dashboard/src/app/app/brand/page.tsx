@@ -11,6 +11,7 @@ export default async function BrandOverviewPage() {
   await requireDashboardWorkspace("/app/brand");
   const live = isFeatureEnabled("brandLive");
   const marketplaceLive = isFeatureEnabled("marketplaceLive");
+  const regionalMediaLive = isFeatureEnabled("regionalMediaLive");
 
   return (
     <Stack className="gap-8">
@@ -48,10 +49,16 @@ export default async function BrandOverviewPage() {
             locked={!marketplaceLive}
           />
           <EntryLink
+            href="/app/brand/regional-media"
+            title="Regional media"
+            description="Gujarat directory scaffolding; live listings fail-closed."
+            locked={!regionalMediaLive}
+          />
+          <EntryLink
             href="/app/brand/media"
             title="Media booking"
-            description="Regional media marketplace deferred."
-            locked={!live}
+            description="Points at regional media scaffolding (SCRUM-18)."
+            locked={!regionalMediaLive}
           />
           <EntryLink
             href="/app/brand/approvals"

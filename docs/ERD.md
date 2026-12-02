@@ -3,13 +3,13 @@
 | Field | Value |
 | --- | --- |
 | Updated | 2026-12-02 |
-| Ticket | SCRUM-60 (T-036); SCRUM-204 marketplace |
-| Epic | SCRUM-8 / SCRUM-17 |
+| Ticket | SCRUM-60 (T-036); SCRUM-204 marketplace; SCRUM-216 regional media |
+| Epic | SCRUM-8 / SCRUM-17 / SCRUM-18 |
 | Status | Provisional — migrations are source of truth |
 
 ## Scope
 
-MVP bias: **agency + Lead CRM**. Creator marketplace schema ships fail-closed (`marketplaceLive=false`); no seed listings/GMV.
+MVP bias: **agency + Lead CRM**. Creator marketplace + regional media schemas ship fail-closed (`marketplaceLive=false`, `regionalMediaLive=false`); no seed listings/GMV.
 
 ## Entities
 
@@ -33,6 +33,7 @@ organizations ◄── organization_memberships
    ├── campaigns (organization_id)
    ├── creators (organization_id) — agency roster
    ├── marketplace_* (SCRUM-17; see below)
+   ├── regional_media_* (SCRUM-18; see below)
    └── audit_logs (organization_id nullable)
 
 platform_admins (user_id)  — separate from org roles; never self-serve
@@ -47,6 +48,16 @@ marketplace_creator_profiles (org + owner_user_id; private contact)
    └── marketplace_reviews
 marketplace_campaign_applications (unique profile+campaign)
 marketplace_brand_shortlist (unique org+profile)
+
+regional_media_regions (canonical Gujarat IDs; not listings)
+regional_media_pages (org + owner; unique platform+handle; private contact)
+   ├── regional_media_page_regions (multi-region)
+   ├── regional_media_verification_requests (private evidence)
+   ├── regional_media_services (versioned INR offers)
+   └── regional_media_publication_proofs
+regional_media_campaign_selections → selection_items → quotes → bookings
+regional_media_campaign_reports (null ≠ zero; source-labeled)
+regional_media_import_batches → import_rows (authorized; no scrape)
 ```
 
 ## Tenant keys & ownership
@@ -62,6 +73,9 @@ marketplace_brand_shortlist (unique org+profile)
 | `marketplace_services` | `organization_id` | Draft/publish; minor-unit INR |
 | `marketplace_brand_shortlist` | `organization_id` | Brand tenant isolation |
 | `marketplace_earnings_ledger` | `organization_id` | Admin/service write; no invented balances |
+| `regional_media_pages` | `organization_id` | Unique `(platform, handle)`; directory via verified + opt-in |
+| `regional_media_bookings` | `organization_id` + `owner_organization_id` | Idempotent; payment_allowed false until provider |
+| `regional_media_import_batches` | `organization_id` | Admin-only; source/date/permission required |
 | `audit_logs` | `organization_id` | Append via definer/service role |
 | `profiles` | n/a (user-owned) | FK → `auth.users`; owner-only RLS |
 | `platform_admins` | n/a | Operator-provisioned only |
@@ -86,6 +100,7 @@ marketplace_brand_shortlist (unique org+profile)
 8. `20251201230000_lead_crm.sql`
 9. … later feature migrations …
 10. `20261202120000_creator_marketplace.sql` (SCRUM-17)
+11. `20261202130000_regional_media.sql` (SCRUM-18)
 
 ## Constraints & indexes (highlights)
 
