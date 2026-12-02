@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { can } from "@growexa/auth";
@@ -11,9 +12,13 @@ import { isFeatureEnabled } from "../feature-flags";
 import {
   assertCanInviteRole,
   authorizeTeamInviteMutation,
+  buildInviteRedeemPath,
   createInvitationToken,
   defaultInvitationExpiry,
+  hashInvitationToken,
+  INVITE_FLASH_COOKIE,
   validateInvitationCreate,
+  validateInviteToken,
 } from "./invitations";
 import { mapInviteRpcError } from "./invitation-errors";
 import type { AgencyTeamRole } from "./types";
@@ -61,7 +66,8 @@ async function requireAgencyTeamWrite() {
   };
 }
 
-/** Persist a pending team invitation. Email delivery stays pending until SMTP is configured. */
+/** Persist a pending team invitation. Email delivery stays pending until SMTP is configured.
+ * Plaintext token is flashed once via httpOnly cookie for out-of-band share / redeem. */
 export async function createTeamInvitationAction(formData: FormData) {
   const { workspace, supabase } = await requireAgencyTeamWrite();
   const agencyOrganizationId = workspace.active.organizationId;
@@ -85,7 +91,7 @@ export async function createTeamInvitationAction(formData: FormData) {
   });
   if (!grant.ok) deny(grant.error);
 
-  const { tokenHash } = createInvitationToken();
+  const { token, tokenHash } = createInvitationToken();
 
   const { data, error } = await supabase.rpc("agency_create_team_invitation", {
     p_agency_organization_id: agencyOrganizationId,
@@ -99,6 +105,16 @@ export async function createTeamInvitationAction(formData: FormData) {
     deny(mapInviteRpcError(error.message));
   }
   if (!data) deny("create_failed");
+
+  // One-time flash of redeem path — not emailed (SMTP pending). Cleared on next team page read.
+  const cookieStore = await cookies();
+  cookieStore.set(INVITE_FLASH_COOKIE, buildInviteRedeemPath(token), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: TEAM_PATH,
+    maxAge: 120,
+    secure: process.env.NODE_ENV === "production",
+  });
 
   revalidatePath(TEAM_PATH);
   succeed("created");
@@ -120,4 +136,58 @@ export async function revokeTeamInvitationAction(formData: FormData) {
 
   revalidatePath(TEAM_PATH);
   succeed("revoked");
+}
+
+const ACCEPT_PATH = "/invite/agency";
+
+function denyAccept(code: string, token?: string): never {
+  const q = new URLSearchParams();
+  q.set("error", code);
+  if (token) q.set("token", token);
+  redirect(`${ACCEPT_PATH}?${q.toString()}`);
+}
+
+/** Redeem a team invitation by plaintext token (hashed server-side). Requires login; membership not required beforehand. */
+export async function acceptTeamInvitationAction(formData: FormData) {
+  if (!dashboardSupabaseReady()) denyAccept("supabase_unconfigured");
+
+  const gates = evaluateAgencyGates({
+    agencyClientsLive: isFeatureEnabled("agencyClientsLive"),
+    supabaseReady: true,
+  });
+  try {
+    assertTeamAllowed(gates);
+  } catch (e) {
+    denyAccept(e instanceof Error ? e.message : "agency_team_gated");
+  }
+
+  const token = String(formData.get("token") ?? "").trim();
+  const valid = validateInviteToken(token);
+  if (!valid.ok) denyAccept(valid.error);
+
+  const supabase = await createDashboardSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect(`/login?next=${encodeURIComponent(`${ACCEPT_PATH}?token=${encodeURIComponent(token)}`)}`);
+  }
+  if (!user.email_confirmed_at) {
+    denyAccept("email_unverified", token);
+  }
+
+  const tokenHash = hashInvitationToken(token);
+
+  const { data, error } = await supabase.rpc("agency_accept_team_invitation", {
+    p_token_hash: tokenHash,
+  });
+
+  if (error) {
+    denyAccept(mapInviteRpcError(error.message), token);
+  }
+  if (!data) denyAccept("accept_failed", token);
+
+  revalidatePath("/app");
+  revalidatePath(TEAM_PATH);
+  redirect(`/app?invite_accepted=1`);
 }

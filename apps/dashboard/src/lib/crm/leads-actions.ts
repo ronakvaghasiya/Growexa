@@ -454,6 +454,106 @@ export async function completeFollowUpAction(formData: FormData) {
   redirect(`${returnTo}?completed=1`);
 }
 
+export async function cancelFollowUpAction(formData: FormData) {
+  const followUpId = String(formData.get("follow_up_id") ?? "");
+  const returnTo = String(formData.get("return_to") ?? "/app/follow-ups");
+  const { workspace, supabase } = await requireLeadWrite(returnTo);
+  const orgId = workspace.active.organizationId;
+
+  const { data: row } = await supabase
+    .from("lead_follow_ups")
+    .select("*")
+    .eq("id", followUpId)
+    .eq("organization_id", orgId)
+    .maybeSingle();
+
+  if (!row) deny(returnTo, "not_found");
+  if (row.status === "completed" || row.status === "cancelled") {
+    deny(returnTo, "invalid_transition");
+  }
+
+  await supabase
+    .from("lead_follow_ups")
+    .update({ status: "cancelled" })
+    .eq("id", followUpId)
+    .eq("organization_id", orgId);
+
+  await recordActivity(supabase, {
+    organizationId: orgId,
+    leadId: row.lead_id,
+    actorUserId: workspace.userId,
+    eventType: "follow_up_cancelled",
+    body: row.title,
+  });
+
+  revalidatePath("/app/follow-ups");
+  revalidatePath(`/app/leads/${row.lead_id}`);
+  redirect(`${returnTo}?cancelled=1`);
+}
+
+/** Reschedule a pending follow-up (real DB update — not a mock snooze). */
+export async function rescheduleFollowUpAction(formData: FormData) {
+  const followUpId = String(formData.get("follow_up_id") ?? "");
+  const dueAtRaw = String(formData.get("due_at") ?? "");
+  const returnTo = String(formData.get("return_to") ?? "/app/follow-ups");
+  const { workspace, supabase } = await requireLeadWrite(returnTo);
+  const orgId = workspace.active.organizationId;
+
+  const due = new Date(dueAtRaw);
+  if (Number.isNaN(due.getTime())) deny(returnTo, "validation");
+
+  const { data: row } = await supabase
+    .from("lead_follow_ups")
+    .select("*")
+    .eq("id", followUpId)
+    .eq("organization_id", orgId)
+    .maybeSingle();
+
+  if (!row) deny(returnTo, "not_found");
+  if (row.status === "completed" || row.status === "cancelled") {
+    deny(returnTo, "invalid_transition");
+  }
+
+  const dueIso = due.toISOString();
+  const reminderKey = buildReminderKey(row.lead_id, dueIso, String(row.title));
+  const status = deriveFollowUpStatus({ status: "pending", dueAt: dueIso });
+
+  const { error } = await supabase
+    .from("lead_follow_ups")
+    .update({
+      due_at: dueIso,
+      status,
+      reminder_key: reminderKey,
+      completed_at: null,
+    })
+    .eq("id", followUpId)
+    .eq("organization_id", orgId);
+
+  if (error) {
+    if (error.code === "23505") deny(returnTo, "duplicate_reminder");
+    deny(returnTo, "update_failed");
+  }
+
+  await supabase
+    .from("leads")
+    .update({ next_action: row.title, next_action_due_at: dueIso })
+    .eq("id", row.lead_id)
+    .eq("organization_id", orgId);
+
+  await recordActivity(supabase, {
+    organizationId: orgId,
+    leadId: row.lead_id,
+    actorUserId: workspace.userId,
+    eventType: "follow_up_rescheduled",
+    body: String(row.title),
+    metadata: { due_at: dueIso },
+  });
+
+  revalidatePath("/app/follow-ups");
+  revalidatePath(`/app/leads/${row.lead_id}`);
+  redirect(`${returnTo}?rescheduled=1`);
+}
+
 export async function qualifyLeadAction(formData: FormData) {
   const leadId = String(formData.get("lead_id") ?? "");
   const { workspace, supabase } = await requireLeadWrite(`/app/leads/${leadId}`);

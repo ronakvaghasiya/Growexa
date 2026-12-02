@@ -10,8 +10,10 @@ import type {
   AgencyTaskStatus,
   AgencyTeamInvitation,
   AgencyTeamRole,
+  AgencyWorkspaceSettings,
 } from "./types";
 import { defaultBranding } from "./branding";
+import { defaultWorkspaceSettings } from "./workspace";
 
 /** Load active agency client links — empty when Supabase unavailable; never invent rows. */
 export async function loadAgencyClientLinks(
@@ -265,6 +267,47 @@ function parseReportMetrics(value: unknown): Record<string, number> | null {
     }
   }
   return Object.keys(out).length > 0 ? out : null;
+}
+
+/** Load agency workspace settings — defaults when no row; never invents values. */
+export async function loadAgencyWorkspaceSettings(
+  agencyOrganizationId: string,
+): Promise<{ available: boolean; settings: AgencyWorkspaceSettings; persisted: boolean }> {
+  const fallback = defaultWorkspaceSettings(agencyOrganizationId);
+  if (!dashboardSupabaseReady()) {
+    return { available: false, settings: fallback, persisted: false };
+  }
+
+  try {
+    const supabase = await createDashboardSupabase();
+    const { data, error } = await supabase
+      .from("agency_workspace_settings")
+      .select("agency_organization_id, display_name, timezone, default_currency, notes")
+      .eq("agency_organization_id", agencyOrganizationId)
+      .maybeSingle();
+
+    if (error) {
+      return { available: false, settings: fallback, persisted: false };
+    }
+
+    if (!data) {
+      return { available: true, settings: fallback, persisted: false };
+    }
+
+    return {
+      available: true,
+      settings: {
+        agencyOrganizationId: String(data.agency_organization_id),
+        displayName: data.display_name ? String(data.display_name) : null,
+        timezone: data.timezone ? String(data.timezone) : fallback.timezone,
+        defaultCurrency: "INR",
+        notes: data.notes ? String(data.notes) : null,
+      },
+      persisted: true,
+    };
+  } catch {
+    return { available: false, settings: fallback, persisted: false };
+  }
 }
 
 /** Load client reports for an agency — empty when unavailable; never invent metrics. */

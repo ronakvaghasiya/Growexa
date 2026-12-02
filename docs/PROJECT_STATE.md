@@ -11,6 +11,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Commercial Batch 2 (2026-12-02):** Public website secondary-page CRO — mega-menu polish, BrandMark heroes, capability marquee + border-beam (MIT Magic UI patterns / CSS only), page CTA bands, SEO/OG default image, reduced-motion preserved. Homepage interactive still **pending owner visual approval** (not rewritten). Screenshots: `docs/assets/commercial-batch-2/{before,after}/`.
 - **Commercial Batch 3 (2026-12-02):** Customer dashboard commercial chrome — sectioned sidebar (Kiranism/TailAdmin patterns), collapse persist, BrandMark shell, ModuleStatusStrip + honest gated empties for agency/business/creator/brand, onboarding BrandMark + role labels, settings/studio subnav density, product jargon scrub (no flag names / “Soon” / backend leak). Screenshots: `docs/assets/commercial-batch-3/`. No Meta/Razorpay/marketplace/campaign live flips.
 - **Commercial Batch 4 (2026-12-02):** Super admin depth — org/user mutation polish (status filters, restore membership, success banners), schema-backed read surfaces (plans/pricing/billing/transactions/refunds/commissions/payouts/AI credits/API usage/automation), CMS/P&L/expenses/tax/support/coupons stay honest Unavailable, FilterBar/StatusChip density. Screenshots: `docs/assets/commercial-batch-4/`. Finance numbers not invented; live charges still gated.
+- **Commercial Batch 5 (2026-12-02):** Module fills — agency workspace settings write (RPC + UI + API); invite accept/redeem via one-time out-of-band link (no fake SMTP); CRM follow-up cancel/reschedule DB actions; AI Studio remains honest not-configured vs live when `OPENAI_API_KEY` present; admin login AAL1 → `/mfa` direct redirect. Notes: `docs/assets/commercial-batch-5/`.
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
@@ -58,12 +59,13 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Agency tasks write path shipped locally (create/start/complete/cancel); staging/cloud needs human Supabase push
 - Agency reports write path shipped locally (create/publish/archive); staging/cloud needs human Supabase push
 - Agency branding write path shipped locally (upsert name/logo/colors/disclosure); staging/cloud needs human Supabase push
+- Agency workspace settings write + invite redeem shipped locally; invite **email** still pending cloud SMTP; OPENAI/Resend optional until keys present; staging/cloud needs human Supabase push (`20261202220000_…`)
 
 ## Next action
 
-- **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) + Batch 2–4 commercial shots before design signoff; then founder brand lock (Volt Lattice vs Harbor Forge)
-- **Batch 5 suggestion:** module fills — agency settings write; SMTP invites; OPENAI studio live path; CRM follow-up email
-- Invite accept/redeem once SMTP ready; agency workspace settings write; notificationsBackend; production CSP probe after deploy; no live Meta/Razorpay/marketplace without owner + provider approval
+- **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) + Batch 2–5 commercial shots before design signoff; then founder brand lock (Volt Lattice vs Harbor Forge)
+- **Batch 6 suggestion:** marketplace / regional / campaigns activation **only after** founder + provider approvals; Gujarat authorized import source; do not flip live flags prematurely
+- Cloud SMTP for invite email; optional OPENAI/Resend for studio + CRM email; notificationsBackend; production CSP probe after deploy; no live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision
 - CSP: production keeps nonce + strict-dynamic without `unsafe-eval`; Next.js **dev** allows `unsafe-eval` via `prepareCspMiddlewareHeaders` so client hydration works locally
 - Remaining website gaps: real blog CMS/editorial; approved INR list prices; prod SEO probe after domain; owner brand lock

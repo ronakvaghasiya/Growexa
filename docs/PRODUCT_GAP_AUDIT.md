@@ -174,7 +174,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 
 | ID | Expected | Actual | Paths | Status | Missing | UI | BE | Tests | Blockers | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCRUM-241…249 | Workspace, clients, team, permissions, multi-client dash, approvals, tasks, reports, white-label | Batches I–N write paths + RPCs + E2E | `agency/**`, migrations `agency_*` | `partial`→strong local | Invite email SMTP; agency **settings write**; cloud push | Commercial chrome OK | Strong RPCs | Seeded E2E suite | SMTP + Supabase push | Batch 4: settings write |
+| SCRUM-241…249 | Workspace, clients, team, permissions, multi-client dash, approvals, tasks, reports, white-label | Batches I–N + **Batch 5** settings write + invite redeem | `agency/**`, migrations `agency_*` | `partial`→strong local | Invite **email** SMTP; cloud push | Commercial chrome OK | Strong RPCs + settings/accept | Seeded E2E + settings | SMTP + Supabase push | Redeem works out-of-band |
 | SCRUM-250 | Agency billing/limits | Page exists; entitlements tied to billing gates | `/app/agency/billing` | `gated-shell` | Live entitlements | Honest | Gated | — | Billing live | — |
 
 ### EP-17 Analytics — SCRUM-251…260 (t-227…236)
@@ -218,7 +218,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | **2** | Website polish | Owner-approved CRO; secondary pages; SEO/OG; FAQ/contact conversion; keep prices inquiry-only |
 | **3** | Dashboard commercial chrome | **Shipped 2026-12-02** — sectioned shell, status strips, gated copy scrub; notificationsBackend still off |
 | **4** | Admin depth | **Shipped 2026-12-02** — schema-backed admin reads + org/user mutation polish; CMS/P&L still Unavailable; shots `docs/assets/commercial-batch-4/` |
-| **5** | Module fills (CRM+/Studio/Agency) | Agency settings write; SMTP invites; OPENAI studio live; CRM email |
+| **5** | Module fills (CRM+/Studio/Agency) | **Shipped 2026-12-02** — settings write; invite redeem (no fake SMTP); CRM cancel/reschedule; studio honesty; admin MFA login redirect |
 | **6** | Marketplace / regional / campaigns | Activate only after approvals; Gujarat authorized import |
 | **7** | Commercial tracking | Pricing approval → Razorpay sandbox→live; metrics ledger; pilot CRM hygiene |
 | **8** | E2E release | Staging/prod DNS; smoke; Meta/WA App Review; backup/IP/GST human gates |

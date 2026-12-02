@@ -14,6 +14,7 @@ export type AgencyGateStatus = {
   tasksAllowed: boolean;
   reportsAllowed: boolean;
   brandingAllowed: boolean;
+  settingsAllowed: boolean;
   quotasAllowed: boolean;
   supabaseReady: boolean;
   reasons: string[];
@@ -50,6 +51,8 @@ export function evaluateAgencyGates(input: {
     agencyClientsLiveFlag && !disabled("GROWEXA_AGENCY_REPORTS_LIVE");
   const brandingAllowed =
     agencyClientsLiveFlag && !disabled("GROWEXA_AGENCY_BRANDING_LIVE");
+  const settingsAllowed =
+    agencyClientsLiveFlag && !disabled("GROWEXA_AGENCY_SETTINGS_LIVE");
   const quotasAllowed = agencyClientsLiveFlag;
 
   const reasons: string[] = [];
@@ -71,6 +74,9 @@ export function evaluateAgencyGates(input: {
   if (!brandingAllowed) {
     reasons.push("branding disabled via GROWEXA_AGENCY_BRANDING_LIVE");
   }
+  if (!settingsAllowed) {
+    reasons.push("settings disabled via GROWEXA_AGENCY_SETTINGS_LIVE");
+  }
 
   return {
     agencyClientsLiveFlag,
@@ -81,6 +87,7 @@ export function evaluateAgencyGates(input: {
     tasksAllowed,
     reportsAllowed,
     brandingAllowed,
+    settingsAllowed,
     quotasAllowed,
     supabaseReady,
     reasons,
@@ -124,4 +131,9 @@ export function assertReportsAllowed(gates: AgencyGateStatus): void {
 export function assertBrandingAllowed(gates: AgencyGateStatus): void {
   assertAgencyDataReady(gates);
   if (!gates.brandingAllowed) throw new Error("agency_branding_gated");
+}
+
+export function assertSettingsAllowed(gates: AgencyGateStatus): void {
+  assertAgencyDataReady(gates);
+  if (!gates.settingsAllowed) throw new Error("agency_settings_gated");
 }

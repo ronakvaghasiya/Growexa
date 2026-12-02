@@ -18,6 +18,14 @@ export async function adminLoginAction(formData: FormData) {
   const supabase = await createAdminSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?error=invalid_credentials");
+
+  // AAL1 after password: send operators straight to MFA instead of bouncing on /admin.
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const current = aalData?.currentLevel ?? null;
+  if (current !== "aal2") {
+    redirect(`/mfa?next=${encodeURIComponent(next)}`);
+  }
+
   redirect(next);
 }
 

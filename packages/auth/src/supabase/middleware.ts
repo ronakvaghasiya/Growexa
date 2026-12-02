@@ -141,7 +141,7 @@ export async function updateSessionAndAuthorize(
     if (!hasAdminMfaAssurance(aal?.currentLevel)) {
       const url = request.nextUrl.clone();
       url.pathname = options.mfaPath ?? "/mfa";
-      url.searchParams.set("next", safeRedirectPath(request.nextUrl.pathname, "/privileged"));
+      url.searchParams.set("next", safeRedirectPath(request.nextUrl.pathname, "/admin"));
       return NextResponse.redirect(url);
     }
   }

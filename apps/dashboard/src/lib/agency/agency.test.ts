@@ -10,7 +10,9 @@ import {
   resolveActiveWorkspace,
   assertWorkspaceMembership,
   validateWorkspaceSettings,
+  authorizeSettingsWrite,
 } from "./workspace";
+import { mapWorkspaceSettingsRpcError } from "./workspace-errors";
 import {
   validateClientCreate,
   isClientAuthorized,
@@ -38,6 +40,9 @@ import {
   revokeInvitation,
   createInvitationToken,
   hashInvitationToken,
+  orgRoleForTeamRole,
+  buildInviteRedeemPath,
+  validateInviteToken,
 } from "./invitations";
 import { mapInviteRpcError } from "./invitation-errors";
 import { canRemoveMember, buildMembershipAudit } from "./team";
@@ -125,12 +130,16 @@ test("gates: fail-closed without supabase; live when ready", () => {
   assert.equal(on.tasksAllowed, true);
   assert.equal(on.reportsAllowed, true);
   assert.equal(on.brandingAllowed, true);
+  assert.equal(on.settingsAllowed, true);
 
   const disabled = liveGates({ GROWEXA_AGENCY_TASKS_LIVE: "false" });
   assert.equal(disabled.tasksAllowed, false);
+
+  const settingsOff = liveGates({ GROWEXA_AGENCY_SETTINGS_LIVE: "0" });
+  assert.equal(settingsOff.settingsAllowed, false);
 });
 
-test("workspace: membership boundary + switcher", () => {
+test("workspace: membership boundary + switcher + settings authz", () => {
   const memberships = [
     { organizationId: AGENCY },
     { organizationId: "other" },
@@ -148,8 +157,50 @@ test("workspace: membership boundary + switcher", () => {
   const ok = validateWorkspaceSettings({
     displayName: "Acme Agency",
     timezone: "Asia/Kolkata",
+    notes: "Internal note",
   });
   assert.equal(ok.ok, true);
+
+  assert.equal(
+    authorizeSettingsWrite({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+  assert.equal(
+    authorizeSettingsWrite({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeSettingsWrite({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(mapWorkspaceSettingsRpcError("invalid_timezone"), "invalid_timezone");
+  assert.equal(mapWorkspaceSettingsRpcError("forbidden"), "forbidden");
+});
+
+test("invites: redeem helpers + role map (no fake SMTP)", () => {
+  assert.equal(orgRoleForTeamRole("owner"), "owner");
+  assert.equal(orgRoleForTeamRole("manager"), "admin");
+  assert.equal(orgRoleForTeamRole("staff"), "member");
+
+  const { token, tokenHash } = createInvitationToken();
+  assert.equal(hashInvitationToken(token), tokenHash);
+  assert.equal(validateInviteToken(token).ok, true);
+  assert.equal(validateInviteToken("short").ok, false);
+  assert.ok(buildInviteRedeemPath(token).startsWith("/invite/agency?token="));
+  assert.equal(mapInviteRpcError("email_mismatch"), "email_mismatch");
+  assert.equal(mapInviteRpcError("invitation_expired"), "invitation_expired");
 });
 
 test("clients: explicit link only; revocation immediate; no duplicates", () => {

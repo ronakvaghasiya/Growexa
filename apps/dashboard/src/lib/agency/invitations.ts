@@ -147,3 +147,28 @@ export function defaultInvitationExpiry(now: Date, days = 7): string {
   const d = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
   return d.toISOString();
 }
+
+/** Agency team role → org membership role for accept/redeem. */
+export function orgRoleForTeamRole(
+  teamRole: AgencyTeamRole,
+): "owner" | "admin" | "member" {
+  if (teamRole === "owner") return "owner";
+  if (teamRole === "manager") return "admin";
+  return "member";
+}
+
+/** Short-lived cookie for one-time redeem path after invite create (SMTP pending). */
+export const INVITE_FLASH_COOKIE = "gx_agency_invite_redeem";
+
+/** Relative redeem path — token is one-time; never store plaintext after display. */
+export function buildInviteRedeemPath(token: string): string {
+  return `/invite/agency?token=${encodeURIComponent(token)}`;
+}
+
+export function validateInviteToken(token: string): { ok: true } | { ok: false; error: string } {
+  const t = token.trim();
+  if (!t || t.length < 32 || t.length > 128 || !/^[a-f0-9]+$/i.test(t)) {
+    return { ok: false, error: "invalid_token" };
+  }
+  return { ok: true };
+}

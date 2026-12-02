@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Button, EmptyState, Input } from "@growexa/ui";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { SectionPanel } from "@/components/crm/section-panel";
@@ -9,6 +10,7 @@ import {
   createTeamInvitationAction,
   revokeTeamInvitationAction,
 } from "@/lib/agency/invitation-actions";
+import { INVITE_FLASH_COOKIE } from "@/lib/agency/invitations";
 import { GatedPanel } from "@/components/gated-panel";
 
 export const metadata: Metadata = { title: "Agency team" };
@@ -24,6 +26,10 @@ export default async function AgencyTeamPage({
   const error = typeof params.error === "string" ? params.error : null;
   const created = params.created === "1" || params.created === "true";
   const revoked = params.revoked === "1" || params.revoked === "true";
+
+  // Flash cookie set by create action (maxAge 120s). Read-only here — RSC cannot mutate cookies.
+  const cookieStore = await cookies();
+  const redeemFlash = cookieStore.get(INVITE_FLASH_COOKIE)?.value ?? null;
 
   if (!live) {
     return (
@@ -58,14 +64,28 @@ export default async function AgencyTeamPage({
       <ErrorBanner code={error} />
       {created ? (
         <p className="text-sm text-success" role="status">
-          Invitation saved. Email delivery pending SMTP configuration — the invite is stored, not
-          emailed yet.
+          Invitation saved. Email delivery pending SMTP — share the redeem link out of band (shown
+          once below when available).
         </p>
       ) : null}
       {revoked ? (
         <p className="text-sm text-success" role="status">
           Invitation revoked. It can no longer be accepted.
         </p>
+      ) : null}
+      {redeemFlash ? (
+        <SectionPanel title="Redeem link (copy once)">
+          <p className="mb-2 text-sm text-ink-muted">
+            Not emailed. Copy and share securely. This link is shown once and the token is not stored
+            in plaintext.
+          </p>
+          <code
+            className="block break-all rounded-md border border-border bg-bg-muted px-3 py-2 text-xs text-ink"
+            data-testid="invite-redeem-path"
+          >
+            {redeemFlash}
+          </code>
+        </SectionPanel>
       ) : null}
 
       {!available ? (
@@ -105,7 +125,7 @@ export default async function AgencyTeamPage({
                 </label>
                 <p className="text-xs text-ink-muted">
                   Invites expire in 7 days and are single-use. Seat limits apply. Invite email is not
-                  sent until SMTP is configured.
+                  sent until SMTP is configured — a redeem link is shown once after create.
                 </p>
                 <div>
                   <Button type="submit" size="sm">
