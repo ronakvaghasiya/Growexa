@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Register | `/register` (dashboard) | Email/password; email verification required before workspace access (when autoconfirm off) |
 | Login / logout | `/login`, server action logout | Generic invalid-credential error |
-| Google OAuth | `/auth/google`, `/auth/callback` | Stubbed until Google client secrets provisioned |
+| Google OAuth | dashboard `/login` → `startGoogleOAuthAction` → `/auth/callback` | Local provider wired in `supabase/config.jsonc` via `env(SUPABASE_AUTH_EXTERNAL_GOOGLE_*)`; paste secrets into gitignored `supabase/.env` |
 | Email verify | `/verify-email`, `/auth/callback` | Resend with basic rate limit; middleware gate via `resolveAuthGate` |
 | Password reset | `/forgot-password`, `/reset-password` | Enumeration-safe generic response; expired/policy errors surfaced |
 | Role onboarding | `/onboarding` | RPC `complete_role_onboarding`; no admin self-reg; error codes surfaced |
@@ -56,13 +56,13 @@ Prereq: Docker via `sg docker` / re-login; `npx supabase start`; keys from `stat
 | Logout | **204** |
 | Password recover | **200**; Mailpit reachable |
 | Onboarding RPC | **200** with `(p_role, p_organization_name, p_display_name)`; `platform_admin` / invalid → `invalid_role` |
-| Google provider | **disabled** locally (`external.google=false`) — needs Google Cloud client secrets |
+| Google provider | **enabled** in `config.jsonc` with env refs; needs Client ID/Secret in `supabase/.env` then `supabase stop && start` (no db reset) |
 | Email verify (prod path) | Local `mailer_autoconfirm=true` auto-confirms; Mailpit present for templates. **Cloud SMTP + templates still required** when autoconfirm is off |
 
 ## Remaining human (cloud / prod)
 
 | Need | Action |
 | --- | --- |
-| Google OAuth | Client ID/secret in Supabase Auth providers (SCRUM-66 code ready; provider off until secrets) |
+| Google OAuth | Paste Client ID/Secret into `supabase/.env` as `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`; Google Console redirect `http://127.0.0.1:54321/auth/v1/callback` |
 | Verify / reset email (cloud) | SMTP + Auth email templates; turn off autoconfirm for real verify gating |
 | Cloud project | Optional `link` + `db push` — do not invent project refs |

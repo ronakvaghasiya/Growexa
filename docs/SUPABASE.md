@@ -8,7 +8,8 @@
 
 ## What is in-repo
 
-- `supabase/config.jsonc` — local CLI project (`project_id: Growexa`)
+- `supabase/config.jsonc` — local CLI project (`project_id: Growexa`; JSONC is the CLI 3.x format — there is no `config.toml`)
+- `supabase/.env.example` — Google OAuth env var names; copy to gitignored `supabase/.env`
 - `supabase/migrations/*` — reproducible schema + RLS (ordered SQL files)
 - `supabase/seed.sql` — empty seed placeholder
 - App env templates with optional Supabase URL/anon key; service role **server-only**
