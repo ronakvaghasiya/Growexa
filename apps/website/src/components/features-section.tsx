@@ -9,7 +9,7 @@ export function FeaturesSection() {
       id="features"
       eyebrow="Product surface"
       title="Lead CRM live. Studio, automation, and marketplace labeled until activation."
-      description="Live capabilities sit next to approval-gated modules—so buyers see the commercial product without invented readiness claims."
+      description="Benefit-first modules with clear availability—so buyers see the commercial platform without invented readiness claims."
     >
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {homepageFeatures.map((feature) => (

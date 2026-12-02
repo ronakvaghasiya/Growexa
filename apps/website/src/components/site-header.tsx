@@ -4,7 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Container, Inline, cn } from "@growexa/ui";
-import { loginUrl, primaryNav, secondaryNav, SITE_NAME } from "../lib/site";
+import {
+  audienceNav,
+  loginUrl,
+  primaryNav,
+  productNav,
+  secondaryNav,
+  type NavGroup,
+  type NavItem,
+} from "../lib/site";
+import { BrandLogo } from "./brand-logo";
 import { CtaLink } from "./cta-link";
 
 function NavLink({
@@ -29,6 +38,88 @@ function NavLink({
       )}
     >
       {label}
+    </Link>
+  );
+}
+
+function NavDropdown({ group }: { group: NavGroup }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const active = group.items.some(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onPointer = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        className={cn(
+          "rounded-md px-2 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
+          active || open ? "bg-bg-muted text-ink" : "text-ink-muted hover:text-ink",
+        )}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {group.label}
+      </button>
+      {open ? (
+        <div
+          id={panelId}
+          role="menu"
+          className="absolute left-0 top-full z-50 w-72 pt-2 motion-safe:animate-[fade-up_180ms_ease-out]"
+        >
+          <div className="rounded-xl border border-border bg-bg-elevated p-2 shadow-[0_18px_40px_-28px_rgba(11,20,32,0.55)]">
+            {group.items.map((item) => (
+              <DropdownItem key={item.href} item={item} onNavigate={() => setOpen(false)} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function DropdownItem({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      role="menuitem"
+      onClick={onNavigate}
+      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-bg-muted focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      <span className="block text-sm font-medium text-ink">{item.label}</span>
+      {item.description ? (
+        <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{item.description}</span>
+      ) : null}
     </Link>
   );
 }
@@ -58,14 +149,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-bg/90 backdrop-blur">
       <Container className="flex h-14 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-display text-xl font-semibold tracking-tight text-ink focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          {SITE_NAME}
-        </Link>
+        <BrandLogo compact />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          <NavDropdown group={productNav} />
+          <NavDropdown group={audienceNav} />
           {primaryNav.map((item) => (
             <NavLink key={item.href} href={item.href} label={item.label} />
           ))}
@@ -102,6 +190,22 @@ export function SiteHeader() {
                 Close
               </Button>
             </div>
+            <nav aria-label="Mobile product" className="flex flex-col gap-1">
+              <p className="px-2 text-xs font-medium uppercase tracking-wide text-ink-muted">
+                Product
+              </p>
+              {productNav.items.map((item) => (
+                <NavLink key={item.href} href={item.href} label={item.label} onNavigate={close} />
+              ))}
+            </nav>
+            <nav aria-label="Mobile solutions" className="flex flex-col gap-1">
+              <p className="px-2 text-xs font-medium uppercase tracking-wide text-ink-muted">
+                Solutions
+              </p>
+              {audienceNav.items.map((item) => (
+                <NavLink key={item.href} href={item.href} label={item.label} onNavigate={close} />
+              ))}
+            </nav>
             <nav aria-label="Mobile primary" className="flex flex-col gap-1">
               {primaryNav.map((item) => (
                 <NavLink key={item.href} href={item.href} label={item.label} onNavigate={close} />
@@ -109,9 +213,15 @@ export function SiteHeader() {
             </nav>
             <nav aria-label="More" className="flex flex-col gap-1">
               <p className="px-2 text-xs font-medium uppercase tracking-wide text-ink-muted">More</p>
-              {secondaryNav.map((item) => (
-                <NavLink key={item.href} href={item.href} label={item.label} onNavigate={close} />
-              ))}
+              {secondaryNav
+                .filter(
+                  (item) =>
+                    !productNav.items.some((p) => p.href === item.href) &&
+                    !audienceNav.items.some((a) => a.href === item.href),
+                )
+                .map((item) => (
+                  <NavLink key={item.href} href={item.href} label={item.label} onNavigate={close} />
+                ))}
             </nav>
             <Inline>
               <CtaLink href={loginUrl} variant="outline" size="md" external className="flex-1">

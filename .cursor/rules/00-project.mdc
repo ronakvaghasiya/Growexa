@@ -12,4 +12,4 @@ alwaysApply: true
 - Completion needs real FE/BE/DB integration as applicable, tenant isolation, loading/empty/error/success states, and actual tests. Mocks, placeholders, sandbox-only, and unverified approvals ≠ production-ready.
 - Provider approvals required before live Meta/Razorpay/marketplace activation. Never invent customer data or weaken security.
 - Never commit or print secrets (`.env`, service keys, tokens).
-- Design docs provisional pending founder approval — align without fabricating approvals.
+- Design docs provisional pending founder approval — Volt Lattice default; Harbor Forge = kill-switch; align without fabricating approvals.

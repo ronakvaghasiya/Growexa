@@ -9,14 +9,21 @@ export function AudiencePageView({ page }: { page: AudienceContent }) {
       <section className="relative overflow-hidden border-b border-border">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(165deg,#f3f5f7_0%,#e6eaef_55%,#dfe6ee_100%),radial-gradient(ellipse_at_top_right,rgba(11,110,106,0.12),transparent_50%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(165deg,#f2f5f7_0%,#e8eef3_55%,#dce5ed_100%),radial-gradient(ellipse_at_top_right,rgba(14,124,116,0.14),transparent_50%)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.2] [background-image:linear-gradient(rgba(11,20,32,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(11,20,32,0.05)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black_28%,transparent_72%)]"
         />
         <Container className="relative py-16 sm:py-20">
-          <p className="text-sm font-medium uppercase tracking-wide text-brand">{page.eyebrow}</p>
+          <p className="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            Growexa
+          </p>
+          <p className="mt-4 text-sm font-medium uppercase tracking-wide text-brand">{page.eyebrow}</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
             {page.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-ink-muted">{page.problem}</p>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-muted">{page.problem}</p>
           <p className="mt-4 max-w-2xl text-base text-ink">{page.offer}</p>
           <Inline className="mt-8">
             <CtaLink href={page.ctaHref}>{page.ctaLabel}</CtaLink>
@@ -35,7 +42,7 @@ export function AudiencePageView({ page }: { page: AudienceContent }) {
           <h2 className="font-display text-2xl font-semibold text-ink">Outcomes we optimize for</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-3">
             {page.outcomes.map((outcome) => (
-              <li key={outcome} className="border-t border-border pt-4 text-sm text-ink-muted">
+              <li key={outcome} className="border-t border-border pt-4 text-sm leading-relaxed text-ink-muted">
                 {outcome}
               </li>
             ))}
@@ -43,7 +50,7 @@ export function AudiencePageView({ page }: { page: AudienceContent }) {
         </Container>
       </section>
 
-      <section className="border-t border-border py-16">
+      <section className="border-t border-border bg-bg-muted/40 py-16">
         <Container>
           <h2 className="font-display text-2xl font-semibold text-ink">Capabilities</h2>
           <ul className="mt-8 grid gap-8 md:grid-cols-3">
@@ -53,7 +60,7 @@ export function AudiencePageView({ page }: { page: AudienceContent }) {
                   <h3 className="font-display text-lg font-semibold text-ink">{feature.title}</h3>
                   <StatusBadge availability={feature.availability} />
                 </div>
-                <p className="mt-3 text-sm text-ink-muted">{feature.body}</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted">{feature.body}</p>
               </li>
             ))}
           </ul>

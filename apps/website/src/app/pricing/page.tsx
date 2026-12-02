@@ -1,4 +1,6 @@
 import { Container } from "@growexa/ui";
+import { CtaLink } from "../../components/cta-link";
+import { MarketingPageHero } from "../../components/marketing-page-hero";
 import { PricingPlans } from "../../components/pricing-plans";
 import { pageMetadata } from "../../lib/seo";
 
@@ -11,20 +13,25 @@ export const metadata = pageMetadata({
 
 export default function PricingPage() {
   return (
-    <section className="py-16 sm:py-20">
-      <Container>
-        <p className="text-sm font-medium uppercase tracking-wide text-brand">Pricing</p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-          Pricing on inquiry
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-ink-muted">
-          Choose the plan shape that matches your segment. Amounts stay “On inquiry” until an approved
-          price config exists—then checkout can go live.
-        </p>
-        <div className="mt-10">
+    <>
+      <MarketingPageHero
+        eyebrow="Pricing"
+        title="Plans that match how you operate"
+        description="Choose the plan shape for your segment. Amounts stay on inquiry until an approved price config exists—then checkout can go live. No invented list prices."
+        actions={
+          <>
+            <CtaLink href="/contact?intent=pricing">Request pricing</CtaLink>
+            <CtaLink href="/contact?intent=demo" variant="outline">
+              Book a demo
+            </CtaLink>
+          </>
+        }
+      />
+      <section className="py-16 sm:py-20">
+        <Container>
           <PricingPlans />
-        </div>
-      </Container>
-    </section>
+        </Container>
+      </section>
+    </>
   );
 }

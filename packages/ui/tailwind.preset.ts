@@ -1,8 +1,9 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Shared Growexa theme — Graphite Signal tokens (docs/DESIGN_SYSTEM.md).
+ * Shared Growexa theme — Volt Lattice tokens (docs/DESIGN_SYSTEM.md).
  * Semantic names stable; hex provisional pending founder brand lock.
+ * Harbor Forge remains the documented kill-switch alternate.
  */
 const preset: Config = {
   content: [],
@@ -21,6 +22,7 @@ const preset: Config = {
           hover: "var(--color-brand-hover)",
         },
         accent: "var(--color-accent)",
+        signal: "var(--color-signal)",
         success: "var(--color-success)",
         warning: "var(--color-warning)",
         danger: "var(--color-danger)",
@@ -28,7 +30,7 @@ const preset: Config = {
         focus: "var(--color-focus)",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Segoe UI", "sans-serif"],
         sans: ["var(--font-sans)", "Segoe UI", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },

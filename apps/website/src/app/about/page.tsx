@@ -15,8 +15,8 @@ export default function AboutPage() {
     <>
       <MarketingPageHero
         eyebrow="About"
-        title="Operators who need disciplined follow-through"
-        description="Agency-led services for near-term cash and learning, then SaaS where product-market fit is proven. Lead CRM is the first paid path for agencies and businesses in India."
+        title="Complete automation for teams that need follow-through"
+        description="Growexa is a commercial SaaS platform for AI-assisted automation, creator collaboration, and Lead CRM—paired with agency services where hands-on setup still matters."
         actions={
           <>
             <CtaLink href="/contact?intent=demo">Book a demo</CtaLink>
@@ -33,11 +33,11 @@ export default function AboutPage() {
             <p>
               Audiences include agencies, businesses, creators, and brands. Creator and brand product
               shells stay feature-gated until activation. Marketplace GMV and Meta-scale automation
-              are documented as commercial scope—not current live offers.
+              are commercial scope—not current live offers.
             </p>
             <p>
-              This page uses approved-direction copy from the provisional PRD only. We do not invent
-              team bios, testimonials, customer logos, or milestones.
+              We do not invent team bios, testimonials, customer logos, partnerships, or milestones.
+              Pricing stays on inquiry until list prices are approved.
             </p>
           </div>
           <Inline className="mt-10">

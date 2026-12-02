@@ -12,27 +12,80 @@ export const registerUrl = `${DASHBOARD_URL}/onboarding`;
 export type NavItem = {
   href: string;
   label: string;
+  description?: string;
   primary?: boolean;
   external?: boolean;
 };
 
-/** Primary header links — SITEMAP.md §3.1. */
+export type NavGroup = {
+  id: string;
+  label: string;
+  items: NavItem[];
+};
+
+/** Primary header links — product + pricing + contact; audiences via dropdown. */
 export const primaryNav: NavItem[] = [
-  { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/for/agencies", label: "For Agencies" },
-  { href: "/for/businesses", label: "For Businesses" },
   { href: "/contact", label: "Contact" },
 ];
 
-/** Secondary audience links (deferred SKUs — soft CTA only). */
+export const productNav: NavGroup = {
+  id: "product",
+  label: "Product",
+  items: [
+    {
+      href: "/features",
+      label: "Features",
+      description: "Lead CRM, automation, AI Studio, marketplace gates",
+    },
+    {
+      href: "/marketplace",
+      label: "Marketplace",
+      description: "Creator and regional media discovery intro",
+    },
+    {
+      href: "/faq",
+      label: "FAQ",
+      description: "Plans, integrations, and cancellation basics",
+    },
+  ],
+};
+
+export const audienceNav: NavGroup = {
+  id: "solutions",
+  label: "Solutions",
+  items: [
+    {
+      href: "/for/agencies",
+      label: "Agencies",
+      description: "Multi-client workspaces and delivery ops",
+    },
+    {
+      href: "/for/businesses",
+      label: "Businesses",
+      description: "Inquiry capture, pipeline, follow-ups",
+    },
+    {
+      href: "/for/creators",
+      label: "Creators",
+      description: "Studio tools and collaboration workflows",
+    },
+    {
+      href: "/for/brands",
+      label: "Brands",
+      description: "Creator discovery and campaign ops",
+    },
+  ],
+};
+
+/** Secondary audience links (mobile / footer depth). */
 export const secondaryNav: NavItem[] = [
-  { href: "/for/creators", label: "For Creators" },
-  { href: "/for/brands", label: "For Brands" },
+  ...audienceNav.items,
   { href: "/marketplace", label: "Marketplace" },
   { href: "/about", label: "About" },
   { href: "/faq", label: "FAQ" },
   { href: "/blog", label: "Blog" },
+  { href: "/resources", label: "Resources" },
 ];
 
 export const footerNav = {

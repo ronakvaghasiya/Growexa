@@ -5,6 +5,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 ## Current
 
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
+- **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
@@ -19,7 +20,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Batch L (2026-12-02):** Agency tasks write path — security-definer create/status RPCs + server actions + `/app/agency/tasks` UI + session-scoped API; activity log; cancel/complete via transitions; cross-tenant fail-closed; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Batch M (2026-12-02):** Agency reports write path — security-definer create/publish/archive RPCs + server actions + `/app/agency/reports` UI + session-scoped API; draft→published→archived; empty-honest metrics (no fabricated GMV); cross-tenant fail-closed; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Batch N (2026-12-02):** Agency branding write path — security-definer upsert RPC + server action + `/app/agency/branding` UI + session-scoped API; display name / logo path / colors / disclosure / white-label; remote logos rejected; Growexa disclosure required; tenant-only (does not flip Harbor Forge / product brand); unit + seeded E2E; Harbor Forge kill-switch retained.
-- **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Graphite Signal provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
+- **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Volt Lattice provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
 ## Decisions (active)
@@ -28,7 +29,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Shared `@growexa/ui` + auth/env/security/billing/observability/analytics packages
 - Auth via Supabase (email/password + Google stub + admin MFA AAL2)
 - Tenant isolation via `organization_id` + force RLS
-- **Design:** Graphite Signal tokens in `@growexa/ui` (Newsreader + Manrope + teal/steel); Harbor Forge documented as founder brand-lock **kill-switch** alternate; lock still pending (silence ≠ approval)
+- **Design:** Volt Lattice tokens in `@growexa/ui` (Space Grotesk + Plus Jakarta Sans + teal/steel/signal); Harbor Forge documented as founder brand-lock **kill-switch** alternate; lock still pending (silence ≠ approval)
 - Live marketplace / regional media / campaigns / Meta messaging / Razorpay charges stay fail-closed without credentials + approvals — see `docs/PROVIDER_APPROVALS.md`
 - Agency clients + Lead CRM primary live paths when Supabase configured
 - No SCRUM/Jira/sprint/debug strings in product UI
@@ -54,6 +55,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Batch O / follow-ups: Next CSP nonce pipeline (script-src 'self' blanks App Router flight scripts under headless/`next start` — E2E strips CSP in-browser only); founder brand lock (confirm Graphite Signal or flip Harbor Forge); invite accept/redeem once SMTP ready; agency workspace settings write (timezone/notes); do not flip live Meta/Razorpay/marketplace without owner + provider approval
+- Batch O / follow-ups: Next CSP nonce pipeline (script-src 'self' blanks App Router flight scripts under headless/`next start` — E2E strips CSP in-browser only); founder brand lock (confirm Volt Lattice or flip Harbor Forge); invite accept/redeem once SMTP ready; agency workspace settings write (timezone/notes); do not flip live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision
 - Optional: deeper motion polish, OG image set, and authenticated dashboard/admin visual spot-checks after brand lock

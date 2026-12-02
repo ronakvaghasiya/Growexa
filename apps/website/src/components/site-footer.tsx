@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@growexa/ui";
 import { footerNav, SITE_NAME } from "../lib/site";
+import { BrandLogo } from "./brand-logo";
 
 function FooterColumn({ title, items }: { title: string; items: { href: string; label: string }[] }) {
   return (
@@ -27,9 +28,10 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-border bg-bg-muted/60">
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-1">
-          <p className="font-display text-2xl font-semibold text-ink">{SITE_NAME}</p>
-          <p className="mt-3 max-w-xs text-sm text-ink-muted">
-            Agency services and commercial SaaS for CRM, automation, and creator-economy workflows. Live modules activate with approvals.
+          <BrandLogo />
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted">
+            Commercial SaaS for CRM, automation, and creator-economy workflows. Live modules activate
+            with approvals—never invented readiness.
           </p>
           <p className="mt-4 text-sm text-ink-muted">
             Contact:{" "}
@@ -45,7 +47,8 @@ export function SiteFooter() {
       </Container>
       <Container className="border-t border-border py-4">
         <p className="text-xs text-ink-muted">
-          © {new Date().getFullYear()} {SITE_NAME}. Provisional marketing surface — brand and legal copy pending approval.
+          © {new Date().getFullYear()} {SITE_NAME}. Marketing surface provisional pending founder
+          brand lock.
         </p>
       </Container>
     </footer>

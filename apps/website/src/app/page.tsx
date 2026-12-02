@@ -3,13 +3,14 @@ import { Inline } from "@growexa/ui";
 import { CtaLink } from "../components/cta-link";
 import { FeaturesSection } from "../components/features-section";
 import { HomeHero } from "../components/hero";
+import { AutomationLattice, CrmBoardIllustration } from "../components/illustrations";
 import { Section } from "../components/section";
 import { pageMetadata } from "../lib/seo";
 
 export const metadata = pageMetadata({
   title: "Growexa",
   description:
-    "Agency services and commercial SaaS for lead operations, automation, and growth workflows. Create. Automate. Collaborate. Grow.",
+    "AI-powered automation, creator collaboration, and Lead CRM for agencies and businesses. Create. Automate. Collaborate. Grow.",
   path: "/",
 });
 
@@ -20,8 +21,8 @@ export default function HomePage() {
 
       <Section
         eyebrow="Who it’s for"
-        title="Built for agencies and businesses that run on inquiries"
-        description="Start with Lead CRM. Creator and brand modules unlock as they go live—labeled clearly until then."
+        title="One platform. Audience-specific paths."
+        description="Agencies and businesses run Lead CRM today. Creator and brand modules stay labeled until activation—no invented readiness claims."
       >
         <div className="grid gap-8 md:grid-cols-2">
           <AudienceTeaser
@@ -34,40 +35,64 @@ export default function HomePage() {
             title="Businesses"
             body="Inquiry capture, stages, and follow-ups for teams that need operational discipline."
           />
+          <AudienceTeaser
+            href="/for/creators"
+            title="Creators"
+            body="Studio tooling and collaboration workflows—generation stays key-gated until live."
+          />
+          <AudienceTeaser
+            href="/for/brands"
+            title="Brands"
+            body="Creator discovery and campaign ops with honest empty states until marketplace activation."
+          />
         </div>
       </Section>
 
       <Section
-        className="bg-bg-muted/50"
-        eyebrow="How engagements start"
-        title="Three steps to productive ops"
-        description="Scope the workspace, run real capture → qualify → follow-up, then decide paid fit from usage—not vanity metrics."
+        className="bg-bg-muted/55"
+        eyebrow="Automation lattice"
+        title="From comment to CRM without the vanity metrics"
+        description="Original workflow graphics show how capture, qualify, and follow-up connect. Channel automations remain approval-dependent."
       >
-        <ol className="grid gap-8 md:grid-cols-3">
-          {[
-            {
-              step: "1",
-              title: "Scope",
-              body: "Agree segment, seats, and lead volume. Pricing stays on inquiry until list prices are approved.",
-            },
-            {
-              step: "2",
-              title: "Operate",
-              body: "Run capture → qualify → follow-up inside a tenant-isolated workspace with clear owners.",
-            },
-            {
-              step: "3",
-              title: "Review",
-              body: "Weekly check-ins on real usage. Convert only when the operational fit is clear.",
-            },
-          ].map((item) => (
-            <li key={item.step} className="border-t border-border pt-4">
-              <p className="text-sm font-medium text-brand">Step {item.step}</p>
-              <h3 className="mt-2 font-display text-xl font-semibold text-ink">{item.title}</h3>
-              <p className="mt-2 text-sm text-ink-muted">{item.body}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <AutomationLattice className="motion-safe:animate-[fade-up_700ms_ease-out]" />
+          <div>
+            <h3 className="font-display text-2xl font-semibold text-ink">Operate the loop</h3>
+            <ol className="mt-6 space-y-5">
+              {[
+                {
+                  step: "1",
+                  title: "Capture",
+                  body: "Route inquiries from forms and approved channels into a tenant-scoped inbox.",
+                },
+                {
+                  step: "2",
+                  title: "Qualify",
+                  body: "Stage owners, next actions, and notes stay visible—no fake conversion dashboards.",
+                },
+                {
+                  step: "3",
+                  title: "Follow up",
+                  body: "Reminders and handoffs keep the pipeline moving for the people running ops.",
+                },
+              ].map((item) => (
+                <li key={item.step} className="border-t border-border pt-4">
+                  <p className="text-sm font-medium text-brand">Step {item.step}</p>
+                  <p className="mt-1 font-display text-xl font-semibold text-ink">{item.title}</p>
+                  <p className="mt-2 text-sm text-ink-muted">{item.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        eyebrow="Lead CRM preview"
+        title="Pipeline clarity for teams that live in inquiries"
+        description="Illustrative board only—live data appears after you sign in to a configured workspace."
+      >
+        <CrmBoardIllustration className="mx-auto max-w-3xl" />
       </Section>
 
       <FeaturesSection />
@@ -98,12 +123,12 @@ function AudienceTeaser({
   body: string;
 }) {
   return (
-    <article className="border-t border-border pt-5">
+    <article className="group border-t border-border pt-5 transition-colors">
       <h3 className="font-display text-2xl font-semibold text-ink">{title}</h3>
-      <p className="mt-3 text-sm text-ink-muted">{body}</p>
+      <p className="mt-3 text-sm leading-relaxed text-ink-muted">{body}</p>
       <Link
         href={href}
-        className="mt-4 inline-flex text-sm font-medium text-brand underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="mt-4 inline-flex text-sm font-medium text-brand underline-offset-2 transition-colors hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         Explore {title.toLowerCase()}
       </Link>

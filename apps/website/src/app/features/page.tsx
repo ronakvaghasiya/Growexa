@@ -7,7 +7,8 @@ import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
   title: "Features",
-  description: "Lead CRM, pipeline, follow-ups, and agency workspaces for the Growexa pilot.",
+  description:
+    "Lead CRM, pipeline, follow-ups, agency workspaces, and approval-gated automation on Growexa.",
   path: "/features",
 });
 
@@ -16,8 +17,8 @@ export default function FeaturesPage() {
     <>
       <MarketingPageHero
         eyebrow="Features"
-        title="Lead CRM and growth operations capabilities"
-        description="Focused on lead list, pipeline, follow-ups, and agency multi-client delivery—not AI Studio or marketplace booking."
+        title="Automation and ops capabilities that stay honest"
+        description="Lead list, pipeline, follow-ups, and multi-client delivery are live paths. AI Studio, channel automation, and marketplace booking stay labeled until activation."
         actions={<CtaLink href="/contact?intent=demo">Book a demo</CtaLink>}
       />
       <section className="py-16 sm:py-20">

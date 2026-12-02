@@ -3,44 +3,46 @@
 @tailwind utilities;
 
 :root {
-  /* Graphite Signal — docs/DESIGN_SYSTEM.md (provisional pending founder brand lock) */
-  --color-bg: #f3f5f7;
+  /* Volt Lattice — docs/DESIGN_SYSTEM.md (provisional pending founder brand lock) */
+  --color-bg: #f2f5f7;
   --color-bg-elevated: #ffffff;
-  --color-bg-muted: #e6eaef;
-  --color-ink: #0f1720;
-  --color-ink-muted: #4a5563;
-  --color-border: #cfd6de;
-  --color-brand: #0b6e6a;
-  --color-brand-hover: #085652;
-  --color-accent: #3d5a80;
+  --color-bg-muted: #e4eaef;
+  --color-ink: #0b1420;
+  --color-ink-muted: #4a5568;
+  --color-border: #c8d2dc;
+  --color-brand: #0e7c74;
+  --color-brand-hover: #0a5f59;
+  --color-accent: #1b6b9e;
+  --color-signal: #c98512;
   --color-success: #1b7f4a;
   --color-warning: #9a6b00;
   --color-danger: #b42318;
   --color-info: #1d5c8f;
-  --color-focus: #0b6e6a;
+  --color-focus: #0e7c74;
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  --font-display: "Newsreader", Georgia, serif;
-  --font-sans: "Manrope", "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 .dark {
-  --color-bg: #0b1118;
-  --color-bg-elevated: #121a22;
-  --color-bg-muted: #18222c;
+  --color-bg: #070b10;
+  --color-bg-elevated: #0f161e;
+  --color-bg-muted: #16202a;
   --color-ink: #e8eef4;
   --color-ink-muted: #9aa8b5;
   --color-border: #2a3642;
-  --color-brand: #3ecfcb;
-  --color-brand-hover: #5fdad6;
-  --color-accent: #7ea0c4;
+  --color-brand: #2dd4bf;
+  --color-brand-hover: #5eead4;
+  --color-accent: #5ba3d9;
+  --color-signal: #f0b429;
   --color-success: #3ddc84;
   --color-warning: #e6b84d;
   --color-danger: #f97066;
   --color-info: #7ab7e0;
-  --color-focus: #3ecfcb;
+  --color-focus: #2dd4bf;
 }
 
 @layer base {

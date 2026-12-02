@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Design date | 2026-12-02 (Batch A redesign prep) |
+| Design date | 2026-12-02 (Website redesign — Volt Lattice) |
 | Status | **Provisional** — direction selected in-repo; **founder brand lock still required** |
-| Related | `UI_SPEC.md`, `WIREFRAMES.md`, `@growexa/ui` tokens |
+| Related | `UI_SPEC.md`, `WIREFRAMES.md`, `@growexa/ui` tokens, `docs/BRAND_IDENTITY.md` |
 | Product context | Full commercial SaaS (all 20 epics); Sprint 17 paid pilot = interim milestone |
 
 ---
@@ -19,24 +19,24 @@
 
 ---
 
-## 0. Visual direction comparison (2026-12-02)
+## 0. Visual direction comparison (2026-12-02 redesign)
 
-Two cohesive premium directions proposed before locking fonts/colors. Screenshots of live apps should be captured when browsers are available; selection below is **implementation default**, not founder approval.
+Two premium automation directions compared before locking fonts/colors. Screenshots: `docs/assets/website-redesign/`.
 
-### Direction A — Graphite Signal (**selected default**)
+### Direction A — Volt Lattice (**selected default**)
 
 | Aspect | Choice |
 | --- | --- |
-| Feel | Cool ops SaaS; calm density; brand-first marketing |
-| Display | `Newsreader` → Georgia |
-| UI | `Manrope` → Segoe UI |
+| Feel | Precision automation SaaS; cool mesh; brand-first marketing; kinetic workflow demos |
+| Display | `Space Grotesk` → Segoe UI |
+| UI | `Plus Jakarta Sans` → Segoe UI |
 | Mono | `IBM Plex Mono` |
-| Light bg / ink | `#F3F5F7` / `#0F1720` |
-| Brand / hover | `#0B6E6A` / `#085652` |
-| Accent | `#3D5A80` (steel — sparse) |
-| Dark brand | `#3ECFCB` on `#0B1118` |
+| Light bg / ink | `#F2F5F7` / `#0B1420` |
+| Brand / hover | `#0E7C74` / `#0A5F59` |
+| Accent / signal | `#1B6B9E` steel · `#C98512` sparse node signal |
+| Dark brand | `#2DD4BF` on `#070B10` |
 
-**Why pick:** Distances from cream+terracotta and purple-indigo AI clichés; readable tables for admin/CRM; teal brand still reads “growth” without tropical gradient noise.
+**Why pick:** Replaces serif-heavy Graphite Signal with a modern automation identity; distances from purple dark-mode competitor clichés, cream+terracotta, and broadsheet looks; readable for CRM/admin density.
 
 ### Direction B — Harbor Forge (**rejected this pass · kill-switch retained**)
 
@@ -48,23 +48,23 @@ Two cohesive premium directions proposed before locking fonts/colors. Screenshot
 | Light bg / ink | `#F5F7FA` / `#0B1C2C` |
 | Brand / accent | `#0B3A5B` / `#B87333` copper |
 
-**Why not (this pass):** Copper accent drifts toward brochure warmth; denser navy can flatten marketing hero energy.
+**Why not (this pass):** Copper + serif drifts toward brochure warmth; denser navy flattens marketing energy vs Volt Lattice workflow mesh.
 
-**Founder brand-lock decision point (pending — do not invent approval):** Graphite Signal is the **provisional implementation default only**. Harbor Forge remains the documented alternate. Until an explicit founder brand lock:
+**Founder brand-lock decision point (pending — do not invent approval):** Volt Lattice is the **provisional implementation default only**. Harbor Forge remains the documented kill-switch. Until an explicit founder brand lock:
 
-1. Do **not** treat Graphite Signal as final brand IP.
-2. Harbor Forge is the **kill-switch** — if the founder prefers banking/naval authority, swap fonts + semantic hex in `@growexa/ui` / `globals.css` to Direction B and re-theme shells; no new product inventing required.
-3. Record the lock (or switch) here + `PROJECT_STATE.md` with date/owner when decided. Silence ≠ approval.
+1. Do **not** treat Volt Lattice as final brand IP.
+2. Harbor Forge is the **kill-switch** — swap fonts + semantic hex in `@growexa/ui` / app layouts to Direction B; no new product inventing required.
+3. Record the lock (or switch) here + `PROJECT_STATE.md` + `BRAND_IDENTITY.md` with date/owner when decided. Silence ≠ approval.
 
 ---
 
 ## 1. Design principles (provisional)
 
-1. **Brand-first public surfaces** — “Growexa” is a hero-level signal; one composition per viewport.
-2. **Honest gates** — Fail-closed modules use clear empty states; no fake metrics, no internal ticket IDs in UI.
+1. **Brand-first public surfaces** — “Growexa” is a hero-level signal; one composition per viewport; full-bleed atmosphere on marketing heroes.
+2. **Honest gates** — Fail-closed modules use clear empty states; no fake metrics; no internal ticket IDs in UI.
 3. **Simple advanced workflows** — Progressive disclosure; dashboard chrome stays uncluttered.
 4. **Admin density** — Efficient tables, filters, auditability; safe destructive confirms.
-5. **Accessible by default** — WCAG 2.2 AA contrast targets.
+5. **Accessible by default** — WCAG 2.2 AA contrast targets; `prefers-reduced-motion`.
 
 **Product copy rule:** Never expose SCRUM/Jira IDs, sprint labels, Cursor instructions, or debug placeholders in customer-facing or admin UI, metadata, or public routes. Keep ticket refs in internal docs only.
 
@@ -74,8 +74,8 @@ Two cohesive premium directions proposed before locking fonts/colors. Screenshot
 
 | Role | Family (provisional) | Fallback | Notes |
 | --- | --- | --- | --- |
-| Display / brand | `"Newsreader"` | `Georgia, serif` | Marketing hero + wordmark |
-| UI / body | `"Manrope"` | `Segoe UI, sans-serif` | App chrome, forms, tables |
+| Display / brand | `"Space Grotesk"` | `Segoe UI, sans-serif` | Marketing hero + wordmark |
+| UI / body | `"Plus Jakarta Sans"` | `Segoe UI, sans-serif` | App chrome, forms, tables |
 | Mono / data | `"IBM Plex Mono"` | `ui-monospace, monospace` | IDs, payloads, audit |
 
 | Token | Size | Line | Weight | Use |
@@ -89,47 +89,49 @@ Two cohesive premium directions proposed before locking fonts/colors. Screenshot
 
 ---
 
-## 3. Color — semantic tokens (Graphite Signal)
+## 3. Color — semantic tokens (Volt Lattice)
 
-Avoid: purple-on-white, cream+terracotta, broadsheet hairlines, excessive gradients/glow/pill clusters.
+Avoid: purple-on-white / purple neon dark clones, cream+terracotta serif, broadsheet hairlines, excessive gradients/glow/pill clusters.
 
 ### 3.1 Light mode
 
 | Token | Hex (provisional) | Role |
 | --- | --- | --- |
-| `--color-bg` | `#F3F5F7` | Page background |
+| `--color-bg` | `#F2F5F7` | Page background |
 | `--color-bg-elevated` | `#FFFFFF` | Panels / sheets |
-| `--color-bg-muted` | `#E6EAEF` | Zebra, sidebar |
-| `--color-ink` | `#0F1720` | Primary text |
-| `--color-ink-muted` | `#4A5563` | Secondary text (AA+ on light surfaces) |
-| `--color-border` | `#CFD6DE` | Dividers |
-| `--color-brand` | `#0B6E6A` | Primary actions, links |
-| `--color-brand-hover` | `#085652` | Hover |
-| `--color-accent` | `#3D5A80` | Sparse emphasis |
+| `--color-bg-muted` | `#E4EAEF` | Zebra, sidebar |
+| `--color-ink` | `#0B1420` | Primary text |
+| `--color-ink-muted` | `#4A5568` | Secondary text (AA+ on light surfaces) |
+| `--color-border` | `#C8D2DC` | Dividers |
+| `--color-brand` | `#0E7C74` | Primary actions, links |
+| `--color-brand-hover` | `#0A5F59` | Hover |
+| `--color-accent` | `#1B6B9E` | Sparse emphasis |
+| `--color-signal` | `#C98512` | Workflow node signal (sparse) |
 | `--color-success` | `#1B7F4A` | Success |
 | `--color-warning` | `#9A6B00` | Warning |
 | `--color-danger` | `#B42318` | Errors / destructive |
 | `--color-info` | `#1D5C8F` | Info |
-| `--color-focus` | `#0B6E6A` | Focus ring |
+| `--color-focus` | `#0E7C74` | Focus ring |
 
 ### 3.2 Dark mode
 
 | Token | Hex (provisional) | Role |
 | --- | --- | --- |
-| `--color-bg` | `#0B1118` | Page |
-| `--color-bg-elevated` | `#121A22` | Panels |
-| `--color-bg-muted` | `#18222C` | Sidebar |
+| `--color-bg` | `#070B10` | Page |
+| `--color-bg-elevated` | `#0F161E` | Panels |
+| `--color-bg-muted` | `#16202A` | Sidebar |
 | `--color-ink` | `#E8EEF4` | Text |
 | `--color-ink-muted` | `#9AA8B5` | Secondary |
 | `--color-border` | `#2A3642` | Dividers |
-| `--color-brand` | `#3ECFCB` | Actions |
-| `--color-brand-hover` | `#5FDAD6` | Hover |
-| `--color-accent` | `#7EA0C4` | Emphasis |
+| `--color-brand` | `#2DD4BF` | Actions |
+| `--color-brand-hover` | `#5EEAD4` | Hover |
+| `--color-accent` | `#5BA3D9` | Emphasis |
+| `--color-signal` | `#F0B429` | Node signal |
 | `--color-success` | `#3DDC84` | |
 | `--color-warning` | `#E6B84D` | |
 | `--color-danger` | `#F97066` | |
 | `--color-info` | `#7AB7E0` | |
-| `--color-focus` | `#3ECFCB` | |
+| `--color-focus` | `#2DD4BF` | |
 
 ### 3.3 Contrast targets
 
@@ -158,8 +160,8 @@ App density: vertical rhythm `--space-4`; table cells `--space-2` / `--space-3`.
 ## 5. Elevation & motion
 
 - Prefer borders + background shift over multi-layer shadows.
-- Motion (public): 2–3 intentional — hero fade/slide, CTA hover, form success. 150–280ms `ease-out`.
-- Respect `prefers-reduced-motion: reduce`.
+- Motion (public): hero fade/slide, demo tab pulses, CTA hover, lattice atmosphere. 150–280ms `ease-out`.
+- Simulated product demos must be labeled; respect `prefers-reduced-motion: reduce`.
 
 ---
 
@@ -167,7 +169,7 @@ App density: vertical rhythm `--space-4`; table cells `--space-2` / `--space-3`.
 
 | Surface | Intent |
 | --- | --- |
-| Website | Conversion; brand-first; audience pages + CTAs; no internal jargon |
+| Website | Conversion; brand-first; product/solutions dropdowns; audience pages + CTAs; no internal jargon |
 | Dashboard | Role nav; progressive disclosure; actionable empty states |
 | Admin | Dense tables; filters; bulk/safe destructive; auditability |
 
@@ -181,7 +183,8 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | --- | --- |
 | Button / Input / Badge / EmptyState | Semantic tokens only |
 | AppFrame / PageShell / Container | Shell layout |
-| Feature gates | User-facing badge: `Unavailable` (not ticket IDs) |
+| Feature gates | User-facing badge: availability labels (not ticket IDs) |
+| Website demos / illustrations | Original SVGs + CSS-timed demos; labeled simulated |
 
 ---
 
@@ -190,9 +193,9 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 - Focus visible on interactive elements
 - Hit target ≥ 44×44 CSS px on mobile for primary actions
 - Forms: label association; errors announced
-- Modals: Escape; return focus
+- Modals / menus: Escape; return focus
 - Color not sole status indicator
-- Skip link on app + marketing
+- Skip link on marketing + apps
 - Dark/light meet contrast targets
 
 ---
@@ -202,17 +205,18 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | ID | Decision | Status |
 | --- | --- | --- |
 | D-01 | Full commercial IA across 20 epics; pilot = interim revenue gate | Owner direction 2026-12-02 |
-| D-02 | Marketplace / Meta live flips stay fail-closed until approvals | Active — checklist in `docs/PROVIDER_APPROVALS.md` + admin/settings integrations UI |
+| D-02 | Marketplace / Meta live flips stay fail-closed until approvals | Active — checklist in `docs/PROVIDER_APPROVALS.md` |
 | D-03 | Pricing page = inquiry until business rules approved | Pending founder |
-| D-05 | Token theme = Graphite Signal (A over B); Harbor Forge = kill-switch alternate | Provisional — founder brand lock pending |
-| D-09 | Brand lock decision point documented; no invented founder approval | Active (Batch C) |
+| D-05 | Token theme = Volt Lattice (A over Harbor Forge B); Harbor Forge = kill-switch | Provisional — founder brand lock pending |
 | D-08 | No SCRUM/Jira/sprint/debug copy in product UI | Active |
+| D-09 | Brand lock decision point documented; no invented founder approval | Active |
+| D-10 | Original Growexa mark/wordmark/favicon under `apps/website/public/brand/` | Provisional |
 
 ---
 
 ## 10. Pending founder approval
 
-1. **Brand lock:** confirm Graphite Signal **or** flip kill-switch to Harbor Forge (fonts + palette). Not locked as of Batch D.
+1. **Brand lock:** confirm Volt Lattice **or** flip kill-switch to Harbor Forge (fonts + palette).
 2. Public nav audience mix and marketing claims language.
 3. Publish any list prices.
 4. Live Meta / Razorpay / marketplace activation.
@@ -224,9 +228,5 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | Date | Change |
 | --- | --- |
 | 2026-12-01 | Initial ink + sea-green system |
-| 2026-12-02 | Compared A/B; selected Graphite Signal; commercial product language; UI copy rule |
-| 2026-12-02 | Batch C: Harbor Forge documented as founder brand-lock kill-switch (no invented approval) |
-| 2026-12-02 | Batch D: BRAND_IDENTITY synced to Graphite Signal; Harbor Forge kill-switch retained (no invented approval) |
-| 2026-12-02 | Batch E: ink-muted light `#4A5563` for AA+; Harbor Forge kill-switch retained; local Auth seed docs |
-| 2026-12-02 | Batch G: admin MFA enroll QR/secret UX; Harbor Forge kill-switch retained (founder brand lock still pending) |
-| 2026-12-02 | Batch H: provider-approval checklists in admin + dashboard settings; Harbor Forge kill-switch retained |
+| 2026-12-02 | Compared A/B; selected Graphite Signal; Harbor Forge kill-switch |
+| 2026-12-02 | Website redesign: Volt Lattice selected over Harbor Forge; sans display stack; shared tokens + logo + demos |

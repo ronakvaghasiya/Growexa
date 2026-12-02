@@ -21,7 +21,7 @@ export default function MarketplacePage() {
           <>
             <CtaLink href="/contact?intent=waitlist&segment=brand">Join waitlist</CtaLink>
             <CtaLink href="/for/agencies" variant="outline">
-              Agency Lead CRM pilot
+              Agency Lead CRM
             </CtaLink>
           </>
         }
