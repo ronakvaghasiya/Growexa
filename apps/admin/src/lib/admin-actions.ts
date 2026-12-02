@@ -10,7 +10,7 @@ function fail(path: string, code: string): never {
   redirect(`${path}?error=${encodeURIComponent(code)}`);
 }
 
-/** Sensitive mutations require re-typed confirmation fields (SCRUM-108). */
+/** Sensitive mutations require re-typed confirmation fields + email reauth. */
 export async function createOrganizationAction(formData: FormData) {
   const session = await requireAdminSession("admin:orgs:write");
   if (!canAdmin(session.adminRole, "admin:orgs:write", session.mfaAal)) {

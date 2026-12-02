@@ -150,15 +150,27 @@ async function main() {
   let reachedAal2 = false;
 
   try {
+    function pathnameOf(url) {
+      try {
+        return new URL(url).pathname;
+      } catch {
+        return "";
+      }
+    }
+
     await page.goto(`${ADMIN_URL}/login`, { waitUntil: "networkidle", timeout: 60000 });
     await page.screenshot({ path: resolve(OUT_DIR, "admin-login.png"), fullPage: true });
 
     await page.getByLabel(/^email$/i).fill(email);
     await page.getByLabel(/^password$/i).fill(password);
     await page.getByRole("button", { name: /sign in/i }).click();
-    await page.waitForURL(/\/mfa|\/admin/, { timeout: 45000 });
+    // Pathname-only: `/mfa?next=/admin` must not count as AAL2 admin.
+    await page.waitForURL((url) => {
+      const p = pathnameOf(url);
+      return p === "/mfa" || p.startsWith("/admin");
+    }, { timeout: 45000 });
 
-    if (/\/admin/.test(page.url())) {
+    if (pathnameOf(page.url()).startsWith("/admin")) {
       reachedAal2 = true;
       console.log("Operator already at AAL2; capturing shells (no enroll).");
     } else {
@@ -201,7 +213,7 @@ async function main() {
       const code = totpCode(secret);
       await page.getByLabel(/authentication code/i).fill(code);
       await page.getByRole("button", { name: /confirm enrollment/i }).click();
-      await page.waitForURL(/\/admin/, { timeout: 45000 });
+      await page.waitForURL((url) => pathnameOf(url).startsWith("/admin"), { timeout: 45000 });
       reachedAal2 = true;
     }
 
@@ -216,7 +228,7 @@ async function main() {
 
     for (const [path, file] of shots) {
       await page.goto(`${ADMIN_URL}${path}`, { waitUntil: "networkidle", timeout: 60000 });
-      if (page.url().includes("/mfa")) {
+      if (pathnameOf(page.url()) === "/mfa" || pathnameOf(page.url()).startsWith("/mfa/")) {
         throw new Error(`Still challenged for MFA on ${path}`);
       }
       const secretVisible = await page.locator('[data-testid="mfa-manual-secret"]').count();

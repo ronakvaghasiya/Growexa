@@ -115,10 +115,10 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 
 | ID | Expected | Actual | Paths | Status | Missing | UI | BE | Tests | Blockers | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCRUM-107…108,131…133 | Layout, auth, roles, audit, settings | Present + MFA + provider checklist | `apps/admin/**` | `partial` | Favicon/brand mark | Text brand | RBAC OK | admin E2E | — | Batch 1 |
-| SCRUM-109…114 | Users/creators/brands/agencies/media/verification | List UIs with filters | `admin/{users,creators,…}` | `partial` | Deeper mutations / moderation workflows | Density OK (Batch C) | Varies | Partial | — | Batch 3 admin depth |
-| SCRUM-115…118 | Plans/pricing/commissions/coupons | Surfaces exist; price approval gated | `admin/plans`, `pricing`, … | `gated-shell` | Live price config | Honest | Gated | — | Founder prices | — |
-| SCRUM-119…130 | Campaigns + finance stack + CMS + support | Many pages are **GatedPanel shells** (finance/payouts/tax/CMS) | `admin/{finance,payouts,refunds,cms,…}` | `gated-shell` | Real ledgers, payouts, CMS publish | Honest unavailable | Shell | Minimal | Razorpay/marketplace/CA | Do not invent P&L |
+| SCRUM-107…108,131…133 | Layout, auth, roles, audit, settings | Present + MFA + BrandMark + provider checklist | `apps/admin/**` | `partial` | Owner visual sign-off | BrandMark (Batch 1/4) | RBAC OK | admin E2E | — | — |
+| SCRUM-109…114 | Users/creators/brands/agencies/media/verification | Org/user mutations + filters + restore; directories read-only | `admin/{users,orgs,creators,…}` | `partial` | Moderation/verification write RPCs | Density (Batch 4) | Mutations for orgs/users | Partial | — | Keep moderation gated |
+| SCRUM-115…118 | Plans/pricing/commissions/coupons | Plans/pricing/commissions **read** from schema; coupons still gated | `admin/plans`, `pricing`, `commissions`, `coupons` | `partial` / coupons `gated-shell` | Live price approval + coupon schema | Draft amounts labeled | Read OK | Format tests | Founder prices | Never claim draft as live |
+| SCRUM-119…130 | Campaigns + finance stack + CMS + support | Billing/txns/refunds/payouts/credits/usage/automation **read**; P&L/expenses/tax/CMS/support **Unavailable** | `admin/{finance,payouts,refunds,cms,…}` | `partial` + `gated-shell` | Real P&L ledger, CMS publish, support tickets | Honest | Reads where tables exist | Minimal | Razorpay/marketplace/CA | Do not invent P&L |
 
 ### EP-08 Lead CRM — SCRUM-134…149 (t-110…125)
 
@@ -217,7 +217,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | **1** | Shared branding / DS | Favicon+mark on dashboard/admin; BrandMark in `@growexa/ui`; scrub residual MVP/dev jargon; docs/rules sync |
 | **2** | Website polish | Owner-approved CRO; secondary pages; SEO/OG; FAQ/contact conversion; keep prices inquiry-only |
 | **3** | Dashboard commercial chrome | **Shipped 2026-12-02** — sectioned shell, status strips, gated copy scrub; notificationsBackend still off |
-| **4** | Admin depth | Orgs/users mutations; CMS path; finance remains gated until ledgers real |
+| **4** | Admin depth | **Shipped 2026-12-02** — schema-backed admin reads + org/user mutation polish; CMS/P&L still Unavailable; shots `docs/assets/commercial-batch-4/` |
 | **5** | Module fills (CRM+/Studio/Agency) | Agency settings write; SMTP invites; OPENAI studio live; CRM email |
 | **6** | Marketplace / regional / campaigns | Activate only after approvals; Gujarat authorized import |
 | **7** | Commercial tracking | Pricing approval → Razorpay sandbox→live; metrics ledger; pilot CRM hygiene |

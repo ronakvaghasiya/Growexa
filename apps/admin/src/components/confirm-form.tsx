@@ -6,27 +6,32 @@ export function ConfirmFields({
   confirmLabel,
   confirmName = "confirm_name",
   confirmPlaceholder,
+  idPrefix = "",
 }: {
   emailLabel?: string;
   confirmLabel?: string;
   confirmName?: string;
   confirmPlaceholder?: string;
+  /** Unique prefix when multiple confirm blocks share a page. */
+  idPrefix?: string;
 }) {
+  const reauthId = `${idPrefix}reauth_email`;
+  const confirmId = `${idPrefix}${confirmName}`;
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="reauth_email">
+        <label className="text-sm font-medium" htmlFor={reauthId}>
           {emailLabel}
         </label>
-        <Input id="reauth_email" name="reauth_email" type="email" autoComplete="username" required />
+        <Input id={reauthId} name="reauth_email" type="email" autoComplete="username" required />
       </div>
       {confirmLabel ? (
         <div className="space-y-1">
-          <label className="text-sm font-medium" htmlFor={confirmName}>
+          <label className="text-sm font-medium" htmlFor={confirmId}>
             {confirmLabel}
           </label>
           <Input
-            id={confirmName}
+            id={confirmId}
             name={confirmName}
             type="text"
             placeholder={confirmPlaceholder}

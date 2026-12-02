@@ -5,10 +5,13 @@ export default async function Page() {
   await requireAdminSession("admin:finance:read");
   return (
     <div className="space-y-6">
-      <PageHeader title="Tax reporting" description="Privileged surface — live actions gated until backends and approvals exist." />
+      <PageHeader
+        title="Tax"
+        description="GST / tax reporting waits on CA approval and billing profiles."
+      />
       <GatedPanel
-        title="Tax reporting unavailable"
-        description="GST and income-tax planning summaries require finance ledgers + CA review. No automatic filing."
+        title="Tax unavailable"
+        description="Tax rates and filings are blocked until CA review. billing_profiles may exist per tenant, but this console will not invent GST summaries."
         badge="Unavailable"
       />
     </div>

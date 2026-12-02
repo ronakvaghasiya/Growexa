@@ -1,15 +1,24 @@
 import { requireAdminSession } from "@/lib/session";
 import { GatedPanel, PageHeader } from "@/components/gated-panel";
+import { isAdminFeatureEnabled } from "@/lib/feature-flags";
 
 export default async function Page() {
   await requireAdminSession("admin:creators:moderate");
+  const live = isAdminFeatureEnabled("marketplaceLive");
   return (
     <div className="space-y-6">
-      <PageHeader title="Moderation" description="Privileged surface — live actions gated until backends and approvals exist." />
+      <PageHeader
+        title="Moderation"
+        description="Abuse reports and content moderation for marketplace surfaces."
+      />
       <GatedPanel
-        title="Moderation unavailable"
-        description="Abuse report queue is empty until marketplace moderation schema exists."
-        badge="Unavailable"
+        title={live ? "Queue empty" : "Moderation unavailable"}
+        description={
+          live
+            ? "Honest empty — no pending abuse reports."
+            : "Abuse report queue waits on marketplaceLive. Creator directory remains readable under Creators."
+        }
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

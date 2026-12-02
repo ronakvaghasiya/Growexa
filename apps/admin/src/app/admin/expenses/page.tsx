@@ -7,11 +7,11 @@ export default async function Page() {
     <div className="space-y-6">
       <PageHeader
         title="Expenses"
-        description="Privileged surface — live actions gated until backends and approvals exist."
+        description="Operating expense ledger — schema not shipped."
       />
       <GatedPanel
         title="Expenses unavailable"
-        description="Expense ledger stays unavailable until finance review. No sensitive invoice payloads."
+        description="No expense table or approvals workflow exists yet. This surface stays empty until a real cost ledger lands — no fabricated burn figures."
         badge="Unavailable"
       />
     </div>

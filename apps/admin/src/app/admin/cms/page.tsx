@@ -5,10 +5,13 @@ export default async function Page() {
   await requireAdminSession("admin:cms:read");
   return (
     <div className="space-y-6">
-      <PageHeader title="CMS" description="Privileged surface — live actions gated until backends and approvals exist." />
+      <PageHeader
+        title="CMS"
+        description="Content management for the public website. No draft or published content exists in this environment."
+      />
       <GatedPanel
-        title="CMS unavailable"
-        description="Draft/publish CMS workflow is gated until content schema + publish permissions land."
+        title="CMS unavailable — no live content"
+        description="There is no CMS content schema or publish workflow yet. The public blog stays empty-honest. This panel is not a draft editor and does not show placeholder posts as live."
         badge="Unavailable"
       />
     </div>

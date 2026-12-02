@@ -3,6 +3,7 @@ import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/gated-panel";
+import { StatusChip } from "@/components/status-chip";
 import { listOrganizations, pageSize } from "@/lib/admin-data";
 import { requireAdminSession } from "@/lib/session";
 
@@ -23,7 +24,7 @@ export default async function AdminBrandsPage({
         title="Brands"
         description="Brand workspace listing with controlled status via organization detail. No unauthorized impersonation."
       />
-      <FilterBar submitLabel="Search" ariaLabel="Search brands">
+      <FilterBar submitLabel="Search" ariaLabel="Search brands" clearHref="/admin/brands">
         <Input
           name="q"
           defaultValue={q ?? ""}
@@ -46,8 +47,8 @@ export default async function AdminBrandsPage({
               <div className="font-mono text-xs text-ink-muted">{row.slug}</div>
             </div>
           ),
-          status: row.status ?? "active",
-          leads: row.lead_count ?? 0,
+          status: <StatusChip value={row.status ?? "active"} />,
+          leads: <span className="tabular-nums">{row.lead_count ?? 0}</span>,
           actions: (
             <Link className="underline-offset-2 hover:underline" href={`/admin/orgs/${row.id}`}>
               Manage

@@ -7,11 +7,11 @@ export default async function Page() {
     <div className="space-y-6">
       <PageHeader
         title="Profit & loss"
-        description="Privileged surface — live actions gated until backends and approvals exist."
+        description="Platform P&L requires a real finance ledger and CA review — never invent revenue."
       />
       <GatedPanel
         title="Profit & loss unavailable"
-        description="P&L stays unavailable until finance review and cost model approval. No fabricated net profit."
+        description="No P&L numbers are shown. Revenue remains ₹0 until an approved ledger and financeLive gate exist. Billing event tables under Transactions are not a substitute for P&L."
         badge="Unavailable"
       />
     </div>

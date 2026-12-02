@@ -1,8 +1,10 @@
-import { Badge, Input } from "@growexa/ui";
+import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
 import { FilterBar } from "@/components/filter-bar";
-import { GatedPanel, PageHeader } from "@/components/gated-panel";
+import { InlineNotice, PageHeader } from "@/components/gated-panel";
+import { StatusChip } from "@/components/status-chip";
 import { listCampaigns, pageSize } from "@/lib/admin-data";
+import { formatIso, shortId } from "@/lib/admin-format";
 import { isAdminFeatureEnabled } from "@/lib/feature-flags";
 import { requireAdminSession } from "@/lib/session";
 
@@ -25,14 +27,16 @@ export default async function AdminCampaignsPage({
         title="Campaigns"
         description="Campaign listing is read-only until moderation is enabled. Status transitions require a reason and are audited."
       />
-      {!live ? (
-        <GatedPanel
-          title="Live moderation disabled"
-          description="Campaign moderation is not enabled yet. Queue stays empty until live moderation is approved."
-          badge="Unavailable"
-        />
-      ) : null}
-      <FilterBar submitLabel="Search" ariaLabel="Filter campaigns">
+      <InlineNotice
+        badge={live ? "Live" : "Read-only"}
+        title={live ? "Moderation enabled" : "Live moderation disabled"}
+        description="Listing campaigns from schema. Queue actions stay off until campaignModerationLive."
+      />
+      <FilterBar
+        submitLabel="Search"
+        ariaLabel="Filter campaigns"
+        clearHref="/admin/campaigns"
+      >
         <Input
           name="q"
           defaultValue={q ?? ""}
@@ -53,13 +57,13 @@ export default async function AdminCampaignsPage({
           { key: "name", label: "Name" },
           { key: "status", label: "Status" },
           { key: "org", label: "Org id" },
-          { key: "actions", label: "Moderation" },
+          { key: "created", label: "Created" },
         ]}
         rows={rows.map((row) => ({
           name: row.name,
-          status: row.status,
-          org: <span className="font-mono text-xs">{row.organization_id}</span>,
-          actions: <Badge variant="warning">Unavailable</Badge>,
+          status: <StatusChip value={row.status} />,
+          org: <span className="font-mono text-xs">{shortId(row.organization_id)}</span>,
+          created: formatIso(row.created_at),
         }))}
         empty="No campaigns (or database unconfigured)."
       />

@@ -87,6 +87,7 @@ export async function countProfiles(): Promise<number> {
 
 export async function listOrganizations(opts: {
   orgType?: string;
+  status?: string;
   q?: string;
   page?: number;
 }): Promise<{ rows: OrgRow[]; total: number }> {
@@ -103,6 +104,7 @@ export async function listOrganizations(opts: {
     .range(from, to);
 
   if (opts.orgType) query = query.eq("org_type", opts.orgType);
+  if (opts.status) query = query.eq("status", opts.status);
   if (opts.q) query = query.or(`name.ilike.%${opts.q}%,slug.ilike.%${opts.q}%`);
 
   const { data, count, error } = await query;
@@ -293,4 +295,267 @@ export async function listCampaigns(opts: {
     }[],
     total: count ?? 0,
   };
+}
+
+export type AiCreditAccountRow = {
+  organization_id: string;
+  balance: number;
+  reserved: number;
+  updated_at: string;
+};
+
+export type AiCreditLedgerRow = {
+  id: string;
+  organization_id: string;
+  tx_type: string;
+  amount: number;
+  created_at: string;
+};
+
+export type AiUsageEventRow = {
+  id: string;
+  organization_id: string;
+  feature: string;
+  model: string | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  status: string;
+  created_at: string;
+};
+
+export type AutomationDispatchRow = {
+  id: string;
+  organization_id: string;
+  workflow_key: string;
+  status: string;
+  attempt: number;
+  created_at: string;
+};
+
+export type BillingPlanRow = {
+  id: string;
+  code: string;
+  name: string;
+  version: number;
+  interval: string;
+  amount_minor: number;
+  currency: string;
+  prices_approved: boolean;
+  active: boolean;
+};
+
+export type BillingSubscriptionRow = {
+  id: string;
+  organization_id: string;
+  plan_version_id: string;
+  status: string;
+  provider: string;
+  current_period_end: string;
+  cancel_at_period_end: boolean;
+  created_at: string;
+};
+
+export type BillingPaymentEventRow = {
+  id: string;
+  organization_id: string | null;
+  provider: string;
+  event_type: string;
+  status: string;
+  created_at: string;
+};
+
+export type BillingRefundRow = {
+  id: string;
+  organization_id: string;
+  invoice_id: string;
+  amount_minor: number;
+  currency: string;
+  reason: string;
+  status: string;
+  created_at: string;
+};
+
+export type CommissionRuleRow = {
+  id: string;
+  organization_id: string | null;
+  name: string;
+  fee_bps: number;
+  version: number;
+  active: boolean;
+  effective_from: string;
+};
+
+export type SettlementRow = {
+  id: string;
+  campaign_id: string;
+  organization_id: string;
+  amount_minor: number;
+  currency: string;
+  status: string;
+  created_at: string;
+};
+
+export type EarningsLedgerRow = {
+  id: string;
+  organization_id: string;
+  amount_minor: number;
+  fee_minor: number;
+  currency: string;
+  status: string;
+  created_at: string;
+};
+
+async function pagedSelect<T>(
+  table: string,
+  columns: string,
+  opts: {
+    page?: number;
+    order?: { column: string; ascending?: boolean };
+    eq?: Record<string, string | undefined>;
+    ilike?: { column: string; value?: string };
+  },
+): Promise<{ rows: T[]; total: number }> {
+  if (!adminSupabaseReady()) return { rows: [], total: 0 };
+  const supabase = await createAdminSupabase();
+  const page = Math.max(1, opts.page ?? 1);
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+  let query = supabase.from(table).select(columns, { count: "exact" }).range(from, to);
+  if (opts.order) {
+    query = query.order(opts.order.column, { ascending: opts.order.ascending ?? false });
+  }
+  for (const [col, val] of Object.entries(opts.eq ?? {})) {
+    if (val) query = query.eq(col, val);
+  }
+  if (opts.ilike?.value) {
+    query = query.ilike(opts.ilike.column, `%${opts.ilike.value}%`);
+  }
+  const { data, count, error } = await query;
+  if (error) return { rows: [], total: 0 };
+  return { rows: (data ?? []) as unknown as T[], total: count ?? 0 };
+}
+
+export function listAiCreditAccounts(opts: { page?: number } = {}) {
+  return pagedSelect<AiCreditAccountRow>("ai_credit_accounts", "organization_id, balance, reserved, updated_at", {
+    page: opts.page,
+    order: { column: "updated_at", ascending: false },
+  });
+}
+
+export function listAiCreditLedger(opts: { page?: number; organizationId?: string } = {}) {
+  return pagedSelect<AiCreditLedgerRow>(
+    "ai_credit_ledger",
+    "id, organization_id, tx_type, amount, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { organization_id: opts.organizationId },
+    },
+  );
+}
+
+export function listAiUsageEvents(opts: { page?: number; feature?: string } = {}) {
+  return pagedSelect<AiUsageEventRow>(
+    "ai_usage_events",
+    "id, organization_id, feature, model, input_tokens, output_tokens, status, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { feature: opts.feature },
+    },
+  );
+}
+
+export function listAutomationDispatches(opts: { page?: number; status?: string } = {}) {
+  return pagedSelect<AutomationDispatchRow>(
+    "automation_dispatches",
+    "id, organization_id, workflow_key, status, attempt, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { status: opts.status },
+    },
+  );
+}
+
+export function listBillingPlans(opts: { page?: number } = {}) {
+  return pagedSelect<BillingPlanRow>(
+    "billing_plan_versions",
+    "id, code, name, version, interval, amount_minor, currency, prices_approved, active",
+    {
+      page: opts.page,
+      order: { column: "code", ascending: true },
+    },
+  );
+}
+
+export function listBillingSubscriptions(opts: { page?: number; status?: string } = {}) {
+  return pagedSelect<BillingSubscriptionRow>(
+    "billing_subscriptions",
+    "id, organization_id, plan_version_id, status, provider, current_period_end, cancel_at_period_end, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { status: opts.status },
+    },
+  );
+}
+
+export function listBillingPaymentEvents(opts: { page?: number; status?: string } = {}) {
+  return pagedSelect<BillingPaymentEventRow>(
+    "billing_payment_events",
+    "id, organization_id, provider, event_type, status, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { status: opts.status },
+    },
+  );
+}
+
+export function listBillingRefunds(opts: { page?: number; status?: string } = {}) {
+  return pagedSelect<BillingRefundRow>(
+    "billing_refunds",
+    "id, organization_id, invoice_id, amount_minor, currency, reason, status, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { status: opts.status },
+    },
+  );
+}
+
+export function listCommissionRules(opts: { page?: number } = {}) {
+  return pagedSelect<CommissionRuleRow>(
+    "campaign_commission_rules",
+    "id, organization_id, name, fee_bps, version, active, effective_from",
+    {
+      page: opts.page,
+      order: { column: "version", ascending: false },
+    },
+  );
+}
+
+export function listCampaignSettlements(opts: { page?: number; status?: string } = {}) {
+  return pagedSelect<SettlementRow>(
+    "campaign_settlements",
+    "id, campaign_id, organization_id, amount_minor, currency, status, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { status: opts.status },
+    },
+  );
+}
+
+export function listMarketplaceEarnings(opts: { page?: number; status?: string } = {}) {
+  return pagedSelect<EarningsLedgerRow>(
+    "marketplace_earnings_ledger",
+    "id, organization_id, amount_minor, fee_minor, currency, status, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { status: opts.status },
+    },
+  );
 }

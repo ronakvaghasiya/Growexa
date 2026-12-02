@@ -19,6 +19,30 @@ export function GatedPanel({
   );
 }
 
+/** Compact notice above read-only tables when writes/live ops stay off. */
+export function InlineNotice({
+  title,
+  description,
+  badge = "Read-only",
+}: {
+  title: string;
+  description: string;
+  badge?: string;
+}) {
+  return (
+    <div
+      className="mb-4 flex flex-wrap items-start gap-3 rounded-md border border-border bg-bg-muted/40 px-3 py-2.5"
+      role="status"
+    >
+      <Badge variant="warning">{badge}</Badge>
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p className="text-sm font-medium text-ink">{title}</p>
+        <p className="text-xs text-ink-muted">{description}</p>
+      </div>
+    </div>
+  );
+}
+
 export function PageHeader({
   title,
   description,
@@ -56,6 +80,27 @@ export function ErrorBanner({ code }: { code?: string | null }) {
   return (
     <p className="mb-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">
       {messages[code] ?? `Action failed (${code}).`}
+    </p>
+  );
+}
+
+export function SuccessBanner({ flag }: { flag?: string | null }) {
+  if (!flag) return null;
+  const messages: Record<string, string> = {
+    "1": "Saved.",
+    created: "Organization created.",
+    updated: "Updated.",
+  };
+  const text =
+    flag === "1" || flag === "true"
+      ? messages["1"]
+      : (messages[flag] ?? "Action completed.");
+  return (
+    <p
+      className="mb-4 rounded-md border border-success/30 bg-success/5 px-3 py-2 text-sm text-success"
+      role="status"
+    >
+      {text}
     </p>
   );
 }

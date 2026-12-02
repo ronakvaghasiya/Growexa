@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@growexa/ui";
 import { PageHeader } from "@/components/gated-panel";
+import { ModuleStatusStrip } from "@/components/module-status";
 import { countActivePilots, countOrgsByType, countProfiles } from "@/lib/admin-data";
+import { ADMIN_FEATURE_FLAGS } from "@/lib/feature-flags";
 import { countProviderStates, listAdminProviderApprovals } from "@/lib/provider-approvals";
 import { requireAdminSession } from "@/lib/session";
 
 export default async function AdminOverviewPage() {
   await requireAdminSession("admin:access");
-  const [byType, pilots, users] = await Promise.all([
+  const [byType, orgStatus, users] = await Promise.all([
     countOrgsByType(),
     countActivePilots(),
     countProfiles(),
@@ -16,22 +18,67 @@ export default async function AdminOverviewPage() {
 
   const cards = [
     { label: "Profiles", value: users, href: "/admin/users" },
-    { label: "Active orgs", value: pilots.active, href: "/admin/orgs" },
-    { label: "Paused", value: pilots.paused, href: "/admin/orgs" },
-    { label: "Disabled", value: pilots.disabled, href: "/admin/orgs" },
+    { label: "Active orgs", value: orgStatus.active, href: "/admin/orgs" },
+    { label: "Paused", value: orgStatus.paused, href: "/admin/orgs?status=paused" },
+    { label: "Disabled", value: orgStatus.disabled, href: "/admin/orgs?status=disabled" },
     { label: "Agencies", value: byType.agency ?? 0, href: "/admin/agencies" },
-    { label: "Business", value: byType.business ?? 0, href: "/admin/orgs" },
+    { label: "Business", value: byType.business ?? 0, href: "/admin/orgs?org_type=business" },
     { label: "Brands", value: byType.brand ?? 0, href: "/admin/brands" },
     { label: "Creators (orgs)", value: byType.creator ?? 0, href: "/admin/creators" },
   ];
 
+  const modules = [
+    {
+      id: "orgs",
+      label: "Orgs / users",
+      available: true,
+      detail: "Schema-backed mutations with reauth",
+    },
+    {
+      id: "audit",
+      label: "Audit",
+      available: true,
+      detail: "Append-only audit_logs",
+    },
+    {
+      id: "billing",
+      label: "Billing reads",
+      available: true,
+      detail: "Catalog + subscription tables; live charges off",
+    },
+    {
+      id: "credits",
+      label: "AI credits",
+      available: true,
+      detail: "Credit accounts / ledger read-only",
+    },
+    {
+      id: "finance",
+      label: "P&L / tax",
+      available: ADMIN_FEATURE_FLAGS.financeLive,
+      detail: "No ledger until financeLive + CA review",
+    },
+    {
+      id: "cms",
+      label: "CMS",
+      available: ADMIN_FEATURE_FLAGS.cmsLive,
+      detail: "No content schema — not live",
+    },
+    {
+      id: "marketplace",
+      label: "Marketplace",
+      available: ADMIN_FEATURE_FLAGS.marketplaceLive,
+      detail: "Gated until founder approval",
+    },
+  ];
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Overview"
         description="Organization and profile counts only — no vanity metrics. Marketplace and finance surfaces stay gated until enabled."
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Badge>Commercial ops</Badge>
         <Badge variant="warning">
           {providerCounts.pending} provider(s) pending approval
@@ -41,6 +88,7 @@ export default async function AdminOverviewPage() {
           Provider checklist
         </Link>
       </div>
+      <ModuleStatusStrip items={modules} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
           <Link key={card.label} href={card.href} className="block">
@@ -50,7 +98,9 @@ export default async function AdminOverviewPage() {
                 <CardTitle className="text-3xl tabular-nums">{card.value}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-xs text-ink-muted">From live tables when Supabase is configured; otherwise 0.</p>
+                <p className="text-xs text-ink-muted">
+                  From live tables when Supabase is configured; otherwise 0.
+                </p>
               </CardContent>
             </Card>
           </Link>

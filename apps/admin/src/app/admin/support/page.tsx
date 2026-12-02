@@ -5,10 +5,13 @@ export default async function Page() {
   await requireAdminSession("admin:support:read");
   return (
     <div className="space-y-6">
-      <PageHeader title="Support tickets" description="Privileged surface — live actions gated until backends and approvals exist." />
+      <PageHeader
+        title="Support"
+        description="Support ticket queue — backend not provisioned."
+      />
       <GatedPanel
         title="Support tickets unavailable"
-        description="Support queue, assignment, and internal notes wait for ticket backend."
+        description="No support_tickets schema or inbox backend. Do not treat this page as a live helpdesk."
         badge="Unavailable"
       />
     </div>

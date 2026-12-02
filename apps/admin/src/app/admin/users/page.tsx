@@ -3,6 +3,7 @@ import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/gated-panel";
+import { StatusChip } from "@/components/status-chip";
 import { pageSize, searchUsers } from "@/lib/admin-data";
 import { requireAdminSession } from "@/lib/session";
 
@@ -23,7 +24,11 @@ export default async function AdminUsersPage({
         title="Users"
         description="Minimal profile directory for platform admins. No credentials or secrets are exposed."
       />
-      <FilterBar submitLabel="Search" ariaLabel="Search users">
+      <FilterBar
+        submitLabel="Search"
+        ariaLabel="Search users"
+        clearHref="/admin/users"
+      >
         <Input
           name="q"
           defaultValue={q ?? ""}
@@ -42,7 +47,9 @@ export default async function AdminUsersPage({
         rows={rows.map((row) => ({
           name: row.display_name ?? "—",
           id: <span className="font-mono text-xs">{row.id}</span>,
-          onboarding: row.onboarding_completed_at ? "Complete" : "Pending",
+          onboarding: (
+            <StatusChip value={row.onboarding_completed_at ? "complete" : "pending"} />
+          ),
           actions: (
             <Link className="underline-offset-2 hover:underline" href={`/admin/users/${row.id}`}>
               Detail
