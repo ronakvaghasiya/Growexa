@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Brand overview" };
 export default async function BrandOverviewPage() {
   await requireDashboardWorkspace("/app/brand");
   const live = isFeatureEnabled("brandLive");
+  const marketplaceLive = isFeatureEnabled("marketplaceLive");
 
   return (
     <Stack className="gap-8">
@@ -17,6 +18,7 @@ export default async function BrandOverviewPage() {
         <h1 className="font-display text-2xl font-semibold">Brand overview</h1>
         <p className="mt-1 text-sm text-ink-muted">
           Campaign, discovery, spend, and media booking — deferred after agency Lead CRM pilots.
+          Marketplace discovery stays fail-closed (no invented inventory).
         </p>
       </div>
 
@@ -36,8 +38,14 @@ export default async function BrandOverviewPage() {
           <EntryLink
             href="/app/brand/creators"
             title="Creator discovery"
-            description="Marketplace discovery gated."
-            locked={!live}
+            description="Marketplace discovery MVP-deferred; honest empty directory."
+            locked={!marketplaceLive}
+          />
+          <EntryLink
+            href="/app/brand/shortlist"
+            title="Shortlist"
+            description="Tenant-scoped shortlist gated until marketplaceLive."
+            locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/brand/media"

@@ -4,11 +4,11 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic focus:** SCRUM-21 — Analytics & Reporting (**Done**)
+- **Epic focus:** SCRUM-17 — Creator Marketplace (**scaffolding Done**; live marketplace fail-closed)
 - **Paused / waiting:** SCRUM-8 — Database & Authentication (children blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval; SCRUM-24 founder/sales marketing children
-- **Recently Done:** SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing children; SCRUM-16 Billing → SCRUM-11 Admin
-- **Next (board):** SCRUM-17 Creator Marketplace is rank-next but MVP-deferred — prefer human SCRUM-8 unblocking or gated marketplace stub only if user keeps saying next; leave deploy secrets alone
-- **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing/GA4 stay fail-closed without credentials + approvals
+- **Recently Done:** SCRUM-17 marketplace scaffolding; SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing children; SCRUM-16 Billing → SCRUM-11 Admin
+- **Next (board):** SCRUM-18 Regional Media Marketplace (also MVP-deferred — prefer human SCRUM-8 unblocking unless user says next)
+- **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing/GA4/marketplace stay fail-closed without credentials + approvals
 
 ## Decisions (active)
 
@@ -17,6 +17,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Shared `@growexa/ui` + `@growexa/auth` + `@growexa/env` + `@growexa/security` + `@growexa/billing` + `@growexa/observability` + `@growexa/analytics`
 - Auth via Supabase (email/password + Google stub + admin MFA AAL2)
 - Tenant isolation via `organization_id` + force RLS
+- **Marketplace (SCRUM-17):** schema + gated UI/API scaffolding; `marketplaceLive=false`; no fabricated listings/GMV/commissions (`docs/MARKETPLACE.md`)
 - **Analytics (SCRUM-21):** `@growexa/analytics` event ingest + role dashboards + weekly/PDF/email + revenue; GA4/Meta/email fail-closed (`docs/ANALYTICS.md`)
 - **Marketing (SCRUM-24):** Positioning/brand drafts in `docs/marketing/`; website Plausible analytics fail-closed without `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`; lead magnet at `/resources`; pricing stays inquiry; no fabricated social proof
 - **Testing:** Node `tsx --test` unit runner; `tests/integration` contracts; Playwright in `e2e/` (CI website project); live auth E2E gated on `E2E_SUPABASE_READY`
@@ -34,11 +35,12 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Google OAuth client credentials (human)
 - Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_*`, Meta/WA credentials, GA4 credentials
 - Razorpay keys + founder/CA price lock for live charges
+- Marketplace live flip + settlement/GST-TDS review before go-live
 - **B-GST-1**, **B-N8N-1**, **B-IP-1**, **B-BACKUP-1** human reviews
 - **B-MKT-289..304:** founder brand/domain/TM approvals; publish socials; real discovery/pilots; legal on proposals; referral payouts; revenue ledger (see `docs/marketing/`)
 
 ## Next action
 
-- Finish SCRUM-21 checks + Jira Done when AC met
+- Prefer human Docker/Supabase keys (SCRUM-8) before more deferred marketplace epics
+- If continuing board order: SCRUM-18 Regional Media Marketplace as gated stub only
 - Keep SCRUM-23 deploy tickets In Progress until secrets/DNS/owner approval
-- Human: Docker/Supabase keys; staging env secrets; domain ownership; production approval checklist

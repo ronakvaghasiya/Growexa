@@ -11,14 +11,15 @@ export default async function CreatorOverviewPage() {
   await requireDashboardWorkspace("/app/creator");
   const live = isFeatureEnabled("creatorLive");
   const studioLive = isFeatureEnabled("aiStudioLive");
+  const marketplaceLive = isFeatureEnabled("marketplaceLive");
 
   return (
     <Stack className="gap-8">
       <div>
         <h1 className="font-display text-2xl font-semibold">Creator overview</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Collaborations, automation, and earnings stay gated. AI Studio is available when keys and
-          credits are configured — no fabricated follower metrics.
+          Marketplace and Meta automation stay gated. AI Studio is available when keys and credits
+          are configured — no fabricated follower metrics or GMV.
         </p>
       </div>
 
@@ -38,10 +39,34 @@ export default async function CreatorOverviewPage() {
             locked={!studioLive}
           />
           <EntryLink
+            href="/app/creator/profile"
+            title="Marketplace profile"
+            description="MVP-deferred — schema ready; live edits off."
+            locked={!marketplaceLive}
+          />
+          <EntryLink
+            href="/app/creator/services"
+            title="Services"
+            description="Listings gated; no seeded rates."
+            locked={!marketplaceLive}
+          />
+          <EntryLink
+            href="/app/creator/media-kit"
+            title="Media kit"
+            description="Share links gated; metrics source-labeled when live."
+            locked={!marketplaceLive}
+          />
+          <EntryLink
             href="/app/creator/collabs"
-            title="Collaborations"
-            description="Marketplace-adjacent; deferred."
-            locked={!live}
+            title="Campaign applications"
+            description="Gated until campaign backend + marketplace flags."
+            locked={!marketplaceLive}
+          />
+          <EntryLink
+            href="/app/creator/earnings"
+            title="Earnings"
+            description="Empty ledger until settlement provider — no invented balances."
+            locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/creator/automation"
@@ -54,12 +79,6 @@ export default async function CreatorOverviewPage() {
             title="Analytics"
             description="Verified automation rollups; Meta insights stay gated."
             locked={!isFeatureEnabled("analyticsLive")}
-          />
-          <EntryLink
-            href="/app/settings/subscription"
-            title="Earnings / plan"
-            description="No invented earnings — billing overview when entitlement service exists."
-            locked={!isFeatureEnabled("billingLive")}
           />
         </div>
       </OverviewSection>

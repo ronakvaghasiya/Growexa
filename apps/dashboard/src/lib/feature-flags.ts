@@ -36,6 +36,11 @@ export const FEATURE_FLAGS = {
    * Dashboards + event schema on; GA4/Meta insights/email stay fail-closed without credentials.
    */
   analyticsLive: true,
+  /**
+   * Creator marketplace live actions (SCRUM-17).
+   * Schema + gated UI scaffolding ship; discovery/listings/payouts stay fail-closed (MVP-deferred).
+   */
+  marketplaceLive: false,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

@@ -43,6 +43,18 @@ test("creator nav excludes lead CRM", () => {
   assert.ok(!ids.includes("leads"));
   assert.equal(nav.find((n) => n.id === "creator-studio")?.locked, false);
   assert.equal(nav.find((n) => n.id === "creator-collabs")?.locked, true);
+  assert.equal(nav.find((n) => n.id === "creator-profile")?.locked, true);
+  assert.equal(nav.find((n) => n.id === "creator-earnings")?.locked, true);
+});
+
+test("brand marketplace nav stays locked while marketplaceLive is off", () => {
+  const nav = filterNavForWorkspace({
+    orgType: "brand",
+    orgRole: "owner",
+    emailVerified: true,
+  });
+  assert.equal(nav.find((n) => n.id === "brand-discover")?.locked, true);
+  assert.equal(nav.find((n) => n.id === "brand-shortlist")?.locked, true);
 });
 
 test("brand cannot access creator routes", () => {

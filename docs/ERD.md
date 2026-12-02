@@ -2,14 +2,14 @@
 
 | Field | Value |
 | --- | --- |
-| Updated | 2026-12-01 |
-| Ticket | SCRUM-60 (T-036) |
-| Epic | SCRUM-8 |
+| Updated | 2026-12-02 |
+| Ticket | SCRUM-60 (T-036); SCRUM-204 marketplace |
+| Epic | SCRUM-8 / SCRUM-17 |
 | Status | Provisional — migrations are source of truth |
 
 ## Scope
 
-MVP bias: **agency + Lead CRM**. Marketplace campaign scale is schema-scaffolded only.
+MVP bias: **agency + Lead CRM**. Creator marketplace schema ships fail-closed (`marketplaceLive=false`); no seed listings/GMV.
 
 ## Entities
 
@@ -31,10 +31,22 @@ organizations ◄── organization_memberships
    ├── lead_ingest_credentials / lead_ingest_receipts
    ├── ai_usage_events / automation_dispatches
    ├── campaigns (organization_id)
-   ├── creators (organization_id)
+   ├── creators (organization_id) — agency roster
+   ├── marketplace_* (SCRUM-17; see below)
    └── audit_logs (organization_id nullable)
 
 platform_admins (user_id)  — separate from org roles; never self-serve
+
+marketplace_categories
+marketplace_creator_profiles (org + owner_user_id; private contact)
+   ├── marketplace_creator_metrics (null ≠ zero)
+   ├── marketplace_services (price_minor INR)
+   ├── marketplace_media_kit_shares (token_hash; revocable)
+   ├── marketplace_verification_requests (private evidence path)
+   ├── marketplace_earnings_ledger (empty until settlement)
+   └── marketplace_reviews
+marketplace_campaign_applications (unique profile+campaign)
+marketplace_brand_shortlist (unique org+profile)
 ```
 
 ## Tenant keys & ownership
@@ -46,6 +58,10 @@ platform_admins (user_id)  — separate from org roles; never self-serve
 | `leads` | `organization_id` | Indexed `(org, status)`, `(org, created_at)` |
 | `campaigns` | `organization_id` | Scaffold for later CRM/campaign work |
 | `creators` | `organization_id` | Agency roster / future marketplace |
+| `marketplace_creator_profiles` | `organization_id` | Owner edits; directory via opt-in + published |
+| `marketplace_services` | `organization_id` | Draft/publish; minor-unit INR |
+| `marketplace_brand_shortlist` | `organization_id` | Brand tenant isolation |
+| `marketplace_earnings_ledger` | `organization_id` | Admin/service write; no invented balances |
 | `audit_logs` | `organization_id` | Append via definer/service role |
 | `profiles` | n/a (user-owned) | FK → `auth.users`; owner-only RLS |
 | `platform_admins` | n/a | Operator-provisioned only |
@@ -68,6 +84,8 @@ platform_admins (user_id)  — separate from org roles; never self-serve
 6. `20251201120500_onboarding_rpc.sql`
 7. `20251201220000_admin_panel.sql`
 8. `20251201230000_lead_crm.sql`
+9. … later feature migrations …
+10. `20261202120000_creator_marketplace.sql` (SCRUM-17)
 
 ## Constraints & indexes (highlights)
 
