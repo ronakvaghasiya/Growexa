@@ -179,6 +179,14 @@ export const DASHBOARD_NAV: NavItem[] = [
     gatedWhenDisabled: true,
   },
   {
+    id: "creator-campaigns",
+    label: "Campaign invites",
+    href: "/app/creator/campaigns",
+    orgTypes: ["creator"],
+    feature: "campaignsLive",
+    gatedWhenDisabled: true,
+  },
+  {
     id: "creator-automation",
     label: "Automation",
     href: "/app/creator/automation",
@@ -188,9 +196,17 @@ export const DASHBOARD_NAV: NavItem[] = [
   },
   {
     id: "brand-overview",
-    label: "Campaigns",
+    label: "Overview",
     href: "/app/brand",
     orgTypes: ["brand"],
+  },
+  {
+    id: "brand-campaigns",
+    label: "Campaigns",
+    href: "/app/brand/campaigns",
+    orgTypes: ["brand"],
+    feature: "campaignsLive",
+    gatedWhenDisabled: true,
   },
   {
     id: "brand-discover",

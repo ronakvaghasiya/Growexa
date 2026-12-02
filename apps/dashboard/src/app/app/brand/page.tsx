@@ -12,6 +12,7 @@ export default async function BrandOverviewPage() {
   const live = isFeatureEnabled("brandLive");
   const marketplaceLive = isFeatureEnabled("marketplaceLive");
   const regionalMediaLive = isFeatureEnabled("regionalMediaLive");
+  const campaignsLive = isFeatureEnabled("campaignsLive");
 
   return (
     <Stack className="gap-8">
@@ -25,16 +26,16 @@ export default async function BrandOverviewPage() {
 
       <GatedPanel
         title="Brand tools ship after agency Lead CRM pilots"
-        description="Campaign CTAs stay gated until campaign services exist. Tenant-scoped metrics only — none fabricated."
+        description="Campaign CTAs stay gated until campaignsLive. Tenant-scoped metrics only — none fabricated."
       />
 
       <OverviewSection title="Campaign & media">
         <div className="divide-y divide-border border-y border-border">
           <EntryLink
-            href="/app/brand"
-            title="Campaign overview"
-            description="Budget / status / approval patterns are future UI only."
-            locked={!live}
+            href="/app/brand/campaigns"
+            title="Campaigns"
+            description="Wizard, briefs, budgets, deliverables — scaffolding; live fail-closed."
+            locked={!campaignsLive}
           />
           <EntryLink
             href="/app/brand/creators"

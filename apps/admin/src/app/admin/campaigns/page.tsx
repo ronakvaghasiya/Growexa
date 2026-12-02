@@ -20,12 +20,12 @@ export default async function AdminCampaignsPage({
     <div className="space-y-6">
       <PageHeader
         title="Campaigns"
-        description="Campaign listing is read-only until campaign moderation backend exists. Status transitions require reason + audit."
+        description="Campaign listing is read-only until campaignModerationLive. Schema ships (SCRUM-19); status transitions require reason + audit."
       />
       {!live ? (
         <GatedPanel
           title="Live moderation disabled"
-          description="No live campaign moderation actions until campaign backend and approvals exist."
+          description="Schema + gated dashboard scaffolding shipped (SCRUM-19). No live moderation until campaignModerationLive + founder approval."
           badge="Backend gated"
         />
       ) : null}

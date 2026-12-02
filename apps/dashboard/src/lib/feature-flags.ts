@@ -46,6 +46,11 @@ export const FEATURE_FLAGS = {
    * Schema + gated UI scaffolding ship; directory/bookings/import stay fail-closed (MVP-deferred).
    */
   regionalMediaLive: false,
+  /**
+   * Campaign management (SCRUM-19).
+   * Schema + gated UI scaffolding ship; wizard/applications/settlements stay fail-closed (MVP-deferred).
+   */
+  campaignsLive: false,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

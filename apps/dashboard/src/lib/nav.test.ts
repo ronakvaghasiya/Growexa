@@ -57,6 +57,22 @@ test("brand marketplace nav stays locked while marketplaceLive is off", () => {
   assert.equal(nav.find((n) => n.id === "brand-shortlist")?.locked, true);
 });
 
+test("campaign nav stays locked while campaignsLive is off", () => {
+  const brand = filterNavForWorkspace({
+    orgType: "brand",
+    orgRole: "owner",
+    emailVerified: true,
+  });
+  assert.equal(brand.find((n) => n.id === "brand-campaigns")?.locked, true);
+
+  const creator = filterNavForWorkspace({
+    orgType: "creator",
+    orgRole: "owner",
+    emailVerified: true,
+  });
+  assert.equal(creator.find((n) => n.id === "creator-campaigns")?.locked, true);
+});
+
 test("regional media nav stays locked while regionalMediaLive is off", () => {
   const brand = filterNavForWorkspace({
     orgType: "brand",
