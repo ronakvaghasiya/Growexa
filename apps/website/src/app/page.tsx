@@ -81,7 +81,7 @@ export default function HomePage() {
           <CtaLink href="/marketplace" variant="outline">
             Marketplace intro
           </CtaLink>
-          <CtaLink href="/contact?intent=pilot">Book a demo</CtaLink>
+          <CtaLink href="/contact?intent=demo">Book a demo</CtaLink>
         </Inline>
       </Section>
     </>

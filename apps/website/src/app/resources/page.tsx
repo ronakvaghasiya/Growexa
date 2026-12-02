@@ -74,7 +74,7 @@ export default function ResourcesPage() {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <CtaLink href="/contact?intent=pilot">Request pilot</CtaLink>
+          <CtaLink href="/contact?intent=demo">Book a demo</CtaLink>
           <CtaLink href="/contact?intent=resources" variant="outline">
             Email me this checklist
           </CtaLink>

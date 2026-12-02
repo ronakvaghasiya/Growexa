@@ -34,7 +34,7 @@ export default function AboutPage() {
           </p>
         </div>
         <Inline className="mt-10">
-          <CtaLink href="/contact?intent=pilot">Request pilot</CtaLink>
+          <CtaLink href="/contact?intent=demo">Book a demo</CtaLink>
           <CtaLink href="/pricing" variant="outline">
             Pricing inquiry
           </CtaLink>
