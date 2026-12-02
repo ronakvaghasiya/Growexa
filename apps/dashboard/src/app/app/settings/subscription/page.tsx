@@ -6,6 +6,7 @@ import { listActivePlans } from "@growexa/billing/plans";
 import { PageHeader } from "@/components/crm/page-header";
 import { SectionPanel } from "@/components/crm/section-panel";
 import { SettingsSubnav } from "@/components/settings-subnav";
+import { recordSubscriptionIntentAction } from "@/lib/billing/subscription-intent";
 import { getSubscriptionSnapshot } from "@/lib/entitlements";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -90,7 +91,7 @@ export default async function SubscriptionPage() {
                 {plan.name} · {plan.interval}
               </span>
               <span className="text-ink-muted">
-                {plan.pricesApproved ? "Approved price pending UI" : "On inquiry"}
+                {plan.pricesApproved ? "Approved price pending UI" : "Draft · On inquiry"}
               </span>
             </li>
           ))}
@@ -98,6 +99,15 @@ export default async function SubscriptionPage() {
         <p className="text-xs text-ink-muted">
           Live charges stay unavailable until a payments provider and price approval are in place.
         </p>
+        <form action={recordSubscriptionIntentAction} className="mt-4">
+          <input type="hidden" name="plan_code" value="inquiry" />
+          <Button type="submit" variant="outline" size="sm">
+            Record plan interest
+          </Button>
+          <p className="mt-2 text-xs text-ink-muted">
+            Logs a subscription-intent analytics event only — no charge, no live checkout.
+          </p>
+        </form>
       </SectionPanel>
     </div>
   );

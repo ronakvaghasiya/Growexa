@@ -23,7 +23,10 @@ export type PricingPlan = {
 };
 
 export const pricingDisclaimer =
-  "Published list prices are pending founder approval and CA review of GST treatment. No live checkout until billing is ready.";
+  "Draft catalog — list prices are not founder/CA approved. Inquiry only; no live checkout or invented INR amounts.";
+
+/** True only after GROWEXA_PRICES_APPROVED + founder lock — keep false in content until then. */
+export const publicPricesApproved = false as const;
 
 export const pricingPlans: PricingPlan[] = [
   {

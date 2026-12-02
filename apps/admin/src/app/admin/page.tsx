@@ -84,6 +84,9 @@ export default async function AdminOverviewPage() {
           {providerCounts.pending} provider(s) pending approval
         </Badge>
         <Badge variant="muted">{providerCounts.notLive} not live</Badge>
+        <Link href="/admin/commercial" className="text-xs text-ink underline-offset-2 hover:underline">
+          Commercial metrics
+        </Link>
         <Link href="/admin/settings" className="text-xs text-ink underline-offset-2 hover:underline">
           Provider checklist
         </Link>

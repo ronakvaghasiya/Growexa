@@ -32,6 +32,12 @@ export const analyticsEventNameSchema = z.enum([
   "lead.lost",
   "automation.outcome",
   "studio.generation",
+  /** Account created — emit only once an organization_id exists (post-onboarding). */
+  "auth.signup",
+  /** Workspace + membership created via complete_role_onboarding. */
+  "onboarding.completed",
+  /** User expressed paid/plan interest while live checkout may still be gated. */
+  "billing.subscription_intent",
   "billing.subscription_event",
   "report.generated",
   "report.delivered",

@@ -8,7 +8,7 @@ import { pageMetadata } from "../../lib/seo";
 export const metadata = pageMetadata({
   title: "Pricing",
   description:
-    "Growexa commercial pricing is on inquiry until founder and CA approval. No live checkout or invented list prices.",
+    "Growexa draft pricing is on inquiry until founder and CA approval. No live checkout or invented list prices.",
   path: "/pricing",
 });
 

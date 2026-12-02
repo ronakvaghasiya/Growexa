@@ -119,11 +119,11 @@ No provider live flags flipped. No invented Gujarat import / approvals.
 
 ---
 
-## Remaining blockers (carry to Batch 7+)
+## Remaining blockers (carry to Batch 8+)
 
 1. Founder brand lock + owner visual approval  
 2. Meta App Review + credentials (IG/WA live send)  
-3. Razorpay keys + `GROWEXA_PRICES_APPROVED` + `billingLive`  
+3. Razorpay **test keys** + founder `GROWEXA_PRICES_APPROVED` — then sandbox smoke; live flags still off  
 4. Marketplace / regional / campaigns live flags (founder + compliance)  
 5. Cloud Supabase push, DNS/SSL, staging/prod secrets  
 6. Cloud SMTP (invite email) · optional OPENAI / Resend / GA4 / n8n  
@@ -133,14 +133,34 @@ No provider live flags flipped. No invented Gujarat import / approvals.
 
 ---
 
-## Batch 7 suggestion — commercial readiness
+## Batch 7 — commercial readiness (shipped scaffold)
 
-Do **not** flip marketplace/campaigns yet. Prefer:
+Do **not** flip marketplace/campaigns/`billingLive`. Delivered:
 
-1. Founder price lock + CA/GST path → Razorpay **sandbox** checkout evidence only  
-2. Pilot CRM hygiene (local→staging push of CRM/agency migrations; SMTP for invites)  
-3. Metrics ledger scaffold (₹0 honest) + provider checklist operator runbook  
-4. Keep Meta/marketplace/campaigns fail-closed until explicit founder+provider evidence in `PROVIDER_APPROVALS.md`
+1. Funnel event schema + hooks: `auth.signup`, `onboarding.completed`, `billing.subscription_intent`  
+2. Admin `/admin/commercial` — ₹0-honest metrics; Unavailable where ledger missing  
+3. Pricing page **Draft — prices not approved** labeling; homepage still no list prices  
+4. Razorpay sandbox checklist + staging CRM/agency + SMTP notes in `PROVIDER_APPROVALS.md`  
+5. Evidence notes: `docs/assets/commercial-batch-7/`
+
+### Commercial checklist evidence
+
+| Check | Result |
+| --- | --- |
+| Analytics funnel event names in `@growexa/analytics` | **pass** (unit) |
+| Commercial metrics builder zeros / Unavailable | **pass** (unit) |
+| Admin commercial nav unlocked without `financeLive` | **pass** (nav unit) |
+| Public pricing draft badge when `publicPricesApproved=false` | **pass** (content) |
+| Razorpay live flags still false | **pass** (no flip) |
+| Sandbox keys / staging `db push` / SMTP send | **blocked** (owner) |
+
+## Batch 8 suggestion — E2E release validation
+
+1. Staging CRM/agency migration push + seeded smoke against staging URLs  
+2. Auth’d dashboard/admin Playwright against staging (MFA path)  
+3. Razorpay **sandbox** checkout evidence only after test keys + price policy  
+4. CSP/health/SEO probe on real domains  
+5. Still no Meta/marketplace/campaign live flips without founder+provider evidence  
 
 ---
 

@@ -23,6 +23,21 @@ Migration `20261202110000_analytics_reporting.sql`:
 - `analytics_report_snapshots` / `analytics_report_deliveries` — idempotent weekly jobs
 - `analytics_client_grants` — explicit agency→client grants (no cross-client leakage)
 
+## Funnel events (Batch 7)
+
+| Event | When emitted | Notes |
+| --- | --- | --- |
+| `auth.signup` | After `complete_role_onboarding` (org exists) | Pre-org account creation is counted via `profiles`, not events |
+| `onboarding.completed` | Same path | Properties: `role` only (no PII) |
+| `billing.subscription_intent` | `/app/settings/subscription` “Record plan interest” | Honest intent while checkout gated |
+| `billing.subscription_event` | Existing schema | Live subscription lifecycle when billing persists events |
+
+Best-effort persist via `recordProductAnalyticsEvent` — never blocks UX. Admin totals use table counts (`/admin/commercial`), not invented event rollups.
+
+## Commercial readiness metrics
+
+`buildCommercialReadinessMetrics` + admin `/admin/commercial`: acquisition, activation, conversion, subscriptions, subscription revenue (paid invoices → ₹0 when empty), marketplace fees (ledger → ₹0), agency revenue / API INR cost / gross / net → **Unavailable** without ledgers.
+
 ## Provenance
 
 Every metric is `verified`, `estimated`, or `unavailable`. Marketplace GMV stays `unavailable` until marketplace live + verified ledger.

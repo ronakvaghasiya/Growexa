@@ -397,7 +397,7 @@ function PricingPreviewSection() {
     <Section
       id="pricing-preview"
       className="bg-bg-muted/55"
-      eyebrow="Pricing preview"
+      eyebrow="Draft pricing"
       title="Plans on inquiry — no invented list prices"
       description={pricingDisclaimer}
     >

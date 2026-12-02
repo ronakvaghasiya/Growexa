@@ -15,7 +15,8 @@
     "./reports": "./src/reports.ts",
     "./pdf": "./src/pdf.ts",
     "./email": "./src/email.ts",
-    "./revenue": "./src/revenue.ts"
+    "./revenue": "./src/revenue.ts",
+    "./commercial": "./src/commercial.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

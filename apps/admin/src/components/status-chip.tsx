@@ -10,6 +10,7 @@ const SUCCESS = new Set([
   "enabled",
   "approved",
   "live",
+  "verified",
 ]);
 const WARNING = new Set([
   "paused",
@@ -21,6 +22,8 @@ const WARNING = new Set([
   "draft",
   "gated",
   "reserved",
+  "unavailable",
+  "estimated",
 ]);
 const DANGER = new Set([
   "disabled",

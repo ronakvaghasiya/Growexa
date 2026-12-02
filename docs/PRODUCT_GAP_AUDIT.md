@@ -149,7 +149,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 
 | ID | Expected | Actual | Paths | Status | Missing | UI | BE | Tests | Blockers | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCRUM-190…203 | Schema, Razorpay, checkout, webhooks, up/down/cancel, entitlements, invoices, GST, refunds | `@growexa/billing` solid; `billingLive=false`; prices unapproved | `packages/billing/**`, dashboard billing routes | `gated-shell` | Keys + `GROWEXA_PRICES_APPROVED` + live flag | Settings show gated | Fail-closed | Package unit + billing e2e | Razorpay + founder | Never invent prices |
+| SCRUM-190…203 | Schema, Razorpay, checkout, webhooks, up/down/cancel, entitlements, invoices, GST, refunds | `@growexa/billing` solid; `billingLive=false`; prices unapproved; Batch 7 sandbox checklist documented | `packages/billing/**`, dashboard billing routes, `PROVIDER_APPROVALS.md` | `gated-shell` | Test keys + `GROWEXA_PRICES_APPROVED` + live flag | Settings show gated; subscription intent event only | Fail-closed | Package unit + billing e2e | Razorpay + founder | Never invent prices; sandbox before live |
 
 ### EP-13 Creator marketplace — SCRUM-204…215 (t-180…191)
 
@@ -181,7 +181,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 
 | ID | Expected | Actual | Paths | Status | Missing | UI | BE | Tests | Blockers | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCRUM-251…254,258,260 | Events, role dashboards, PDF, revenue analytics | Schema + pages; honest zeros | `packages/analytics`, `/app/analytics`, PDF route | `partial` | Real traffic volume | OK | Partial | Unit | — | No fabricated GMV |
+| SCRUM-251…254,258,260 | Events, role dashboards, PDF, revenue analytics | Schema + pages; Batch 7 funnel events + `/admin/commercial` ₹0-honest | `packages/analytics`, `/app/analytics`, `/admin/commercial`, PDF route | `partial` | Real traffic volume; agency/P&L ledgers | OK | Partial | Unit | — | No fabricated GMV |
 | SCRUM-255…257,259 | GA4, Meta insights, weekly reports, scheduled email | Fail-closed without creds | analytics service | `gated-shell` | GA4/Meta/SMTP | — | Gated | — | Credentials | — |
 
 ### EP-18 Security — SCRUM-261…272 (t-237…248)
@@ -206,7 +206,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SCRUM-289…291 | Brand positioning, domain/TM, identity assets | Docs + provisional Volt Lattice assets | `docs/marketing/**`, `docs/BRAND_IDENTITY.md`, `public/brand` | `partial` / `blocked-external` | Founder lock; domain/TM | Website mark only | — | — | Owner | Batch 1 unify assets |
 | SCRUM-292…298 | Social, demo, sales deck, proposals, prospects, outreach | Marketing docs kit | `docs/marketing/*` | `docs-complete` | Real channel execution | — | — | — | Humans | No invented customers |
-| SCRUM-299…304 | Discovery, paid pilots, feedback, case studies, referral, metrics | In Progress; revenue ₹0 | marketing docs + PROJECT_STATE | `blocked-external` | Real pilots & ledger | — | — | — | Sales | Sprint 17 interim only |
+| SCRUM-299…304 | Discovery, paid pilots, feedback, case studies, referral, metrics | In Progress; revenue ₹0; admin commercial surface shows honest zeros/Unavailable | marketing docs + `/admin/commercial` + PROJECT_STATE | `blocked-external` | Real pilots & collected revenue | Admin OK | Partial | Unit | Sales | Sprint 17 interim only |
 
 ---
 
@@ -220,8 +220,8 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | **4** | Admin depth | **Shipped 2026-12-02** — schema-backed admin reads + org/user mutation polish; CMS/P&L still Unavailable; shots `docs/assets/commercial-batch-4/` |
 | **5** | Module fills (CRM+/Studio/Agency) | **Shipped 2026-12-02** — settings write; invite redeem (no fake SMTP); CRM cancel/reschedule; studio honesty; admin MFA login redirect |
 | **6** | Backend integration verification | **Shipped 2026-12-02** — local migrations+seed; provider fail-closed audit; seeded E2E 18/18; CSP/health probe; matrix `docs/INTEGRATION_VERIFICATION.md` |
-| **7** | Commercial readiness | Pricing approval → Razorpay **sandbox** evidence; staging CRM/agency push; SMTP invites; ₹0 metrics ledger — still no Meta/marketplace live flips |
-| **8** | Marketplace / regional / campaigns + release | Activate only after approvals; Gujarat authorized import; staging/prod DNS; Meta/WA App Review; backup/IP/GST |
+| **7** | Commercial readiness | **Shipped 2026-12-02** — funnel events + `/admin/commercial` ₹0-honest metrics; pricing draft label; Razorpay sandbox + staging/SMTP checklists; evidence `docs/assets/commercial-batch-7/` — **no** live Meta/Razorpay/marketplace flips |
+| **8** | E2E release validation (+ gated modules) | Staging CRM/agency smoke; Razorpay sandbox after keys; domain CSP/SEO; activate marketplace/regional/campaigns **only** after approvals; Gujarat authorized import; Meta/WA App Review; backup/IP/GST |
 
 ---
 

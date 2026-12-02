@@ -76,3 +76,19 @@ test("rejects invalid payload", () => {
 test("assertSameTenant throws cross-tenant", () => {
   assert.throws(() => assertSameTenant(orgA, orgB), /cross_tenant_denied/);
 });
+
+test("accepts Batch 7 funnel event names", () => {
+  for (const name of ["auth.signup", "onboarding.completed", "billing.subscription_intent"] as const) {
+    const result = ingestAnalyticsEvent(
+      {
+        eventId: randomUUID(),
+        organizationId: orgA,
+        name,
+        occurredAt: "2026-12-02T10:00:00.000Z",
+        properties: { role: "agency" },
+      },
+      { authorizedOrganizationId: orgA, knownEventIds: new Set() },
+    );
+    assert.equal(result.ok, true, name);
+  }
+});

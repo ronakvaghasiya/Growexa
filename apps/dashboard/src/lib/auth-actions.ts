@@ -158,7 +158,10 @@ export async function completeOnboardingAction(formData: FormData) {
   if (!organizationName) redirect("/onboarding?error=org_required");
 
   const supabase = await createDashboardSupabase();
-  const { error } = await supabase.rpc("complete_role_onboarding", {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: orgId, error } = await supabase.rpc("complete_role_onboarding", {
     p_role: role,
     p_organization_name: organizationName,
     p_display_name: displayName || null,
@@ -166,5 +169,23 @@ export async function completeOnboardingAction(formData: FormData) {
   if (error) {
     redirect("/onboarding?error=onboarding_failed");
   }
+
+  // Funnel hooks — org now exists; never block redirect on analytics failure.
+  if (typeof orgId === "string" && orgId.length > 0) {
+    const { recordProductAnalyticsEvent } = await import("./analytics/record-event");
+    await recordProductAnalyticsEvent({
+      organizationId: orgId,
+      name: "auth.signup",
+      actorUserId: user?.id ?? null,
+      properties: { role, channel: "email_password" },
+    });
+    await recordProductAnalyticsEvent({
+      organizationId: orgId,
+      name: "onboarding.completed",
+      actorUserId: user?.id ?? null,
+      properties: { role },
+    });
+  }
+
   redirect("/app");
 }

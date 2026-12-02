@@ -57,6 +57,24 @@ Setup: `docs/WHATSAPP_SETUP.md`.
 
 Sandbox checkout may run with test keys only; never claim live money movement.
 
+### Razorpay sandbox / test readiness checklist (Batch 7)
+
+Do **not** invent keys or flip `billingLive` / `GROWEXA_PAYMENTS_LIVE` / `RAZORPAY_MODE=live`.
+
+| Step | Owner | Status |
+| --- | --- | --- |
+| Create Razorpay **test** mode key pair (dashboard → API Keys → Test) | Founder / ops | Pending |
+| Set `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in staging secrets only | Ops | Pending |
+| Set `RAZORPAY_WEBHOOK_SECRET` + webhook URL to staging `/api/billing/webhooks` (or equivalent) | Ops | Pending |
+| Keep `RAZORPAY_MODE=sandbox` (default when not `live`) | Ops | Required |
+| Founder + CA price lock → `GROWEXA_PRICES_APPROVED` | Founder + CA | **Blocked** |
+| Confirm UI: `/app/settings/subscription` shows **Not live**; Manage billing disabled | QA | Fail-closed code path |
+| Confirm admin `/admin/billing` + `/admin/pricing` draft / Unavailable without live gates | QA | Fail-closed code path |
+| Optional: sandbox checkout smoke **after** test keys exist — record evidence date here | QA | Not run |
+| Live mode (`RAZORPAY_MODE=live` + payments flags) | Founder + provider | **Do not flip in Batch 7** |
+
+Operator surfaces: `/admin/settings`, `/app/settings/integrations`, `/app/settings/subscription`.
+
 ## Module live flags (code + env)
 
 | Module | Code flag (dashboard / admin) | Env override (examples) | Default |
@@ -86,6 +104,28 @@ Sub-gates (applications, settlements, bookings, import) stay off until their ded
 4. Flip the matching code/DB feature flag with audited admin confirm + email reauth.  
 5. Smoke-test fail paths still deny when any single gate is removed.  
 6. Update this doc’s **Current** column with dated evidence links — never rewrite history as “always approved.”
+
+## Staging CRM / agency push checklist (Batch 7)
+
+Human-owned cloud steps — local Docker already verified in Batch 6.
+
+| Step | Notes |
+| --- | --- |
+| `supabase link` to staging project | Human credentials |
+| `supabase db push` through `20261202220000_agency_workspace_settings_write.sql` (and later) | Confirm RPC list matches local |
+| `pnpm seed:local` equivalent for staging **or** create empty pilot orgs | No invented GMV |
+| Smoke CRM: lead → pipeline → follow-up | Same as seeded E2E |
+| Smoke agency: clients / team invite create-revoke / settings | Invite redeem works out-of-band without SMTP |
+| Health + CSP probe on staging hosts | After DNS |
+
+## Invite SMTP readiness note
+
+| Item | Status |
+| --- | --- |
+| Agency invite **create/revoke/redeem** | Shipped locally (Batch 5/J) — redeem via one-time link |
+| Invite **email send** | **Blocked** until cloud SMTP (or Resend) configured |
+| Product copy | “Email delivery pending SMTP” — never claim sent |
+| Operator action | Configure Supabase Auth SMTP or transactional provider; then send invite emails; do not fake delivery in UI |
 
 ## Paid pilot (Sprint 17 interim)
 

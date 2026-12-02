@@ -85,6 +85,59 @@ export async function countProfiles(): Promise<number> {
   return count ?? 0;
 }
 
+export async function countOnboardedProfiles(): Promise<number> {
+  if (!adminSupabaseReady()) return 0;
+  const supabase = await createAdminSupabase();
+  const { count } = await supabase
+    .from("profiles")
+    .select("id", { count: "exact", head: true })
+    .not("onboarding_completed_at", "is", null);
+  return count ?? 0;
+}
+
+export async function countOrganizations(): Promise<number> {
+  if (!adminSupabaseReady()) return 0;
+  const supabase = await createAdminSupabase();
+  const { count } = await supabase.from("organizations").select("id", { count: "exact", head: true });
+  return count ?? 0;
+}
+
+export async function countBillingSubscriptions(): Promise<number> {
+  if (!adminSupabaseReady()) return 0;
+  const supabase = await createAdminSupabase();
+  const { count } = await supabase
+    .from("billing_subscriptions")
+    .select("id", { count: "exact", head: true });
+  return count ?? 0;
+}
+
+/** Sum paid invoice totals — empty table → 0 (verified ₹0). */
+export async function sumPaidInvoiceTotalMinor(): Promise<number> {
+  if (!adminSupabaseReady()) return 0;
+  const supabase = await createAdminSupabase();
+  const { data } = await supabase
+    .from("billing_invoices")
+    .select("total_minor")
+    .eq("status", "paid");
+  let sum = 0;
+  for (const row of data ?? []) {
+    sum += Number((row as { total_minor: number }).total_minor) || 0;
+  }
+  return sum;
+}
+
+/** Marketplace platform fees from earnings ledger — empty → 0. */
+export async function sumMarketplaceFeesMinor(): Promise<number> {
+  if (!adminSupabaseReady()) return 0;
+  const supabase = await createAdminSupabase();
+  const { data } = await supabase.from("marketplace_earnings_ledger").select("fee_minor");
+  let sum = 0;
+  for (const row of data ?? []) {
+    sum += Number((row as { fee_minor: number }).fee_minor) || 0;
+  }
+  return sum;
+}
+
 export async function listOrganizations(opts: {
   orgType?: string;
   status?: string;

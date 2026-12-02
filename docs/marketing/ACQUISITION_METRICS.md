@@ -46,6 +46,8 @@ Never mix marketplace GMV placeholders into agency MRR.
 | Pilots signed | Advance verified | 0 |
 | CAC | Spend / signed pilots | N/A (no spend claimed) |
 
+Product-side counters (Batch 7): admin `/admin/commercial` reads `profiles` / onboarded / orgs / paid invoices — **₹0** until real money; agency/P&L lines **Unavailable**. Funnel events: `auth.signup`, `onboarding.completed`, `billing.subscription_intent` (no fake counts).
+
 ## Reconciliation
 
 - [ ] Bank/Razorpay exports match fee lines  

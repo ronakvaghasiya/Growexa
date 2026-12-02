@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { Button, Inline, cn } from "@growexa/ui";
-import { pricingDisclaimer, pricingPlans, type BillingPeriod } from "../content/pricing";
+import {
+  pricingDisclaimer,
+  pricingPlans,
+  publicPricesApproved,
+  type BillingPeriod,
+} from "../content/pricing";
 import { BorderBeam } from "./border-beam";
 import { CtaLink } from "./cta-link";
 
@@ -11,6 +16,14 @@ export function PricingPlans() {
 
   return (
     <div>
+      {!publicPricesApproved ? (
+        <p
+          className="mb-4 inline-flex rounded-md border border-border bg-bg-muted/50 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-ink-muted"
+          role="status"
+        >
+          Draft — prices not approved
+        </p>
+      ) : null}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <p className="max-w-2xl text-sm text-ink-muted">{pricingDisclaimer}</p>
         <div

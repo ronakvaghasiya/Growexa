@@ -75,6 +75,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     section: "ops",
   },
   {
+    id: "commercial",
+    label: "Commercial metrics",
+    href: "/admin/commercial",
+    permission: "admin:finance:read",
+    section: "commerce",
+  },
+  {
     id: "plans",
     label: "Plans",
     href: "/admin/plans",

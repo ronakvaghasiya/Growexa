@@ -34,6 +34,13 @@ test("gated commerce items appear locked for super_admin", () => {
   assert.ok(billing?.locked);
 });
 
+test("commercial metrics nav is unlocked without inventing financeLive", () => {
+  const nav = filterAdminNav("super_admin");
+  const commercial = nav.find((n) => n.id === "commercial");
+  assert.ok(commercial && !commercial.locked);
+  assert.equal(canAccessAdminPath("/admin/commercial", "finance"), true);
+});
+
 test("path access respects permissions", () => {
   assert.equal(canAccessAdminPath("/admin/users", "finance"), false);
   assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);
