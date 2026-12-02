@@ -72,7 +72,7 @@ export function PricingPlans() {
         })}
       </ul>
       <p className="mt-8 text-sm text-ink-muted">
-        No live checkout. Billing integration ships in a later epic after approved list prices exist.
+        No live checkout. Billing activates after approved list prices and payment provider readiness.
       </p>
     </div>
   );
