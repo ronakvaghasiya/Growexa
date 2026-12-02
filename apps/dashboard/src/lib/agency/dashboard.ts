@@ -50,7 +50,8 @@ export function buildDashboardTotals(input: {
   const reportCount = input.reports.filter(
     (r) =>
       clientIds.has(r.clientOrganizationId) &&
-      r.agencyOrganizationId === input.agencyOrganizationId,
+      r.agencyOrganizationId === input.agencyOrganizationId &&
+      r.status === "published",
   ).length;
 
   return {

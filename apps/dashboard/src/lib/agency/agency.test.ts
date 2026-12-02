@@ -66,7 +66,13 @@ import {
   validateReportCreate,
   canAccessReport,
   filterReportsForClients,
+  authorizeReportWrite,
+  assertReportBelongsToAgency,
+  validateReportStatus,
+  transitionReport,
+  allowedReportTransitions,
 } from "./reports";
+import { mapReportRpcError } from "./report-errors";
 import { validateBrandingUpdate, defaultBranding } from "./branding";
 import {
   reserveClientSlot,
@@ -673,19 +679,79 @@ test("dashboard: only authorized clients; totals reconcile", () => {
   assert.equal(bad.ok, false);
 });
 
-test("reports: no cross-client leakage; sourced metrics", () => {
+test("reports: create/publish/archive + no cross-client leakage", () => {
   assert.equal(
     validateReportCreate({ title: "Q1", sourceLabel: "crm", metrics: { leads: -1 } }).ok,
     false,
   );
+  assert.equal(
+    validateReportCreate({
+      title: "Q1",
+      sourceLabel: "self_reported",
+      clientOrganizationId: "",
+    }).ok,
+    false,
+  );
+  assert.equal(
+    validateReportCreate({
+      title: "Q1",
+      sourceLabel: "self_reported",
+      metrics: null,
+    }).ok,
+    true,
+  );
+  assert.equal(validateReportStatus("published").ok, true);
+  assert.equal(validateReportStatus("nope").ok, false);
+
+  assert.equal(
+    authorizeReportWrite({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeReportWrite({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeReportWrite({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+
   const report: AgencyClientReport = {
     id: "rep1",
     agencyOrganizationId: AGENCY,
     clientOrganizationId: CLIENT_A,
     title: "Q1",
     sourceLabel: "self_reported",
-    metrics: { leads: 3 },
+    status: "draft",
+    metrics: null,
   };
+  assert.deepEqual([...allowedReportTransitions("draft")], ["published", "archived"]);
+  const published = transitionReport(report, "published");
+  assert.equal(published.ok, true);
+  if (published.ok) {
+    assert.equal(published.report.status, "published");
+    assert.ok(published.report.exportedAt);
+  }
+  assert.equal(transitionReport(report, "draft").ok, false);
+
+  assert.equal(assertReportBelongsToAgency(report, AGENCY).ok, true);
+  assert.equal(assertReportBelongsToAgency(report, "other-agency").ok, false);
+  assert.equal(mapReportRpcError("invalid_source"), "invalid_source");
+  assert.equal(mapReportRpcError("link_inactive"), "link_inactive");
+  assert.equal(mapReportRpcError("invalid_transition"), "invalid_transition");
+
   assert.equal(
     canAccessReport({
       report,

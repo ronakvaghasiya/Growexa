@@ -79,7 +79,7 @@ agency_team_invitations (single-use + expiry) → agency_membership_audit
 agency_client_permissions (owner/manager/staff; default deny)
 agency_approval_requests → agency_approval_decisions (versioned)
 agency_tasks → agency_task_activity
-agency_client_reports (source-labeled)
+agency_client_reports (source-labeled; draft|published|archived)
 agency_branding (disclosures required)
 agency_quota_snapshots (clients/seats)
 ```

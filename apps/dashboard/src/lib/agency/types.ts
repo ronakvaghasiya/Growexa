@@ -20,6 +20,8 @@ export type AgencyApprovalStatus =
   | "superseded"
   | "canceled";
 
+export type AgencyReportStatus = "draft" | "published" | "archived";
+
 export type AgencyPermissionAction =
   | "client:read"
   | "client:write"
@@ -98,7 +100,13 @@ export type AgencyClientReport = {
   clientOrganizationId: string;
   title: string;
   sourceLabel: string;
+  status: AgencyReportStatus;
   metrics: Record<string, number> | null;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  exportedAt?: string | null;
+  /** Client display name when joined from link; never invented. */
+  clientDisplayName?: string | null;
 };
 
 export type AgencyBranding = {

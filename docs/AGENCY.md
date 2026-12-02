@@ -16,7 +16,7 @@
 
 ## Schema
 
-Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql` + `20261202170000_agency_team_invite_write.sql` + `20261202180000_agency_approvals_write.sql` + `20261202190000_agency_tasks_write.sql`:
+Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql` + `20261202170000_agency_team_invite_write.sql` + `20261202180000_agency_approvals_write.sql` + `20261202190000_agency_tasks_write.sql` + `20261202200000_agency_reports_write.sql`:
 
 - `agency_workspace_settings` — agency workspace context
 - `agency_client_links` — explicit agency↔client; revoke sets `revoked_at` immediately
@@ -29,7 +29,8 @@ Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_ag
 - `agency_create_approval_request` / `agency_decide_approval` — security-definer create/decide (active link required; owner/admin create; decide also allows designated reviewer / client member / client:approve roles)
 - `agency_tasks` + `agency_task_activity` — client-scoped tasks
 - `agency_create_task` / `agency_update_task_status` — security-definer create/status (active link required; owner/admin create; status update also allows `has_agency_client_access`; cancel/complete via status transitions + activity)
-- `agency_client_reports` — sourced metrics only (`source_label`)
+- `agency_client_reports` — sourced metrics only (`source_label`); status `draft|published|archived`
+- `agency_create_report` / `agency_update_report_status` — security-definer create/publish/archive (active link required; owner/admin create; status update also allows `has_agency_client_access`; metrics null unless sourced — never invented)
 - `agency_branding` — approved agency branding for exports
 - `agency_quota_snapshots` — clients/seats used vs limits
 
@@ -45,17 +46,18 @@ Helpers: `is_agency_client_linked`, `has_agency_client_access` (RLS).
 | `/app/agency/dashboard` | Multi-client aggregate (authorized only) |
 | `/app/agency/approvals` | Create / list / approve / deny / cancel client approvals |
 | `/app/agency/tasks` | Create / list / start / complete / cancel client-scoped tasks |
-| `/app/agency/reports` | Client reports |
+| `/app/agency/reports` | Create / list / publish / archive client reports |
 | `/app/agency/branding` | White-label branding |
 | `/app/agency/billing` | Quota / usage display |
 | `/api/agency/clients` | GET/POST/DELETE fail-closed (session-scoped) |
 | `/api/agency/invitations` | GET/POST/DELETE fail-closed (session-scoped; no fake email success) |
 | `/api/agency/approvals` | GET/POST/PATCH fail-closed (session-scoped) |
 | `/api/agency/tasks` | GET/POST/PATCH fail-closed (session-scoped) |
+| `/api/agency/reports` | GET/POST/PATCH fail-closed (session-scoped) |
 
 ## Domain
 
-`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write paths: `client-link-actions.ts`, `invitation-actions.ts`, `approval-actions.ts`, `task-actions.ts` + RPCs.
+`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write paths: `client-link-actions.ts`, `invitation-actions.ts`, `approval-actions.ts`, `task-actions.ts`, `report-actions.ts` + RPCs.
 
 ## Blockers
 

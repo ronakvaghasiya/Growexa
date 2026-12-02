@@ -3,6 +3,8 @@ import type {
   AgencyApprovalRequest,
   AgencyApprovalStatus,
   AgencyClientLink,
+  AgencyClientReport,
+  AgencyReportStatus,
   AgencyTask,
   AgencyTaskStatus,
   AgencyTeamInvitation,
@@ -242,5 +244,87 @@ export async function loadAgencyApprovals(
     };
   } catch {
     return { available: false, approvals: [] };
+  }
+}
+
+function parseReportStatus(value: unknown): AgencyReportStatus {
+  if (value === "draft" || value === "published" || value === "archived") {
+    return value;
+  }
+  return "draft";
+}
+
+function parseReportMetrics(value: unknown): Record<string, number> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
+      out[k] = v;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/** Load client reports for an agency — empty when unavailable; never invent metrics. */
+export async function loadAgencyReports(
+  agencyOrganizationId: string,
+): Promise<{ available: boolean; reports: AgencyClientReport[] }> {
+  if (!dashboardSupabaseReady()) {
+    return { available: false, reports: [] };
+  }
+
+  try {
+    const supabase = await createDashboardSupabase();
+    const { data, error } = await supabase
+      .from("agency_client_reports")
+      .select(
+        "id, agency_organization_id, client_organization_id, title, source_label, status, metrics, period_start, period_end, exported_at",
+      )
+      .eq("agency_organization_id", agencyOrganizationId)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) {
+      return { available: false, reports: [] };
+    }
+
+    const clientIds = [
+      ...new Set(data.map((row) => String(row.client_organization_id))),
+    ];
+    const displayNames = new Map<string, string | null>();
+    if (clientIds.length > 0) {
+      const { data: links } = await supabase
+        .from("agency_client_links")
+        .select("client_organization_id, display_name")
+        .eq("agency_organization_id", agencyOrganizationId)
+        .in("client_organization_id", clientIds);
+      for (const link of links ?? []) {
+        displayNames.set(
+          String(link.client_organization_id),
+          link.display_name ? String(link.display_name) : null,
+        );
+      }
+    }
+
+    return {
+      available: true,
+      reports: data.map((row) => {
+        const clientOrganizationId = String(row.client_organization_id);
+        return {
+          id: String(row.id),
+          agencyOrganizationId: String(row.agency_organization_id),
+          clientOrganizationId,
+          title: String(row.title),
+          sourceLabel: String(row.source_label),
+          status: parseReportStatus(row.status),
+          metrics: parseReportMetrics(row.metrics),
+          periodStart: row.period_start ? String(row.period_start) : null,
+          periodEnd: row.period_end ? String(row.period_end) : null,
+          exportedAt: row.exported_at ? String(row.exported_at) : null,
+          clientDisplayName: displayNames.get(clientOrganizationId) ?? null,
+        };
+      }),
+    };
+  } catch {
+    return { available: false, reports: [] };
   }
 }
