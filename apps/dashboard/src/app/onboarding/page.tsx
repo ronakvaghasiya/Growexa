@@ -1,4 +1,5 @@
 import {
+  BrandMark,
   Button,
   Card,
   CardContent,
@@ -10,19 +11,26 @@ import {
   PageShell,
   Stack,
 } from "@growexa/ui";
-import { SELF_SERVE_ROLES } from "@growexa/auth";
+import { SELF_SERVE_ROLES, type SelfServeRole } from "@growexa/auth";
 import { completeOnboardingAction } from "@/lib/auth-actions";
+
+const ROLE_LABELS: Record<SelfServeRole, string> = {
+  agency: "Agency — manage clients, CRM, and delivery",
+  business: "Business — lead CRM and automation",
+  brand: "Brand — campaigns and creator discovery",
+  creator: "Creator — AI Studio and marketplace profile",
+};
 
 function onboardingErrorMessage(code: string): string {
   switch (code) {
     case "invalid_role":
-      return "Choose a valid self-serve role. Platform admin cannot self-register.";
+      return "Choose a valid workspace role. Platform admin cannot self-register.";
     case "org_required":
       return "Organization name is required.";
     case "onboarding_failed":
       return "Unable to complete onboarding. Try again or contact support.";
     case "supabase_unconfigured":
-      return "Supabase is not configured yet.";
+      return "Sign-in service is not configured yet.";
     default:
       return "Unable to continue. Check your details and try again.";
   }
@@ -41,9 +49,16 @@ export default async function OnboardingPage({
       <Container className="py-16">
         <Card className="mx-auto max-w-lg">
           <CardHeader>
-            <CardTitle>Choose your role</CardTitle>
+            <div className="mb-3 flex items-center gap-2.5">
+              <BrandMark className="h-8 w-8" />
+              <span className="font-display text-lg font-semibold tracking-tight text-ink">
+                Growexa
+              </span>
+            </div>
+            <CardTitle>Set up your workspace</CardTitle>
             <CardDescription>
-              Creates your workspace membership transactionally. Platform admin cannot self-register.
+              Choose how you work. This creates your organization membership — you can invite teammates
+              later from Settings.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -55,7 +70,7 @@ export default async function OnboardingPage({
                   </p>
                 ) : null}
                 <label className="text-sm font-medium" htmlFor="role">
-                  Role
+                  Workspace type
                 </label>
                 <select
                   id="role"
@@ -66,18 +81,23 @@ export default async function OnboardingPage({
                 >
                   {SELF_SERVE_ROLES.map((role) => (
                     <option key={role} value={role}>
-                      {role}
+                      {ROLE_LABELS[role]}
                     </option>
                   ))}
                 </select>
                 <label className="text-sm font-medium" htmlFor="organization_name">
                   Organization name
                 </label>
-                <Input id="organization_name" name="organization_name" required />
+                <Input
+                  id="organization_name"
+                  name="organization_name"
+                  required
+                  placeholder="Your company or brand"
+                />
                 <label className="text-sm font-medium" htmlFor="display_name">
-                  Display name
+                  Your display name
                 </label>
-                <Input id="display_name" name="display_name" />
+                <Input id="display_name" name="display_name" placeholder="Optional" />
                 <Button type="submit">Continue to workspace</Button>
               </Stack>
             </form>

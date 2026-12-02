@@ -106,8 +106,8 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 
 | ID | Expected | Actual | Paths | Status | Missing | UI | BE | Tests | Blockers | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCRUM-92…95 | Layout, sidebar, header, role nav | Present; text brand only (no mark) | `dashboard-shell.tsx`, `sidebar-nav.tsx` | `partial` | Shared BrandMark/favicon | Text-only brand | OK | dashboard E2E | — | Batch 1 brand shell |
-| SCRUM-96…99 | Role overviews | Creator/brand deferred chrome; agency/business stronger | `/app/creator`, `/app/brand`, `/app/agency`, `/app` | `partial` | Live creator/brand modules | Dense empty/gated | Feature flags | — | Flags/approvals | Honest empties |
+| SCRUM-92…95 | Layout, sidebar, header, role nav | BrandMark + sectioned nav (Batch 3); collapse persist | `dashboard-shell.tsx`, `sidebar-nav.tsx` | `partial` / `ui-provisional` | Owner visual sign-off | Sectioned chrome | OK | dashboard E2E | — | Batch 3 shots `docs/assets/commercial-batch-3/` |
+| SCRUM-96…99 | Role overviews | ModuleStatusStrip + honest gated empties (Batch 3) | `/app/creator`, `/app/brand`, `/app/agency`, `/app` | `partial` | Live creator/brand modules | Honest status strip | Feature flags | — | Flags/approvals | Keep empties honest |
 | SCRUM-100…104 | Profile, switcher, notifications, subscription, connected accounts | Present; notifications backend off; OAuth gated | `settings/**`, `workspace-switcher` | `partial` | `notificationsBackend`; live OAuth | OK | Partial | — | Providers | — |
 | SCRUM-105…106 | Theme + loading/error | Theme cookie + provider; Suspense loading fix (Batch F) | `theme-provider.tsx` | `implemented` | Broader error boundaries | OK | — | — | — | — |
 
@@ -216,7 +216,7 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 | --- | --- | --- |
 | **1** | Shared branding / DS | Favicon+mark on dashboard/admin; BrandMark in `@growexa/ui`; scrub residual MVP/dev jargon; docs/rules sync |
 | **2** | Website polish | Owner-approved CRO; secondary pages; SEO/OG; FAQ/contact conversion; keep prices inquiry-only |
-| **3** | Dashboard commercial chrome | Non-CRM density; creator/brand empty honesty; notifications backend; shell parity |
+| **3** | Dashboard commercial chrome | **Shipped 2026-12-02** — sectioned shell, status strips, gated copy scrub; notificationsBackend still off |
 | **4** | Admin depth | Orgs/users mutations; CMS path; finance remains gated until ledgers real |
 | **5** | Module fills (CRM+/Studio/Agency) | Agency settings write; SMTP invites; OPENAI studio live; CRM email |
 | **6** | Marketplace / regional / campaigns | Activate only after approvals; Gujarat authorized import |

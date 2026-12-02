@@ -17,15 +17,15 @@ export default async function CreatorCollabsPage() {
       <div>
         <h1 className="font-display text-2xl font-semibold">Campaign applications</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Apply to published campaigns when eligible. Duplicates blocked; gated until campaign backend goes live.
+          Apply to published campaigns when eligible. Duplicates are blocked. Applications stay unavailable until marketplace activation.
         </p>
       </div>
 
       {!live || !gates.applicationsAllowed ? (
         <GatedPanel
-          title="Applications gated"
+          title="Applications unavailable"
           description="Collaborations stay unavailable until marketplace activation is approved. No fabricated opportunities."
-          badge="Campaign backend gated"
+          badge="Marketplace unavailable"
         />
       ) : (
         <EmptyState

@@ -42,7 +42,10 @@ export default async function AgencyAnalyticsPage() {
       </div>
 
       {!banner.enabled ? (
-        <EmptyState title="Analytics disabled" description="Feature flag analyticsLive is off." />
+        <EmptyState
+          title="Analytics unavailable"
+          description="Analytics is unavailable in this environment. No fabricated metrics are shown."
+        />
       ) : (
         <>
           <section className="space-y-3">

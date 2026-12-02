@@ -20,7 +20,7 @@ export default async function NotificationsPage() {
         <div>
           <h1 className="font-display text-2xl font-semibold">Notifications</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Only events for your authorized workspace. Persistence arrives with the notifications backend.
+            Only events for your authorized workspace. Delivery is empty until the notification service is connected.
           </p>
         </div>
         <form action={markAllNotificationsReadAction}>
@@ -33,7 +33,7 @@ export default async function NotificationsPage() {
       {items.length === 0 ? (
         <EmptyState
           title="No notifications"
-          description="Follow-up due, assignment, and system events will show here when the notification service is connected."
+          description="Follow-up due, assignment, and system events appear here when the notification service is connected — nothing is fabricated."
         />
       ) : (
         <ul className="divide-y divide-border border-y border-border">

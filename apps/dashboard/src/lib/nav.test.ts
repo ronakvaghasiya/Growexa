@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canAccessPath, filterNavForWorkspace } from "./nav";
+import { canAccessPath, filterNavForWorkspace, groupNavBySection } from "./nav";
 
 test("agency member sees leads but not clients", () => {
   const nav = filterNavForWorkspace({
@@ -29,6 +29,11 @@ test("agency admin sees clients unlocked when agencyClientsLive is on", () => {
   const analytics = nav.find((n) => n.id === "analytics");
   assert.ok(analytics);
   assert.equal(analytics?.locked, false);
+  assert.ok(nav.find((n) => n.id === "agency-dashboard"));
+  assert.ok(nav.find((n) => n.id === "agency-reports"));
+  assert.ok(nav.find((n) => n.id === "agency-branding"));
+  assert.equal(nav.find((n) => n.id === "agency-dashboard")?.section, "agency");
+  assert.equal(nav.find((n) => n.id === "leads")?.section, "crm");
 });
 
 test("creator nav excludes lead CRM", () => {
@@ -135,4 +140,19 @@ test("unverified principal still filtered by permission helper via empty manage"
     emailVerified: false,
   });
   assert.ok(!nav.some((n) => n.id === "clients"));
+});
+
+test("groupNavBySection keeps CRM then Agency order for agency admin", () => {
+  const nav = filterNavForWorkspace({
+    orgType: "agency",
+    orgRole: "admin",
+    emailVerified: true,
+  });
+  const groups = groupNavBySection(nav);
+  const labels = groups.map((g) => g.section);
+  assert.ok(labels.includes("workspace"));
+  assert.ok(labels.includes("crm"));
+  assert.ok(labels.includes("agency"));
+  assert.ok(labels.indexOf("crm") < labels.indexOf("agency"));
+  assert.equal(groups.find((g) => g.section === "account")?.items[0]?.id, "settings");
 });

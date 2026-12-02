@@ -32,7 +32,10 @@ export default async function CreatorAnalyticsPage() {
       </Badge>
 
       {!live ? (
-        <EmptyState title="Analytics gated" description="Enable analyticsLive after approvals." />
+        <EmptyState
+          title="Analytics unavailable"
+          description="Creator analytics unlocks when analytics is enabled for this environment."
+        />
       ) : (
         <MetricGrid metrics={snap.metrics} />
       )}

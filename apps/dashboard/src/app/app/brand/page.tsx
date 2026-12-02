@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Stack } from "@growexa/ui";
 import { GatedPanel, OverviewSection } from "@/components/gated-panel";
+import { ModuleStatusStrip } from "@/components/module-status";
 import { EntryLink } from "@/components/overview-cards";
+import { PageHeader } from "@/components/crm/page-header";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -13,21 +15,33 @@ export default async function BrandOverviewPage() {
   const marketplaceLive = isFeatureEnabled("marketplaceLive");
   const regionalMediaLive = isFeatureEnabled("regionalMediaLive");
   const campaignsLive = isFeatureEnabled("campaignsLive");
+  const analyticsLive = isFeatureEnabled("analyticsLive");
+  const anyLive = marketplaceLive || regionalMediaLive || campaignsLive || live;
 
   return (
     <Stack className="gap-8">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Brand overview</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Campaign, discovery, spend, and media booking unlock when those modules are enabled.
-          Marketplace discovery stays unavailable until activation (no invented inventory).
-        </p>
-      </div>
-
-      <GatedPanel
-        title="Brand tools not enabled yet"
-        description="Campaign actions stay gated until campaigns are enabled. Tenant-scoped metrics only — none fabricated."
+      <PageHeader
+        title="Brand overview"
+        description="Campaigns, discovery, spend, and media booking unlock when those modules are enabled. Directory stays empty until activation — no invented inventory."
       />
+
+      <ModuleStatusStrip
+        items={[
+          { id: "campaigns", label: "Campaigns", available: campaignsLive },
+          { id: "marketplace", label: "Marketplace", available: marketplaceLive },
+          { id: "regional", label: "Regional media", available: regionalMediaLive },
+          { id: "approvals", label: "Approvals", available: live },
+          { id: "analytics", label: "Analytics", available: analyticsLive },
+        ]}
+      />
+
+      {!anyLive ? (
+        <GatedPanel
+          title="Brand growth tools unavailable"
+          description="Campaigns, creator discovery, and regional booking stay unavailable until those modules are activated for this environment. Tenant-scoped metrics only — none fabricated."
+          badge="Modules unavailable"
+        />
+      ) : null}
 
       <OverviewSection title="Campaign & media">
         <div className="divide-y divide-border border-y border-border">
@@ -40,13 +54,13 @@ export default async function BrandOverviewPage() {
           <EntryLink
             href="/app/brand/creators"
             title="Creator discovery"
-            description="Creator discovery is unavailable. Directory stays empty until marketplace is enabled."
+            description="Directory stays empty until marketplace is enabled."
             locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/brand/shortlist"
             title="Shortlist"
-            description="Tenant-scoped shortlist gated until marketplace activation."
+            description="Tenant-scoped shortlist unavailable until marketplace activation."
             locked={!marketplaceLive}
           />
           <EntryLink
@@ -64,14 +78,14 @@ export default async function BrandOverviewPage() {
           <EntryLink
             href="/app/brand/approvals"
             title="Approvals"
-            description="Approval workflow not enabled."
+            description="Approval workflow unavailable until brand tools are enabled."
             locked={!live}
           />
           <EntryLink
             href="/app/brand/analytics"
             title="Analytics"
-            description="Ledger spend rollups; GA4/Meta insights stay gated."
-            locked={!isFeatureEnabled("analyticsLive")}
+            description="Ledger spend rollups; GA4/Meta insights stay unavailable without credentials."
+            locked={!analyticsLive}
           />
         </div>
       </OverviewSection>

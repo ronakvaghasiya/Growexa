@@ -56,7 +56,7 @@ export default async function StudioUsagePage({
 
       {!usage.available ? (
         <EmptyState
-          title="Usage backend unavailable"
+          title="Usage unavailable"
           description="Configure the database and apply migrations to track AI usage events."
         />
       ) : (

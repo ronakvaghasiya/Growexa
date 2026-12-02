@@ -59,7 +59,7 @@ export default async function StudioHistoryPage({
     >
       {!available ? (
         <EmptyState
-          title="History backend unavailable"
+          title="History unavailable"
           description="Apply the AI Studio migration and configure the database to list generations."
         />
       ) : rows.length === 0 ? (

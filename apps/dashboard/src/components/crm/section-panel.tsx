@@ -10,7 +10,7 @@ function panelHeadingId(title: string) {
   return `panel-${slug || "section"}`;
 }
 
-/** Graphite Signal panel chrome for CRM detail / import / export surfaces. */
+/** Dense panel chrome for CRM / agency / settings surfaces. */
 export function SectionPanel({
   title,
   description,

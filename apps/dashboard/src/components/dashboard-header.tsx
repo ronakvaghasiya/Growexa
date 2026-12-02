@@ -28,7 +28,7 @@ export function DashboardHeader({
   onOpenNav: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/80">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/80 sm:px-6">
       <Button
         type="button"
         variant="ghost"
@@ -39,17 +39,17 @@ export function DashboardHeader({
       >
         Menu
       </Button>
-      <div className="hidden min-w-0 flex-1 flex-col justify-center gap-0.5 sm:flex">
-        <p className="truncate text-xs font-medium uppercase tracking-wide text-ink-muted">
+      <div className="min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           {workspaceName}
         </p>
         <Breadcrumbs items={breadcrumbs} />
       </div>
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
         {memberships.length > 1 ? (
           <WorkspaceSwitcher memberships={memberships} activeId={activeId} />
         ) : (
-          <span className="hidden max-w-[180px] truncate text-sm text-ink-muted md:inline">
+          <span className="hidden max-w-[160px] truncate text-sm text-ink-muted xl:inline">
             {workspaceName}
           </span>
         )}

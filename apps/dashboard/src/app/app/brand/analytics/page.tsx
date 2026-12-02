@@ -37,7 +37,10 @@ export default async function BrandAnalyticsPage() {
       </div>
 
       {!live ? (
-        <EmptyState title="Analytics gated" description="Enable analyticsLive after approvals." />
+        <EmptyState
+          title="Analytics unavailable"
+          description="Brand analytics unlocks when analytics is enabled for this environment."
+        />
       ) : (
         <MetricGrid metrics={snap.metrics} />
       )}

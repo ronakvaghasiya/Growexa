@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, EmptyState, Stack } from "@growexa/ui";
 import { OverviewSection } from "@/components/gated-panel";
+import { ModuleStatusStrip } from "@/components/module-status";
 import { EntryLink, MetricEmpty } from "@/components/overview-cards";
+import { PageHeader } from "@/components/crm/page-header";
 import { getLeadStatusCounts } from "@/lib/leads-summary";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
@@ -14,25 +16,39 @@ export default async function AppHomePage() {
   const org = workspace.active.organization;
   const counts = await getLeadStatusCounts(org.id);
   const crmLive = isFeatureEnabled("leadCrmLive");
+  const agencyLive = isFeatureEnabled("agencyClientsLive");
+  const analyticsLive = isFeatureEnabled("analyticsLive");
 
   if (org.orgType === "agency") {
     return (
       <Stack className="gap-8">
-        <div>
-          <h1 className="font-display text-2xl font-semibold">Agency overview</h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Client workspaces and Lead CRM shortcuts for {org.name}. Tenant-scoped only.
-          </p>
-        </div>
+        <PageHeader
+          title="Agency overview"
+          description={`Client workspaces and CRM shortcuts for ${org.name}. Tenant-scoped only.`}
+        />
+
+        <ModuleStatusStrip
+          items={[
+            { id: "crm", label: "Lead CRM", available: crmLive },
+            { id: "clients", label: "Clients", available: agencyLive },
+            { id: "analytics", label: "Analytics", available: analyticsLive },
+            {
+              id: "billing",
+              label: "Billing",
+              available: isFeatureEnabled("billingLive"),
+              detail: "Live charges stay off until Razorpay + price approval",
+            },
+          ]}
+        />
 
         <OverviewSection
           title="Client workspaces"
           description="Authorized client workspaces only — no cross-tenant aggregation."
         >
-          {isFeatureEnabled("agencyClientsLive") ? (
+          {agencyLive ? (
             <EmptyState
               title="No linked clients yet"
-              description="Explicit agency↔client links appear here once authorized. Empty seed tenants show nothing fabricated — open Clients to review status."
+              description="Explicit agency↔client links appear here once authorized. Empty workspaces stay empty — open Clients to review status."
               action={
                 <Link href="/app/clients">
                   <Button variant="outline" size="sm">
@@ -44,7 +60,7 @@ export default async function AppHomePage() {
           ) : (
             <EmptyState
               title="Client workspaces unavailable"
-              description="Multi-client workspaces stay gated until enabled for this environment. Nothing is fabricated here."
+              description="Multi-client workspaces stay unavailable until enabled for this environment. Nothing is fabricated here."
               action={
                 <Link href="/app/clients">
                   <Button variant="outline" size="sm">
@@ -56,7 +72,7 @@ export default async function AppHomePage() {
           )}
         </OverviewSection>
 
-        <OverviewSection title="Campaign / CRM status" description="Real stage counts only when leads exist.">
+        <OverviewSection title="CRM activity" description="Real stage counts only when leads exist.">
           {counts.available && counts.total > 0 ? (
             <ul className="grid gap-2 sm:grid-cols-3">
               {Object.entries(counts.byStatus).map(([status, n]) => (
@@ -67,29 +83,35 @@ export default async function AppHomePage() {
               ))}
             </ul>
           ) : (
-            <MetricEmpty label="No campaign activity" />
+            <MetricEmpty label="No CRM activity yet" />
           )}
         </OverviewSection>
 
-        <OverviewSection title="Reporting shortcuts">
+        <OverviewSection title="Shortcuts">
           <div className="divide-y divide-border border-y border-border">
             <EntryLink
-              href="/app/reports"
-              title="Reports"
-              description="Basic counts for this workspace when CRM data exists."
-              locked={!crmLive}
+              href="/app/agency/dashboard"
+              title="Multi-client dashboard"
+              description="Authorized client aggregates for this agency."
+              locked={!agencyLive}
             />
             <EntryLink
               href="/app/leads"
               title="Leads"
-              description="Client lead list (CRM epic)."
+              description="Client lead list for this workspace."
               locked={!crmLive}
+            />
+            <EntryLink
+              href="/app/reports"
+              title="Reports"
+              description="Basic counts when CRM data exists."
+              locked={!analyticsLive}
             />
             <EntryLink
               href="/app/clients"
               title="Clients"
-              description="Multi-client switcher context."
-              locked={!isFeatureEnabled("agencyClientsLive")}
+              description="Link and manage authorized client workspaces."
+              locked={!agencyLive}
             />
           </div>
         </OverviewSection>
@@ -97,17 +119,35 @@ export default async function AppHomePage() {
     );
   }
 
-  // Business (and other org types routed here)
   return (
     <Stack className="gap-8">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Business overview</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Lead pipeline and follow-up overview for {org.name}. Paid-pilot path uses real CRM data only — empty until leads exist.
-        </p>
-      </div>
+      <PageHeader
+        title="Business overview"
+        description={`Lead pipeline and follow-ups for ${org.name}. Counts stay empty until real leads exist.`}
+      />
 
-      <OverviewSection title="Lead pipeline" description="Authorized lead data only — no mock production metrics or invented GMV.">
+      <ModuleStatusStrip
+        items={[
+          { id: "crm", label: "Lead CRM", available: crmLive },
+          { id: "analytics", label: "Analytics", available: analyticsLive },
+          {
+            id: "automation",
+            label: "Meta messaging",
+            available: false,
+            detail: "Instagram / WhatsApp live send requires Meta App Review",
+          },
+          {
+            id: "billing",
+            label: "Billing",
+            available: isFeatureEnabled("billingLive"),
+          },
+        ]}
+      />
+
+      <OverviewSection
+        title="Lead pipeline"
+        description="Authorized lead data only — no invented metrics."
+      >
         {counts.available && counts.total > 0 ? (
           <ul className="grid gap-2 sm:grid-cols-3">
             <li className="border-b border-border py-2 text-sm">
@@ -136,7 +176,7 @@ export default async function AppHomePage() {
         ) : (
           <EmptyState
             title="Lead pipeline empty"
-            description="Create or import leads to start the pilot CRM path. Counts stay at zero until real rows exist."
+            description="Create or import leads to start. Counts stay at zero until real rows exist."
             action={
               <Link href="/app/leads/new">
                 <Button size="sm">New lead</Button>
@@ -171,13 +211,13 @@ export default async function AppHomePage() {
           <EntryLink
             href="/app/automation"
             title="Automation"
-            description="Agency-managed / not connected. No fake Instagram connection status."
+            description="Lead ingest and messaging tools. Live Meta send stays unavailable until provider approval."
             locked={!crmLive}
           />
           <EntryLink
             href="/app/pipeline"
             title="Pipeline board"
-            description="Stage board/table once Lead CRM lands."
+            description="Stage board for leads in this workspace."
             locked={!crmLive}
           />
         </div>

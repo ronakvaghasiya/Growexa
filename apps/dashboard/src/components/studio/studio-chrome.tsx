@@ -10,7 +10,7 @@ const ERROR_COPY: Record<string, string> = {
   ai_gated: "Generation is unavailable until an AI provider is configured.",
   insufficient_balance: "Not enough AI credits for this tool.",
   credits_backend_unavailable:
-    "Credits ledger unavailable — apply AI Studio migrations or check the database connection.",
+    "Credits ledger unavailable — check the database connection for this environment.",
   supabase_unconfigured: "Database is not configured in this environment.",
   token_cap: "Monthly token cap reached for this workspace.",
   persist_failed: "Could not persist generation history.",
@@ -84,21 +84,24 @@ export function StudioSubnav({ current }: { current: "catalog" | "history" | "us
     { id: "usage" as const, href: "/app/creator/studio/usage", label: "Usage" },
   ];
   return (
-    <nav aria-label="AI Studio" className="flex flex-wrap gap-3 border-b border-border pb-2 text-sm">
-      {items.map((item) => (
-        <Link
-          key={item.id}
-          href={item.href}
-          className={
-            current === item.id
-              ? "font-medium text-ink underline-offset-4"
-              : "text-ink-muted hover:text-ink"
-          }
-          aria-current={current === item.id ? "page" : undefined}
-        >
-          {item.label}
-        </Link>
-      ))}
+    <nav aria-label="AI Studio" className="flex flex-wrap gap-1 border-b border-border pb-0 text-sm">
+      {items.map((item) => {
+        const active = current === item.id;
+        return (
+          <Link
+            key={item.id}
+            href={item.href}
+            className={
+              active
+                ? "-mb-px border-b-2 border-brand px-3 py-2 font-medium text-ink"
+                : "-mb-px border-b-2 border-transparent px-3 py-2 text-ink-muted hover:text-ink"
+            }
+            aria-current={active ? "page" : undefined}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

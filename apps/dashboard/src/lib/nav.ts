@@ -1,10 +1,40 @@
 import { can, type OrgMemberRole, type Permission, type Principal, type SelfServeRole } from "@growexa/auth";
 import { FEATURE_FLAGS, isFeatureEnabled } from "./feature-flags";
 
+export type NavSection =
+  | "workspace"
+  | "crm"
+  | "agency"
+  | "growth"
+  | "creator"
+  | "brand"
+  | "account";
+
+export const NAV_SECTION_ORDER: NavSection[] = [
+  "workspace",
+  "crm",
+  "agency",
+  "growth",
+  "creator",
+  "brand",
+  "account",
+];
+
+export const NAV_SECTION_LABELS: Record<NavSection, string> = {
+  workspace: "Workspace",
+  crm: "CRM",
+  agency: "Agency",
+  growth: "Growth",
+  creator: "Creator",
+  brand: "Brand",
+  account: "Account",
+};
+
 export type NavItem = {
   id: string;
   label: string;
   href: string;
+  section: NavSection;
   /** Permission required to show + server-allow */
   permission?: Permission;
   /** Hide unless feature flag is on; when off, may still show as gated */
@@ -25,12 +55,14 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "overview",
     label: "Overview",
     href: "/app",
+    section: "workspace",
     orgTypes: AGENCY_BUSINESS,
   },
   {
     id: "leads",
     label: "Leads",
     href: "/app/leads",
+    section: "crm",
     permission: "leads:read",
     orgTypes: AGENCY_BUSINESS,
     feature: "leadCrmLive",
@@ -40,6 +72,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "pipeline",
     label: "Pipeline",
     href: "/app/pipeline",
+    section: "crm",
     permission: "leads:read",
     orgTypes: AGENCY_BUSINESS,
     feature: "leadCrmLive",
@@ -49,6 +82,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "follow-ups",
     label: "Follow-ups",
     href: "/app/follow-ups",
+    section: "crm",
     permission: "leads:read",
     orgTypes: AGENCY_BUSINESS,
     feature: "leadCrmLive",
@@ -58,6 +92,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "automation",
     label: "Automation",
     href: "/app/automation",
+    section: "growth",
     permission: "org:manage",
     orgTypes: AGENCY_BUSINESS,
     feature: "leadCrmLive",
@@ -67,6 +102,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "reports",
     label: "Reports",
     href: "/app/reports",
+    section: "growth",
     permission: "org:manage",
     orgTypes: AGENCY_BUSINESS,
     feature: "analyticsLive",
@@ -76,24 +112,9 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "analytics",
     label: "Analytics",
     href: "/app/analytics",
+    section: "growth",
     permission: "org:manage",
     orgTypes: AGENCY_BUSINESS,
-    feature: "analyticsLive",
-    gatedWhenDisabled: true,
-  },
-  {
-    id: "creator-analytics",
-    label: "Analytics",
-    href: "/app/creator/analytics",
-    orgTypes: ["creator"],
-    feature: "analyticsLive",
-    gatedWhenDisabled: true,
-  },
-  {
-    id: "brand-analytics",
-    label: "Analytics",
-    href: "/app/brand/analytics",
-    orgTypes: ["brand"],
     feature: "analyticsLive",
     gatedWhenDisabled: true,
   },
@@ -101,6 +122,17 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "clients",
     label: "Clients",
     href: "/app/clients",
+    section: "agency",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "agency-dashboard",
+    label: "Multi-client",
+    href: "/app/agency/dashboard",
+    section: "agency",
     permission: "org:manage",
     orgTypes: ["agency"],
     feature: "agencyClientsLive",
@@ -110,6 +142,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "agency-team",
     label: "Team",
     href: "/app/agency/team",
+    section: "agency",
     permission: "org:manage",
     orgTypes: ["agency"],
     feature: "agencyClientsLive",
@@ -119,6 +152,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "agency-tasks",
     label: "Tasks",
     href: "/app/agency/tasks",
+    section: "agency",
     permission: "org:manage",
     orgTypes: ["agency"],
     feature: "agencyClientsLive",
@@ -128,6 +162,27 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "agency-approvals",
     label: "Approvals",
     href: "/app/agency/approvals",
+    section: "agency",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "agency-reports",
+    label: "Client reports",
+    href: "/app/agency/reports",
+    section: "agency",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "agency-branding",
+    label: "Branding",
+    href: "/app/agency/branding",
+    section: "agency",
     permission: "org:manage",
     orgTypes: ["agency"],
     feature: "agencyClientsLive",
@@ -137,6 +192,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "agency-settings",
     label: "Agency settings",
     href: "/app/agency/settings",
+    section: "agency",
     permission: "org:manage",
     orgTypes: ["agency"],
     feature: "agencyClientsLive",
@@ -146,6 +202,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "agency-regional-media",
     label: "Regional media",
     href: "/app/regional-media",
+    section: "growth",
     permission: "org:manage",
     orgTypes: AGENCY_BUSINESS,
     feature: "regionalMediaLive",
@@ -155,6 +212,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "media-owner",
     label: "My media pages",
     href: "/app/media",
+    section: "growth",
     orgTypes: AGENCY_BUSINESS,
     feature: "regionalMediaLive",
     gatedWhenDisabled: true,
@@ -163,12 +221,14 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-overview",
     label: "Overview",
     href: "/app/creator",
+    section: "workspace",
     orgTypes: ["creator"],
   },
   {
     id: "creator-studio",
     label: "AI Studio",
     href: "/app/creator/studio",
+    section: "creator",
     orgTypes: ["creator"],
     permission: "studio:read",
     feature: "aiStudioLive",
@@ -178,6 +238,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-profile",
     label: "Marketplace profile",
     href: "/app/creator/profile",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -186,6 +247,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-services",
     label: "Services",
     href: "/app/creator/services",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -194,6 +256,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-media-kit",
     label: "Media kit",
     href: "/app/creator/media-kit",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -202,6 +265,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-earnings",
     label: "Earnings",
     href: "/app/creator/earnings",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -210,6 +274,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-collabs",
     label: "Collaborations",
     href: "/app/creator/collabs",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -218,6 +283,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-campaigns",
     label: "Campaign invites",
     href: "/app/creator/campaigns",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "campaignsLive",
     gatedWhenDisabled: true,
@@ -226,20 +292,32 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "creator-automation",
     label: "Automation",
     href: "/app/creator/automation",
+    section: "creator",
     orgTypes: ["creator"],
     feature: "creatorLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "creator-analytics",
+    label: "Analytics",
+    href: "/app/creator/analytics",
+    section: "creator",
+    orgTypes: ["creator"],
+    feature: "analyticsLive",
     gatedWhenDisabled: true,
   },
   {
     id: "brand-overview",
     label: "Overview",
     href: "/app/brand",
+    section: "workspace",
     orgTypes: ["brand"],
   },
   {
     id: "brand-campaigns",
     label: "Campaigns",
     href: "/app/brand/campaigns",
+    section: "brand",
     orgTypes: ["brand"],
     feature: "campaignsLive",
     gatedWhenDisabled: true,
@@ -248,6 +326,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "brand-discover",
     label: "Discover",
     href: "/app/brand/creators",
+    section: "brand",
     orgTypes: ["brand"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -256,6 +335,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "brand-shortlist",
     label: "Shortlist",
     href: "/app/brand/shortlist",
+    section: "brand",
     orgTypes: ["brand"],
     feature: "marketplaceLive",
     gatedWhenDisabled: true,
@@ -264,6 +344,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "brand-regional-media",
     label: "Regional media",
     href: "/app/brand/regional-media",
+    section: "brand",
     orgTypes: ["brand"],
     feature: "regionalMediaLive",
     gatedWhenDisabled: true,
@@ -272,6 +353,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "brand-media",
     label: "Media",
     href: "/app/brand/media",
+    section: "brand",
     orgTypes: ["brand"],
     feature: "regionalMediaLive",
     gatedWhenDisabled: true,
@@ -280,14 +362,25 @@ export const DASHBOARD_NAV: NavItem[] = [
     id: "brand-approvals",
     label: "Approvals",
     href: "/app/brand/approvals",
+    section: "brand",
     orgTypes: ["brand"],
     feature: "brandLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "brand-analytics",
+    label: "Analytics",
+    href: "/app/brand/analytics",
+    section: "brand",
+    orgTypes: ["brand"],
+    feature: "analyticsLive",
     gatedWhenDisabled: true,
   },
   {
     id: "settings",
     label: "Settings",
     href: "/app/settings/profile",
+    section: "account",
   },
 ];
 
@@ -328,6 +421,18 @@ export function filterNavForWorkspace(input: {
     if (locked && !item.gatedWhenDisabled && item.feature) return [];
 
     return [{ ...item, locked }];
+  });
+}
+
+export function groupNavBySection(items: VisibleNavItem[]): Array<{
+  section: NavSection;
+  label: string;
+  items: VisibleNavItem[];
+}> {
+  return NAV_SECTION_ORDER.flatMap((section) => {
+    const sectionItems = items.filter((item) => item.section === section);
+    if (sectionItems.length === 0) return [];
+    return [{ section, label: NAV_SECTION_LABELS[section], items: sectionItems }];
   });
 }
 

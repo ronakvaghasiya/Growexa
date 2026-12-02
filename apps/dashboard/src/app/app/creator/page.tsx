@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Stack } from "@growexa/ui";
 import { GatedPanel, OverviewSection } from "@/components/gated-panel";
+import { ModuleStatusStrip } from "@/components/module-status";
 import { EntryLink } from "@/components/overview-cards";
+import { PageHeader } from "@/components/crm/page-header";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -12,25 +14,35 @@ export default async function CreatorOverviewPage() {
   const live = isFeatureEnabled("creatorLive");
   const studioLive = isFeatureEnabled("aiStudioLive");
   const marketplaceLive = isFeatureEnabled("marketplaceLive");
+  const campaignsLive = isFeatureEnabled("campaignsLive");
+  const analyticsLive = isFeatureEnabled("analyticsLive");
 
   return (
     <Stack className="gap-8">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Creator overview</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Marketplace and Meta automation stay gated. AI Studio is available when keys and credits
-          are configured — no fabricated follower metrics or GMV.
-        </p>
-      </div>
+      <PageHeader
+        title="Creator overview"
+        description="AI Studio, marketplace, and automation for your workspace. Unavailable modules stay empty — no fabricated followers or earnings."
+      />
 
-      {!studioLive ? (
+      <ModuleStatusStrip
+        items={[
+          { id: "studio", label: "AI Studio", available: studioLive },
+          { id: "marketplace", label: "Marketplace", available: marketplaceLive },
+          { id: "campaigns", label: "Campaigns", available: campaignsLive },
+          { id: "automation", label: "Automation", available: live },
+          { id: "analytics", label: "Analytics", available: analyticsLive },
+        ]}
+      />
+
+      {!marketplaceLive ? (
         <GatedPanel
-          title="Creator workspace unavailable"
-          description="Creator marketplace surfaces stay gated until marketplace features are enabled."
+          title="Marketplace not live yet"
+          description="Profile, services, media kit, collaborations, and earnings stay unavailable until marketplace activation. AI Studio remains available when configured."
+          badge="Marketplace unavailable"
         />
       ) : null}
 
-      <OverviewSection title="Entry points">
+      <OverviewSection title="Tools">
         <div className="divide-y divide-border border-y border-border">
           <EntryLink
             href="/app/creator/studio"
@@ -47,38 +59,38 @@ export default async function CreatorOverviewPage() {
           <EntryLink
             href="/app/creator/services"
             title="Services"
-            description="Listings gated; no seeded rates."
+            description="Listings unavailable; no seeded rates."
             locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/creator/media-kit"
             title="Media kit"
-            description="Share links gated; metrics source-labeled when live."
+            description="Share links unavailable; metrics are source-labeled when live."
             locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/creator/collabs"
             title="Campaign applications"
-            description="Gated until campaign backend + marketplace flags."
+            description="Applications open when marketplace and campaigns are enabled."
             locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/creator/earnings"
             title="Earnings"
-            description="Empty ledger until settlement provider — no invented balances."
+            description="Empty ledger until settlement — no invented balances."
             locked={!marketplaceLive}
           />
           <EntryLink
             href="/app/creator/automation"
             title="Automation"
-            description="Instagram and WhatsApp automation stay gated until provider approval."
+            description="Instagram and WhatsApp automation stay unavailable until provider approval."
             locked={!live}
           />
           <EntryLink
             href="/app/creator/analytics"
             title="Analytics"
-            description="Verified automation rollups; Meta insights stay gated."
-            locked={!isFeatureEnabled("analyticsLive")}
+            description="Verified automation rollups; Meta insights stay unavailable without credentials."
+            locked={!analyticsLive}
           />
         </div>
       </OverviewSection>

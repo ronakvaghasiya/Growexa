@@ -6,10 +6,14 @@ export function GatedPanel({
   title,
   description,
   badge = "Unavailable",
+  href = "/app/settings/integrations",
+  actionLabel = "View integrations",
 }: {
   title: string;
   description: string;
   badge?: string;
+  href?: string;
+  actionLabel?: string;
 }) {
   return (
     <EmptyState
@@ -18,9 +22,9 @@ export function GatedPanel({
       action={
         <div className="flex flex-wrap items-center gap-3">
           <Badge variant="warning">{badge}</Badge>
-          <Link href="/app/settings/profile">
+          <Link href={href}>
             <Button variant="outline" size="sm">
-              Account settings
+              {actionLabel}
             </Button>
           </Link>
         </div>

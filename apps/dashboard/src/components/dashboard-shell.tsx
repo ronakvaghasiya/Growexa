@@ -10,6 +10,8 @@ import type { VisibleNavItem } from "@/lib/nav";
 import type { WorkspaceMembership } from "@/lib/workspace";
 import type { Crumb } from "./breadcrumbs";
 
+const COLLAPSE_KEY = "growexa.dashboard.sidebarCollapsed";
+
 function crumbsForPath(pathname: string): Crumb[] {
   const parts = pathname.split("/").filter(Boolean);
   const items: Crumb[] = [{ label: "App", href: "/app" }];
@@ -53,6 +55,15 @@ export function DashboardShell({
   const drawerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(COLLAPSE_KEY);
+      if (stored === "1") setCollapsed(true);
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
+
+  React.useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
@@ -74,6 +85,18 @@ export function DashboardShell({
     };
   }, [mobileOpen]);
 
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }
+
   const breadcrumbs = crumbsForPath(pathname);
 
   return (
@@ -92,7 +115,7 @@ export function DashboardShell({
           )}
           aria-label="Primary"
         >
-          <div className="mb-4 flex items-center justify-between gap-2 px-1">
+          <div className="mb-3 flex items-center justify-between gap-2 px-1">
             <Link
               href="/app"
               className={cn(
@@ -117,13 +140,18 @@ export function DashboardShell({
               size="sm"
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-pressed={collapsed}
-              onClick={() => setCollapsed((v) => !v)}
+              onClick={toggleCollapsed}
               className="h-8 px-2"
             >
               {collapsed ? "»" : "«"}
             </Button>
           </div>
           <SidebarNav items={nav} collapsed={collapsed} />
+          {!collapsed ? (
+            <p className="mt-auto border-t border-border pt-3 text-[11px] leading-snug text-ink-muted">
+              Modules marked Gated stay unavailable until provider approval — no fabricated metrics.
+            </p>
+          ) : null}
         </aside>
 
         {mobileOpen ? (
@@ -136,9 +164,9 @@ export function DashboardShell({
             />
             <div
               ref={drawerRef}
-              className="absolute inset-y-0 left-0 flex w-[min(100%,20rem)] flex-col bg-bg-muted p-4 shadow-sm"
+              className="absolute inset-y-0 left-0 flex w-[min(100%,20rem)] flex-col overflow-y-auto bg-bg-muted p-4 shadow-sm"
             >
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex shrink-0 items-center justify-between">
                 <p className="inline-flex items-center gap-2 font-display text-lg font-semibold">
                   <BrandMark className="h-7 w-7" />
                   Growexa
@@ -169,7 +197,11 @@ export function DashboardShell({
             breadcrumbs={breadcrumbs}
             onOpenNav={() => setMobileOpen(true)}
           />
-          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 p-4 sm:p-6">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
+          >
             {children}
           </main>
         </div>
