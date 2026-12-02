@@ -17,7 +17,7 @@ export const PIPELINE_STATUSES = [
   "lost",
 ] as const satisfies readonly LeadStatus[];
 
-/** Valid stage transitions for MVP pipeline (archived is terminal side-path). */
+/** Valid stage transitions for Lead CRM pipeline (archived is terminal side-path). */
 const TRANSITIONS: Record<LeadStatus, ReadonlySet<LeadStatus>> = {
   new: new Set(["contacted", "qualified", "lost", "archived"]),
   contacted: new Set(["qualified", "won", "lost", "archived", "new"]),

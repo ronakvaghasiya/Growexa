@@ -53,11 +53,13 @@ export default async function ClientsPage() {
       ) : links.length === 0 ? (
         <SectionPanel title="Linked clients">
           <EmptyState
-            title="Add first client to start CRM"
-            description="Create an explicit agency↔client link. Only authorized memberships appear in the workspace switcher."
+            title="No linked clients yet"
+            description="Explicit agency↔client links appear after ops authorization. Seed starts empty — Lead CRM on a business workspace does not invent clients or GMV."
             action={
-              <Link href="/app/agency/team">
-                <Button size="sm">Manage team</Button>
+              <Link href="/app/agency/settings">
+                <Button size="sm" variant="outline">
+                  Agency settings
+                </Button>
               </Link>
             }
           />

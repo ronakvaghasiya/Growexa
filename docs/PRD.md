@@ -33,7 +33,7 @@
 - Keep advanced workflows **simple for users**.
 - Real authorized frontend/backend/database integration, validated inputs, tenant isolation, responsive accessible UI with loading/empty/error/success states, and actual positive/negative tests are required for implementation completion.
 - Mock data, placeholders, sandbox-only integrations, and unverified approvals **do not** constitute production readiness.
-- Provider approvals remain mandatory before live Meta / Razorpay / marketplace activation.
+- Provider approvals remain mandatory before live Meta / Razorpay / marketplace activation — operator checklist: `docs/PROVIDER_APPROVALS.md` (admin `/admin/settings`, dashboard `/app/settings/integrations`).
 
 ---
 
@@ -75,7 +75,7 @@
 
 ### 2.3 Marketplaces & campaigns — committed, fail-closed until ready
 
-Creator–brand matching, regional media, campaigns, escrow/GMV take-rate remain **in final scope**. Live discovery/bookings/settlements stay fail-closed until schema, compliance, and founder/provider gates clear. Commission figures in `BUSINESS_RULES.md` remain unvalidated.
+Creator–brand matching, regional media, campaigns, escrow/GMV take-rate remain **in final scope**. Live discovery/bookings/settlements stay fail-closed until schema, compliance, and founder/provider gates clear (`docs/PROVIDER_APPROVALS.md`). Commission figures in `BUSINESS_RULES.md` remain unvalidated.
 
 ---
 

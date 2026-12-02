@@ -31,8 +31,8 @@ export default async function AppHomePage() {
         >
           {isFeatureEnabled("agencyClientsLive") ? (
             <EmptyState
-              title="Client roster ready"
-              description="Open Clients to manage explicit agency↔client links. Empty until links exist — nothing is fabricated."
+              title="No linked clients yet"
+              description="Explicit agency↔client links appear here once authorized. Empty seed tenants show nothing fabricated — open Clients to review status."
               action={
                 <Link href="/app/clients">
                   <Button variant="outline" size="sm">
@@ -43,8 +43,8 @@ export default async function AppHomePage() {
             />
           ) : (
             <EmptyState
-              title="No client workspaces yet"
-              description="Add first client to start CRM. Client roster ships with agency management; nothing is fabricated here."
+              title="Client workspaces unavailable"
+              description="Multi-client workspaces stay gated until enabled for this environment. Nothing is fabricated here."
               action={
                 <Link href="/app/clients">
                   <Button variant="outline" size="sm">
@@ -103,11 +103,11 @@ export default async function AppHomePage() {
       <div>
         <h1 className="font-display text-2xl font-semibold">Business overview</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Lead pipeline and follow-up overview for {org.name}.
+          Lead pipeline and follow-up overview for {org.name}. Paid-pilot path uses real CRM data only — empty until leads exist.
         </p>
       </div>
 
-      <OverviewSection title="Lead pipeline" description="Authorized lead data only — no mock production metrics.">
+      <OverviewSection title="Lead pipeline" description="Authorized lead data only — no mock production metrics or invented GMV.">
         {counts.available && counts.total > 0 ? (
           <ul className="grid gap-2 sm:grid-cols-3">
             <li className="border-b border-border py-2 text-sm">
@@ -121,8 +121,28 @@ export default async function AppHomePage() {
               </li>
             ))}
           </ul>
+        ) : !counts.available ? (
+          <EmptyState
+            title="Lead data unavailable"
+            description="Database is unconfigured or the query failed. No mock leads are shown."
+            action={
+              <Link href="/app/leads">
+                <Button variant="outline" size="sm">
+                  Open leads
+                </Button>
+              </Link>
+            }
+          />
         ) : (
-          <MetricEmpty label="Lead pipeline empty" />
+          <EmptyState
+            title="Lead pipeline empty"
+            description="Create or import leads to start the pilot CRM path. Counts stay at zero until real rows exist."
+            action={
+              <Link href="/app/leads/new">
+                <Button size="sm">New lead</Button>
+              </Link>
+            }
+          />
         )}
       </OverviewSection>
 

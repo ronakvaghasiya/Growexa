@@ -8,7 +8,7 @@ import type { VisibleAdminNavItem } from "@/lib/nav";
 import { adminLogoutAction } from "@/lib/auth-actions";
 
 const SECTION_LABELS: Record<VisibleAdminNavItem["section"], string> = {
-  mvp: "Core",
+  core: "Core",
   ops: "Operations",
   commerce: "Commerce",
   system: "System",
@@ -47,7 +47,7 @@ export function AdminShell({
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
 
-  const sections = (["mvp", "ops", "commerce", "system"] as const)
+  const sections = (["core", "ops", "commerce", "system"] as const)
     .map((section) => ({
       section,
       items: nav.filter((n) => n.section === section),

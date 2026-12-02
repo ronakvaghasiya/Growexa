@@ -25,16 +25,23 @@ export default async function ConnectedAccountsPage() {
       <PageHeader
         title="Connected accounts"
         description="Integration status only. Unavailable OAuth providers stay gated; disconnect requires confirmation. Tokens are never displayed."
+        actions={
+          <Link href="/app/settings/integrations">
+            <Button variant="outline" size="sm">
+              Provider checklist
+            </Button>
+          </Link>
+        }
       />
       <SettingsSubnav current="connected-accounts" />
 
       <SectionPanel title="Meta / Instagram">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant={gates.reviewApproved ? "success" : "warning"}>
-            App Review: {gates.reviewApproved ? "approved" : "pending"}
+            App Review: {gates.reviewApproved ? "approved" : "pending approval"}
           </Badge>
-          <Badge variant="muted">
-            {gates.liveSendAllowed ? "Live send allowed" : "Live send unavailable"}
+          <Badge variant={gates.liveSendAllowed ? "success" : "muted"}>
+            {gates.liveSendAllowed ? "Live" : "Not live"}
           </Badge>
         </div>
         {ig.accounts.length === 0 ? (

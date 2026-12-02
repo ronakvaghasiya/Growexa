@@ -7,16 +7,16 @@ import type { SelfServeRole } from "@growexa/auth";
 export const FEATURE_FLAGS = {
   /** Creator collabs / automation / earnings chrome — still deferred */
   creatorLive: false,
-  /** AI Studio tools — SCRUM-13 (founder-confirmed despite MVP bias) */
+  /** AI Studio tools — founder-confirmed for commercial product */
   aiStudioLive: true,
-  /** Brand campaigns / discovery / media — deferred */
+  /** Brand campaigns / discovery / media — deferred until activation */
   brandLive: false,
   /**
-   * Agency multi-client workspaces (SCRUM-20).
+   * Agency multi-client workspaces.
    * Schema + UI scaffolding on; data fail-closed without Supabase keys.
    */
   agencyClientsLive: true,
-  /** Lead CRM list/detail/pipeline/follow-ups — SCRUM-12 */
+  /** Lead CRM list/detail/pipeline/follow-ups */
   leadCrmLive: true,
   /** In-app notifications persistence */
   notificationsBackend: false,
@@ -25,32 +25,32 @@ export const FEATURE_FLAGS = {
   /** OAuth connected accounts (Meta, etc.) */
   oauthConnectionsLive: false,
   /**
-   * Instagram automation scaffolding (SCRUM-14).
+   * Instagram automation scaffolding.
    * UI + fail-closed gates on; live Meta sends still require credentials + App Review flag.
    */
   instagramAutomationLive: true,
   /**
-   * WhatsApp automation scaffolding (SCRUM-15).
+   * WhatsApp automation scaffolding.
    * UI + fail-closed gates on; live Cloud API sends require WABA + Meta App Review flag.
    */
   whatsappAutomationLive: true,
   /**
-   * Analytics & reporting scaffolding (SCRUM-21).
+   * Analytics & reporting scaffolding.
    * Dashboards + event schema on; GA4/Meta insights/email stay fail-closed without credentials.
    */
   analyticsLive: true,
   /**
-   * Creator marketplace live actions (SCRUM-17).
+   * Creator marketplace live actions.
    * Schema + gated UI scaffolding ship; discovery/listings/payouts stay fail-closed (Unavailable).
    */
   marketplaceLive: false,
   /**
-   * Regional media marketplace (SCRUM-18).
+   * Regional media marketplace.
    * Schema + gated UI scaffolding ship; directory/bookings/import stay fail-closed (Unavailable).
    */
   regionalMediaLive: false,
   /**
-   * Campaign management (SCRUM-19).
+   * Campaign management.
    * Schema + gated UI scaffolding ship; wizard/applications/settlements stay fail-closed (Unavailable).
    */
   campaignsLive: false,
@@ -62,7 +62,7 @@ export function isFeatureEnabled(flag: FeatureFlag): boolean {
   return FEATURE_FLAGS[flag];
 }
 
-/** Org types deferred from MVP primary chrome unless explicitly enabled. */
+/** Org types deferred from primary chrome unless explicitly enabled. */
 export function isDeferredOrgType(orgType: SelfServeRole): boolean {
   return orgType === "creator" || orgType === "brand";
 }

@@ -11,3 +11,4 @@ alwaysApply: false
 - Accessible by default: focus rings, keyboard operable controls, semantic HTML; WCAG AA contrast.
 - Responsive layouts; real loading/empty/error/success states; cards only when they contain interaction.
 - Never expose SCRUM, Jira IDs, sprint labels, Cursor instructions, or debug/placeholder copy in product UI, metadata, or public routes.
+- Live Meta / Razorpay / marketplace stay fail-closed; surface pending/not-live states via provider checklists — never invent approvals.

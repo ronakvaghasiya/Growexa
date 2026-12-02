@@ -8,18 +8,18 @@ export type AdminNavItem = {
   permission: AdminPermission;
   feature?: AdminFeatureFlag;
   gatedWhenDisabled?: boolean;
-  section: "mvp" | "ops" | "commerce" | "system";
+  section: "core" | "ops" | "commerce" | "system";
 };
 
 export type VisibleAdminNavItem = AdminNavItem & { locked: boolean };
 
 export const ADMIN_NAV: AdminNavItem[] = [
-  { id: "overview", label: "Overview", href: "/admin", permission: "admin:access", section: "mvp" },
-  { id: "users", label: "Users", href: "/admin/users", permission: "admin:users:read", section: "mvp" },
-  { id: "orgs", label: "Organizations", href: "/admin/orgs", permission: "admin:orgs:read", section: "mvp" },
-  { id: "agencies", label: "Agencies", href: "/admin/agencies", permission: "admin:agencies:read", section: "mvp" },
-  { id: "brands", label: "Brands", href: "/admin/brands", permission: "admin:brands:read", section: "mvp" },
-  { id: "audit", label: "Audit", href: "/admin/audit", permission: "admin:audit:read", section: "mvp" },
+  { id: "overview", label: "Overview", href: "/admin", permission: "admin:access", section: "core" },
+  { id: "users", label: "Users", href: "/admin/users", permission: "admin:users:read", section: "core" },
+  { id: "orgs", label: "Organizations", href: "/admin/orgs", permission: "admin:orgs:read", section: "core" },
+  { id: "agencies", label: "Agencies", href: "/admin/agencies", permission: "admin:agencies:read", section: "core" },
+  { id: "brands", label: "Brands", href: "/admin/brands", permission: "admin:brands:read", section: "core" },
+  { id: "audit", label: "Audit", href: "/admin/audit", permission: "admin:audit:read", section: "core" },
   {
     id: "creators",
     label: "Creators",

@@ -22,6 +22,13 @@ export default async function SubscriptionPage() {
       <PageHeader
         title="Subscription"
         description="Plan and usage from the entitlement service only — never invented status. Live checkout stays unavailable until a payments provider and price approval are in place."
+        actions={
+          <Link href="/app/settings/integrations">
+            <Button variant="outline" size="sm">
+              Provider checklist
+            </Button>
+          </Link>
+        }
       />
       <SettingsSubnav current="subscription" />
 
@@ -30,13 +37,13 @@ export default async function SubscriptionPage() {
           title="Billing not connected"
           description={
             gates.razorpayConfigured
-              ? "A payments provider is configured, but live charges and list prices remain unapproved. No live charges."
-              : "Subscription status is unavailable until billing is configured. No pilot plan is invented here."
+              ? "A payments provider is configured, but live charges and list prices remain pending approval. No live charges."
+              : "Subscription status is unavailable until billing is configured. No pilot plan or GMV is invented here."
           }
           action={
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="muted">
-                {gates.liveChargesAllowed ? "Live ready" : "Unavailable"}
+              <Badge variant={gates.liveChargesAllowed ? "success" : "warning"}>
+                {gates.liveChargesAllowed ? "Live" : "Not live"}
               </Badge>
               <Button type="button" variant="outline" size="sm" disabled>
                 Manage billing

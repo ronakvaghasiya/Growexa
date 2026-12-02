@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canAccessAdminPath, filterAdminNav } from "./nav";
 
-test("super_admin sees mvp routes unlocked", () => {
+test("super_admin sees core routes unlocked", () => {
   const nav = filterAdminNav("super_admin");
   const overview = nav.find((n) => n.id === "overview");
   const users = nav.find((n) => n.id === "users");

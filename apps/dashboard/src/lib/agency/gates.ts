@@ -1,6 +1,6 @@
 /**
  * Agency management gates.
- * MVP-primary: agencyClientsLive on; mutations still fail-closed without Supabase.
+ * agencyClientsLive on for commercial product; mutations still fail-closed without Supabase.
  */
 
 export type AgencyEnv = Record<string, string | undefined>;
@@ -34,7 +34,7 @@ export function evaluateAgencyGates(input: {
     input.agencyClientsLive || truthy(env.GROWEXA_AGENCY_CLIENTS_LIVE);
   const supabaseReady = input.supabaseReady;
 
-  // MVP-primary: subfeatures follow agencyClientsLive unless explicitly disabled.
+  // Subfeatures follow agencyClientsLive unless explicitly disabled.
   const disabled = (key: string) => {
     const v = env[key]?.trim().toLowerCase();
     return v === "0" || v === "false" || v === "off";

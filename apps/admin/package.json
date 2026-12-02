@@ -8,7 +8,7 @@
     "start": "next start --port 3002",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/session-auth.test.ts src/lib/finance-gates.test.ts src/lib/mfa-enroll.test.ts"
+    "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/provider-approvals.test.ts src/lib/session-auth.test.ts src/lib/finance-gates.test.ts src/lib/mfa-enroll.test.ts"
   },
   "dependencies": {
     "@growexa/auth": "workspace:^",

@@ -202,7 +202,7 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | ID | Decision | Status |
 | --- | --- | --- |
 | D-01 | Full commercial IA across 20 epics; pilot = interim revenue gate | Owner direction 2026-12-02 |
-| D-02 | Marketplace / Meta live flips stay fail-closed until approvals | Active |
+| D-02 | Marketplace / Meta live flips stay fail-closed until approvals | Active — checklist in `docs/PROVIDER_APPROVALS.md` + admin/settings integrations UI |
 | D-03 | Pricing page = inquiry until business rules approved | Pending founder |
 | D-05 | Token theme = Graphite Signal (A over B); Harbor Forge = kill-switch alternate | Provisional — founder brand lock pending |
 | D-09 | Brand lock decision point documented; no invented founder approval | Active (Batch C) |
@@ -229,3 +229,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | 2026-12-02 | Batch D: BRAND_IDENTITY synced to Graphite Signal; Harbor Forge kill-switch retained (no invented approval) |
 | 2026-12-02 | Batch E: ink-muted light `#4A5563` for AA+; Harbor Forge kill-switch retained; local Auth seed docs |
 | 2026-12-02 | Batch G: admin MFA enroll QR/secret UX; Harbor Forge kill-switch retained (founder brand lock still pending) |
+| 2026-12-02 | Batch H: provider-approval checklists in admin + dashboard settings; Harbor Forge kill-switch retained |

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { defaultHomePath, isDeferredOrgType, isFeatureEnabled } from "./feature-flags";
 
-test("MVP live flags stay off except Lead CRM, agency clients, AI Studio, IG + WA + analytics scaffolding", () => {
+test("commercial live flags stay off except Lead CRM, agency clients, AI Studio, IG + WA + analytics scaffolding", () => {
   assert.equal(isFeatureEnabled("creatorLive"), false);
   assert.equal(isFeatureEnabled("aiStudioLive"), true);
   assert.equal(isFeatureEnabled("brandLive"), false);

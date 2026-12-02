@@ -1,8 +1,10 @@
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input } from "@growexa/ui";
 import { ErrorBanner, PageHeader } from "@/components/gated-panel";
+import { ProviderApprovalsPanel } from "@/components/provider-approvals-panel";
 import { setFeatureFlagAction } from "@/lib/admin-actions";
 import { listFeatureFlags } from "@/lib/admin-data";
 import { ADMIN_FEATURE_FLAGS } from "@/lib/feature-flags";
+import { countProviderStates, listAdminProviderApprovals } from "@/lib/provider-approvals";
 import { requireAdminSession } from "@/lib/session";
 
 export default async function AdminSettingsPage({
@@ -14,14 +16,27 @@ export default async function AdminSettingsPage({
   const sp = await searchParams;
   const error = typeof sp.error === "string" ? sp.error : null;
   const flags = await listFeatureFlags();
+  const providerRows = listAdminProviderApprovals();
+  const providerCounts = countProviderStates(providerRows);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="System settings"
-        description="Feature flags and integration status. No plaintext secrets. Risky toggles require confirmation + email reauth. Changes are versioned and audited."
+        description="Provider approvals, feature flags, and integration status. No plaintext secrets. Risky toggles require confirmation + email reauth. Changes are versioned and audited."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="muted">{providerCounts.notLive} not live</Badge>
+            <Badge variant="warning">{providerCounts.pending} pending</Badge>
+            <Badge variant={providerCounts.live > 0 ? "success" : "muted"}>
+              {providerCounts.live} live
+            </Badge>
+          </div>
+        }
       />
       <ErrorBanner code={error} />
+
+      <ProviderApprovalsPanel rows={providerRows} />
 
       <Card>
         <CardHeader>

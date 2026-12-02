@@ -9,12 +9,17 @@ const ITEMS = [
     href: "/app/settings/connected-accounts",
     label: "Connected accounts",
   },
+  {
+    id: "integrations" as const,
+    href: "/app/settings/integrations",
+    label: "Integrations",
+  },
 ];
 
 export function SettingsSubnav({
   current,
 }: {
-  current: "profile" | "subscription" | "billing" | "connected-accounts";
+  current: "profile" | "subscription" | "billing" | "connected-accounts" | "integrations";
 }) {
   return (
     <nav

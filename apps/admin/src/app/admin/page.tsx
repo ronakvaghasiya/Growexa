@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@growexa/ui";
 import { PageHeader } from "@/components/gated-panel";
 import { countActivePilots, countOrgsByType, countProfiles } from "@/lib/admin-data";
+import { countProviderStates, listAdminProviderApprovals } from "@/lib/provider-approvals";
 import { requireAdminSession } from "@/lib/session";
 
 export default async function AdminOverviewPage() {
@@ -11,6 +12,7 @@ export default async function AdminOverviewPage() {
     countActivePilots(),
     countProfiles(),
   ]);
+  const providerCounts = countProviderStates(listAdminProviderApprovals());
 
   const cards = [
     { label: "Profiles", value: users, href: "/admin/users" },
@@ -29,10 +31,15 @@ export default async function AdminOverviewPage() {
         title="Overview"
         description="Organization and profile counts only — no vanity metrics. Marketplace and finance surfaces stay gated until enabled."
       />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge>Commercial ops</Badge>
-        <Badge variant="warning">Billing gated</Badge>
-        <Badge variant="warning">Finance gated</Badge>
+        <Badge variant="warning">
+          {providerCounts.pending} provider(s) pending approval
+        </Badge>
+        <Badge variant="muted">{providerCounts.notLive} not live</Badge>
+        <Link href="/admin/settings" className="text-xs text-ink underline-offset-2 hover:underline">
+          Provider checklist
+        </Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
