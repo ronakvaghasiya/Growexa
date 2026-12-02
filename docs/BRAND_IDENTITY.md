@@ -26,6 +26,7 @@ Mark concept: geometric **G** lattice on deep ink square with teal fill, steel c
 - Benefit-focused, operator-clear, honest about availability gates
 - No invented testimonials, GMV, partnerships, approvals, or list prices
 - No SCRUM/Jira/sprint/debug language on product-facing surfaces
+- Homepage hero line (provisional): “Turn conversations into customers. Automatically.” — brand “Growexa” remains the hero-level signal above the fold
 
 ## Direction lock
 

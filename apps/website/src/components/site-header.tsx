@@ -147,8 +147,8 @@ export function SiteHeader() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-bg/90 backdrop-blur">
-      <Container className="flex h-14 items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/85 shadow-[0_1px_0_rgba(11,20,32,0.04)] backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
+      <Container className="flex h-14 items-center justify-between gap-4 sm:h-16">
         <BrandLogo compact />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">

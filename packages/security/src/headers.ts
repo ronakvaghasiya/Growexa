@@ -17,6 +17,11 @@ export type SecurityHeadersOptions = {
    * Use with middleware nonce CSP so production does not emit a duplicate static CSP.
    */
   omitCsp?: boolean;
+  /**
+   * Dev-only: Next.js webpack HMR / flight eval needs script-src 'unsafe-eval'.
+   * Never enable in production builds.
+   */
+  allowUnsafeEval?: boolean;
 };
 
 function unique(values: string[]): string[] {
@@ -38,6 +43,7 @@ export function buildContentSecurityPolicy(opts: SecurityHeadersOptions): string
   const scriptSrc = unique([
     "'self'",
     ...(opts.nonce ? [`'nonce-${opts.nonce}'`, "'strict-dynamic'"] : []),
+    ...(opts.allowUnsafeEval ? ["'unsafe-eval'"] : []),
     ...(opts.scriptSrcExtra ?? []),
   ]);
   const styleSrc = unique([
@@ -96,7 +102,9 @@ export function prepareCspMiddlewareHeaders(
   opts: SecurityHeadersOptions,
 ): { nonce: string; csp: string; requestHeaders: Headers } {
   const nonce = opts.nonce ?? createCspNonce();
-  const csp = buildContentSecurityPolicy({ ...opts, nonce });
+  const allowUnsafeEval =
+    opts.allowUnsafeEval ?? process.env.NODE_ENV !== "production";
+  const csp = buildContentSecurityPolicy({ ...opts, nonce, allowUnsafeEval });
   const nextRequestHeaders = new Headers(requestHeaders);
   nextRequestHeaders.set("x-nonce", nonce);
   // Next extracts nonce from the request CSP header during RSC render.

@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Design date | 2026-12-02 (Website redesign — Volt Lattice) |
-| Status | **Provisional** — direction selected in-repo; **founder brand lock still required** |
+| Design date | 2026-12-02 (Website redesign — Volt Lattice; homepage interactive deep pass) |
+| Status | **Provisional** — direction selected in-repo; **founder brand lock still required**; homepage redesign **pending owner visual approval** |
 | Related | `UI_SPEC.md`, `WIREFRAMES.md`, `@growexa/ui` tokens, `docs/BRAND_IDENTITY.md` |
 | Product context | Full commercial SaaS (all 20 epics); Sprint 17 paid pilot = interim milestone |
 
@@ -64,7 +64,11 @@ Two premium automation directions compared before locking fonts/colors. Screensh
 2. **Honest gates** — Fail-closed modules use clear empty states; no fake metrics; no internal ticket IDs in UI.
 3. **Simple advanced workflows** — Progressive disclosure; dashboard chrome stays uncluttered.
 4. **Admin density** — Efficient tables, filters, auditability; safe destructive confirms.
-5. **Accessible by default** — WCAG 2.2 AA contrast targets; `prefers-reduced-motion`.
+5. **Accessible by default** — WCAG 2.2 AA contrast targets; `prefers-reduced-motion` (homepage demos show static final frame + “Static preview”).
+
+### Homepage composition (interactive deep pass — provisional)
+
+Required public homepage section order (apps/website): sticky nav → signature interactive hero → integration ecosystem → manual vs automation → Instagram demo → WhatsApp demo → connected workflow → AI Studio → Lead CRM → creator marketplace → regional media → campaigns → audience use-case tabs → three-step onboarding → verified proof only → pricing preview → FAQs → final CTA + footer. Hero demos are client-simulated with play/pause/replay; Meta channels stay fail-closed. Screenshots: `docs/assets/homepage-interactive/`.
 
 **Product copy rule:** Never expose SCRUM/Jira IDs, sprint labels, Cursor instructions, or debug placeholders in customer-facing or admin UI, metadata, or public routes. Keep ticket refs in internal docs only.
 

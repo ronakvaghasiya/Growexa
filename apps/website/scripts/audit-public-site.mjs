@@ -124,11 +124,12 @@ async function main() {
     assert.ok(faq.includes("<summary"));
   });
 
-  const hero = await readFile(path.join(src, "components/hero.tsx"), "utf8");
+  const hero = await readFile(path.join(src, "components/home/signature-hero.tsx"), "utf8");
   await check("hero is brand-first with conversion CTAs", () => {
     assert.ok(hero.includes("Growexa"));
-    assert.ok(hero.includes("Create. Automate. Collaborate. Grow."));
-    assert.ok(hero.includes("Book a demo"));
+    assert.ok(hero.includes("Turn conversations into customers. Automatically."));
+    assert.ok(hero.includes("Get started") || hero.includes("Book a demo"));
+    assert.ok(hero.includes("Simulated"));
     assert.equal(hero.includes("Illustrative preview"), false);
   });
 

@@ -6,6 +6,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
+- **Homepage interactive deep pass (2026-12-02):** Full conversion homepage (18 sections) — signature hero with IG/WA/CRM play·pause·replay demos, integrations, pain/outcome, product demos, marketplace, campaigns, audience tabs, onboarding, verified proof only, pricing preview, FAQ, final CTA + dark footer. Screenshots: `docs/assets/homepage-interactive/{before,after}/`. **Pending owner visual approval** (not declared complete).
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
@@ -56,6 +57,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Batch P / follow-ups: founder brand lock (confirm Volt Lattice or flip Harbor Forge); invite accept/redeem once SMTP ready; agency workspace settings write (timezone/notes); production CSP header probe after deploy; do not flip live Meta/Razorpay/marketplace without owner + provider approval
+- **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) before design signoff; then Batch P / founder brand lock (Volt Lattice vs Harbor Forge); invite accept/redeem once SMTP ready; agency workspace settings write; production CSP probe after deploy; no live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision
+- CSP: production keeps nonce + strict-dynamic without `unsafe-eval`; Next.js **dev** allows `unsafe-eval` via `prepareCspMiddlewareHeaders` so client hydration works locally
 - Optional: deeper motion polish, OG image set, and authenticated dashboard/admin visual spot-checks after brand lock

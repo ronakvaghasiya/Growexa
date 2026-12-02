@@ -49,13 +49,31 @@ test("prepareCspMiddlewareHeaders forwards x-nonce + CSP on request", () => {
   const { nonce, csp, requestHeaders } = prepareCspMiddlewareHeaders(incoming, {
     app: "admin",
     connectSrcExtra: ["https://*.supabase.co"],
+    allowUnsafeEval: false,
   });
   assert.equal(requestHeaders.get("x-nonce"), nonce);
   assert.equal(requestHeaders.get("Content-Security-Policy"), csp);
   assert.match(csp, new RegExp(`'nonce-${nonce.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'`));
+  assert.doesNotMatch(csp, /unsafe-eval/);
 
   const out = new Headers();
   attachCspHeader(out, csp);
   assert.equal(out.get("Content-Security-Policy"), csp);
   assert.equal(readCspNonce(requestHeaders), nonce);
+});
+
+test("dev CSP may include unsafe-eval; production opt stays closed", () => {
+  const withEval = buildContentSecurityPolicy({
+    app: "website",
+    nonce: "testdev",
+    allowUnsafeEval: true,
+  });
+  assert.match(withEval, /script-src[^;]*'unsafe-eval'/);
+
+  const prod = buildContentSecurityPolicy({
+    app: "website",
+    nonce: "testprod",
+    allowUnsafeEval: false,
+  });
+  assert.doesNotMatch(prod, /unsafe-eval/);
 });
