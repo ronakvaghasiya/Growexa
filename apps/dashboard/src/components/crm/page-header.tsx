@@ -23,12 +23,12 @@ export function PageHeader({
 const ERROR_COPY: Record<string, string> = {
   validation: "Check the highlighted fields and try again.",
   forbidden: "You do not have permission for that action.",
-  not_found: "Lead not found in this workspace.",
+  not_found: "Record not found in this workspace.",
   invalid_transition: "That stage change is not allowed.",
   invalid_status: "Unknown stage.",
   invalid_assignee: "Assignee must be an active workspace member.",
   assign_conflict: "Lead changed concurrently — refresh and retry.",
-  create_failed: "Could not create lead (database unavailable or denied).",
+  create_failed: "Could not create the record (database unavailable or denied).",
   update_failed: "Could not save lead.",
   supabase_unconfigured: "Supabase is not configured in this environment.",
   ai_gated: "AI qualification is unavailable until a provider is configured.",
@@ -39,6 +39,14 @@ const ERROR_COPY: Record<string, string> = {
   all_duplicates: "All CSV rows were duplicates for this tenant.",
   import_failed: "CSV import failed.",
   secret_too_short: "Ingest secret must be at least 16 characters.",
+  invalid_display_name: "Client display name must be 1–160 characters.",
+  invalid_input: "Missing or invalid input.",
+  same_organization: "Agency and client workspaces must be different.",
+  duplicate_client: "An active link to that client already exists.",
+  client_limit: "Client workspace limit reached for this plan.",
+  already_revoked: "That client link is already revoked.",
+  not_agency_workspace: "Client links are only available on agency workspaces.",
+  agency_clients_gated: "Client management is unavailable in this environment.",
 };
 
 export function ErrorBanner({ code }: { code: string | null | undefined }) {

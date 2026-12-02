@@ -1,4 +1,5 @@
 import type { AgencyClientLink } from "./types";
+import type { OrgMemberRole, SelfServeRole } from "@growexa/auth";
 
 export function validateClientCreate(input: {
   agencyOrganizationId: string;
@@ -16,6 +17,35 @@ export function validateClientCreate(input: {
     if (name.length < 1 || name.length > 160) {
       return { ok: false, error: "invalid_display_name" };
     }
+  }
+  return { ok: true };
+}
+
+/** Server-side gate for create/revoke — agency workspace + org:manage equivalent. */
+export function authorizeClientLinkMutation(input: {
+  orgType: SelfServeRole | string;
+  orgRole: OrgMemberRole | string;
+  canManageOrg: boolean;
+}): { ok: true } | { ok: false; error: "forbidden" | "not_agency_workspace" } {
+  if (input.orgType !== "agency") {
+    return { ok: false, error: "not_agency_workspace" };
+  }
+  if (!input.canManageOrg) {
+    return { ok: false, error: "forbidden" };
+  }
+  if (input.orgRole !== "owner" && input.orgRole !== "admin") {
+    return { ok: false, error: "forbidden" };
+  }
+  return { ok: true };
+}
+
+/** Cross-tenant denial — never mutate another agency's link from client payload alone. */
+export function assertLinkBelongsToAgency(
+  link: AgencyClientLink,
+  agencyOrganizationId: string,
+): { ok: true } | { ok: false; error: "forbidden" } {
+  if (link.agencyOrganizationId !== agencyOrganizationId) {
+    return { ok: false, error: "forbidden" };
   }
   return { ok: true };
 }

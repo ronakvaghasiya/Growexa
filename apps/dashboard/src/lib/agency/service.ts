@@ -10,13 +10,25 @@ import {
   evaluateAgencyGates,
   type AgencyGateStatus,
 } from "./gates";
-import { validateClientCreate, filterAuthorizedClients, detectDuplicateActiveLink } from "./clients";
+import {
+  validateClientCreate,
+  filterAuthorizedClients,
+  detectDuplicateActiveLink,
+  authorizeClientLinkMutation,
+  assertLinkBelongsToAgency,
+  revokeClientLink,
+} from "./clients";
 import { validateInvitationCreate, acceptInvitation } from "./invitations";
 import { validateApprovalRequest, canDecideApproval, decideApproval } from "./approvals";
 import { validateTaskCreate, canAssignTask, transitionTask } from "./tasks";
 import { validateReportCreate, filterReportsForClients } from "./reports";
 import { validateBrandingUpdate } from "./branding";
-import { reserveClientSlot, reserveSeatSlot, defaultQuotaSnapshot } from "./quotas";
+import {
+  reserveClientSlot,
+  releaseClientSlot,
+  reserveSeatSlot,
+  defaultQuotaSnapshot,
+} from "./quotas";
 import { buildDashboardTotals } from "./dashboard";
 import { canPerform } from "./permissions";
 import type {
@@ -61,6 +73,9 @@ export function createClientLink(input: {
   existing: AgencyClientLink[];
   quota: AgencyQuotaSnapshot;
   gates?: AgencyGateStatus;
+  orgType?: string;
+  orgRole?: string;
+  canManageOrg?: boolean;
 }):
   | { ok: true; quota: AgencyQuotaSnapshot }
   | { ok: false; error: string } {
@@ -69,6 +84,15 @@ export function createClientLink(input: {
     assertClientsAllowed(gates);
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "agency_clients_gated" };
+  }
+
+  if (input.orgType != null || input.orgRole != null || input.canManageOrg != null) {
+    const authz = authorizeClientLinkMutation({
+      orgType: input.orgType ?? "agency",
+      orgRole: input.orgRole ?? "owner",
+      canManageOrg: input.canManageOrg ?? true,
+    });
+    if (!authz.ok) return authz;
   }
 
   const valid = validateClientCreate(input);
@@ -87,6 +111,48 @@ export function createClientLink(input: {
   const reserved = reserveClientSlot(input.quota);
   if (!reserved.allowed) return { ok: false, error: reserved.error };
   return { ok: true, quota: reserved.snapshot };
+}
+
+export function revokeAuthorizedClientLink(input: {
+  link: AgencyClientLink;
+  agencyOrganizationId: string;
+  revokedAt: string;
+  quota: AgencyQuotaSnapshot;
+  gates?: AgencyGateStatus;
+  orgType?: string;
+  orgRole?: string;
+  canManageOrg?: boolean;
+}):
+  | { ok: true; link: AgencyClientLink; quota: AgencyQuotaSnapshot }
+  | { ok: false; error: string } {
+  const gates = input.gates ?? getAgencyGates();
+  try {
+    assertClientsAllowed(gates);
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "agency_clients_gated" };
+  }
+
+  if (input.orgType != null || input.orgRole != null || input.canManageOrg != null) {
+    const authz = authorizeClientLinkMutation({
+      orgType: input.orgType ?? "agency",
+      orgRole: input.orgRole ?? "owner",
+      canManageOrg: input.canManageOrg ?? true,
+    });
+    if (!authz.ok) return authz;
+  }
+
+  const owned = assertLinkBelongsToAgency(input.link, input.agencyOrganizationId);
+  if (!owned.ok) return owned;
+
+  if (input.link.status !== "active" || input.link.revokedAt != null) {
+    return { ok: false, error: "already_revoked" };
+  }
+
+  return {
+    ok: true,
+    link: revokeClientLink(input.link, input.revokedAt),
+    quota: releaseClientSlot(input.quota),
+  };
 }
 
 export function inviteTeamMember(input: {

@@ -13,6 +13,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Batch F (2026-12-02):** Removed `/app/**/loading.tsx` to fix Next App Router `#S:*` vs `#main` stuck-hidden Suspense; seeded CRM E2E (lead → pipeline → follow-up); MFA enroll documented for operator shots (no invented TOTP secrets).
 - **Batch G (2026-12-02):** Admin `/mfa` enroll UX surfaces QR + manual secret once via action state (never logged/URL); incomplete-factor cancel; optional ephemeral AAL2 admin screenshots + unenroll cleanup; Harbor Forge kill-switch retained (founder brand lock still pending).
 - **Batch H (2026-12-02):** Provider-approval fail-closed path — `docs/PROVIDER_APPROVALS.md` + admin/dashboard checklists (`/admin/settings`, `/app/settings/integrations`); paid-pilot CRM/agency empty-state honesty (no invented GMV); admin nav section `mvp`→`core`; Harbor Forge kill-switch retained.
+- **Batch I (2026-12-02):** Agency client link write path — security-definer create/revoke RPCs + server actions + `/app/clients` UI + session-scoped API; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Graphite Signal provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
@@ -39,9 +40,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Marketing: brand/domain/TM approvals; real pilots; revenue ledger still ₹0 collected
 - Auth’d admin screenshots: enroll UX shipped; lasting operator AAL2 still needs a human authenticator (or ephemeral screenshot helper that unenrolls) — no invented TOTP secrets in git
 - Do not invent pilot/customer metrics for screenshots — seed starts empty-tenant; CRM E2E may create real leads in local DB only
-- Agency client **write** UI (create/revoke link) still ops/API-shaped — list + empty states honest; not a full self-serve link wizard yet
+- Agency client link write path shipped locally (create/revoke); staging/cloud still needs human Supabase push
 
 ## Next action
 
-- Batch I: agency client link write path (authorized create/revoke) + founder brand lock when owner decides; do not flip live Meta/Razorpay/marketplace without owner + provider approval
+- Batch J: agency team invite persistence / approvals write path, or founder brand lock when owner decides; do not flip live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision

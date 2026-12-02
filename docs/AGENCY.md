@@ -4,7 +4,7 @@
 | --- | --- |
 | Updated | 2026-12-02 |
 | Tickets | SCRUM-241…250 (T-217…T-226) |
-| Flag | `FEATURE_FLAGS.agencyClientsLive = true` (MVP-primary) |
+| Flag | `FEATURE_FLAGS.agencyClientsLive = true` |
 
 ## Gates
 
@@ -16,10 +16,11 @@
 
 ## Schema
 
-Migration `20261202150000_agency_management.sql`:
+Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql`:
 
 - `agency_workspace_settings` — agency workspace context
 - `agency_client_links` — explicit agency↔client; revoke sets `revoked_at` immediately
+- `agency_create_client_link` / `agency_revoke_client_link` — security-definer create/revoke (owner/admin only; fail-closed cross-tenant)
 - `agency_team_invitations` — expiring, single-use (`token_hash`)
 - `agency_membership_audit` — append-only membership changes
 - `agency_client_permissions` — client-scoped owner/manager/staff (default deny)
@@ -35,7 +36,7 @@ Helpers: `is_agency_client_linked`, `has_agency_client_access` (RLS).
 
 | Path | Purpose |
 | --- | --- |
-| `/app/clients` | Authorized client roster (honest empty) |
+| `/app/clients` | Create / list / revoke authorized client links |
 | `/app/agency/settings` | Workspace settings |
 | `/app/agency/team` | Invites + membership |
 | `/app/agency/dashboard` | Multi-client aggregate (authorized only) |
@@ -44,13 +45,13 @@ Helpers: `is_agency_client_linked`, `has_agency_client_access` (RLS).
 | `/app/agency/reports` | Client reports |
 | `/app/agency/branding` | White-label branding |
 | `/app/agency/billing` | Quota / usage display |
-| `/api/agency/clients`, `/invitations`, `/tasks` | Fail-closed APIs |
+| `/api/agency/clients` | GET/POST/DELETE fail-closed (session-scoped) |
 
 ## Domain
 
-`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests.
+`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write path: `client-link-actions.ts` + RPCs.
 
 ## Blockers
 
-- Cloud Supabase + keys (SCRUM-8) for live E2E
+- Cloud Supabase + keys (SCRUM-8) for staging/production
 - Docker socket for local `supabase start`

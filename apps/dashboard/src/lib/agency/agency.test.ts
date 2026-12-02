@@ -17,7 +17,11 @@ import {
   revokeClientLink,
   filterAuthorizedClients,
   detectDuplicateActiveLink,
+  authorizeClientLinkMutation,
+  assertLinkBelongsToAgency,
 } from "./clients";
+import { createClientLink, revokeAuthorizedClientLink } from "./service";
+import { mapRpcError } from "./client-link-errors";
 import {
   validateInvitationCreate,
   acceptInvitation,
@@ -136,6 +140,103 @@ test("clients: explicit link only; revocation immediate; no duplicates", () => {
   assert.equal(isClientAuthorized([revoked], AGENCY, CLIENT_A), false);
   assert.equal(filterAuthorizedClients([revoked], AGENCY).length, 0);
   assert.equal(detectDuplicateActiveLink([link], AGENCY, CLIENT_A), true);
+});
+
+test("clients: write authz deny cross-tenant + non-agency + member role", () => {
+  assert.equal(
+    authorizeClientLinkMutation({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeClientLinkMutation({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeClientLinkMutation({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+
+  const link: AgencyClientLink = {
+    id: "l1",
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    status: "active",
+    displayName: "A",
+    revokedAt: null,
+  };
+  assert.equal(assertLinkBelongsToAgency(link, "other-agency").ok, false);
+  assert.equal(assertLinkBelongsToAgency(link, AGENCY).ok, true);
+
+  const gates = liveGates();
+  const quota = defaultQuotaSnapshot(AGENCY);
+  const denied = createClientLink({
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    displayName: "A",
+    existing: [],
+    quota,
+    gates,
+    orgType: "agency",
+    orgRole: "member",
+    canManageOrg: false,
+  });
+  assert.equal(denied.ok, false);
+
+  const created = createClientLink({
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    displayName: "A",
+    existing: [],
+    quota,
+    gates,
+    orgType: "agency",
+    orgRole: "owner",
+    canManageOrg: true,
+  });
+  assert.equal(created.ok, true);
+
+  const cross = revokeAuthorizedClientLink({
+    link,
+    agencyOrganizationId: "other-agency",
+    revokedAt: "2026-12-02T00:00:00.000Z",
+    quota: created.ok ? created.quota : quota,
+    gates,
+    orgType: "agency",
+    orgRole: "owner",
+    canManageOrg: true,
+  });
+  assert.equal(cross.ok, false);
+
+  const revoked = revokeAuthorizedClientLink({
+    link,
+    agencyOrganizationId: AGENCY,
+    revokedAt: "2026-12-02T00:00:00.000Z",
+    quota: created.ok ? created.quota : quota,
+    gates,
+    orgType: "agency",
+    orgRole: "owner",
+    canManageOrg: true,
+  });
+  assert.equal(revoked.ok, true);
+  if (revoked.ok) {
+    assert.equal(revoked.link.status, "revoked");
+    assert.ok(revoked.link.revokedAt);
+  }
+
+  assert.equal(mapRpcError("forbidden"), "forbidden");
+  assert.equal(mapRpcError("duplicate_client"), "duplicate_client");
 });
 
 test("invitations: single-use + expiry", () => {

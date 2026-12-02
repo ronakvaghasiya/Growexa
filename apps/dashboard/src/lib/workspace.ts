@@ -33,19 +33,15 @@ export type DashboardWorkspace = {
   nav: VisibleNavItem[];
 };
 
-export async function loadDashboardWorkspace(): Promise<DashboardWorkspace> {
-  if (!dashboardSupabaseReady()) {
-    redirect("/login?error=supabase_unconfigured&next=%2Fapp");
-  }
+/** Non-redirecting loader for API routes — null when unauthenticated / no membership. */
+export async function tryLoadDashboardWorkspace(): Promise<DashboardWorkspace | null> {
+  if (!dashboardSupabaseReady()) return null;
 
   const supabase = await createDashboardSupabase();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login?next=%2Fapp");
-  }
+  if (!user) return null;
 
   const [{ data: profile }, { data: membershipRows }] = await Promise.all([
     supabase.from("profiles").select("display_name, avatar_url").eq("id", user.id).maybeSingle(),
@@ -57,10 +53,7 @@ export async function loadDashboardWorkspace(): Promise<DashboardWorkspace> {
   ]);
 
   const memberships = mapMembershipRows(membershipRows);
-
-  if (memberships.length === 0) {
-    redirect("/onboarding");
-  }
+  if (memberships.length === 0) return null;
 
   const cookieStore = await cookies();
   const requestedId = cookieStore.get(WORKSPACE_COOKIE)?.value;
@@ -84,6 +77,24 @@ export async function loadDashboardWorkspace(): Promise<DashboardWorkspace> {
     active,
     nav,
   };
+}
+
+export async function loadDashboardWorkspace(): Promise<DashboardWorkspace> {
+  if (!dashboardSupabaseReady()) {
+    redirect("/login?error=supabase_unconfigured&next=%2Fapp");
+  }
+
+  const workspace = await tryLoadDashboardWorkspace();
+  if (!workspace) {
+    const supabase = await createDashboardSupabase();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) redirect("/login?next=%2Fapp");
+    redirect("/onboarding");
+  }
+
+  return workspace;
 }
 
 export async function requireDashboardWorkspace(pathname: string): Promise<DashboardWorkspace> {
