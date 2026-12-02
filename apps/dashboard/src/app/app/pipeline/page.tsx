@@ -25,14 +25,19 @@ export default async function PipelinePage({
     <div className="space-y-6">
       <PageHeader
         title="Pipeline"
-        description="Stage columns with keyboard-accessible stage control (drag optional later)."
+        description="Stage board with keyboard-accessible moves. Drag-and-drop can land later without changing contracts."
+        actions={
+          <Link href="/app/leads/new">
+            <Button size="sm">New lead</Button>
+          </Link>
+        }
       />
       <ErrorBanner code={error} />
 
       {!available ? (
         <EmptyState
           title="Pipeline unavailable"
-          description="Supabase unconfigured or query failed — no fabricated board."
+          description="Database unconfigured or query failed — no fabricated board."
         />
       ) : total === 0 ? (
         <EmptyState
@@ -45,47 +50,60 @@ export default async function PipelinePage({
           }
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-5">
+        <div className="grid gap-3 lg:grid-cols-5">
           {PIPELINE_STATUSES.map((status) => (
-            <section key={status} className="min-w-0 space-y-3" aria-label={`${status} column`}>
-              <div className="flex items-center justify-between gap-2">
+            <section
+              key={status}
+              className="min-w-0 rounded-md border border-border bg-bg-elevated/70 p-3"
+              aria-label={`${status} column`}
+            >
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2">
                 <LeadStatusChip status={status} />
-                <span className="text-xs text-ink-muted">{byStatus[status].length}</span>
+                <span className="font-mono text-xs text-ink-muted">{byStatus[status].length}</span>
               </div>
               <ul className="space-y-2">
-                {byStatus[status].map((lead) => (
-                  <li key={lead.id} className="border-b border-border py-2">
-                    <Link
-                      href={`/app/leads/${lead.id}`}
-                      className="block text-sm font-medium underline-offset-2 hover:underline"
+                {byStatus[status].length === 0 ? (
+                  <li className="py-6 text-center text-xs text-ink-muted">Empty</li>
+                ) : (
+                  byStatus[status].map((lead) => (
+                    <li
+                      key={lead.id}
+                      className="rounded-md border border-border/80 bg-bg px-2.5 py-2 transition-colors hover:border-border"
                     >
-                      {lead.full_name || lead.email || "Untitled"}
-                    </Link>
-                    <p className="truncate text-xs text-ink-muted">{lead.next_action || lead.source || "—"}</p>
-                    <form action={updateLeadStatusAction} className="mt-2 flex items-center gap-2">
-                      <input type="hidden" name="lead_id" value={lead.id} />
-                      <input type="hidden" name="return_to" value="/app/pipeline" />
-                      <label className="sr-only" htmlFor={`status-${lead.id}`}>
-                        Move stage
-                      </label>
-                      <select
-                        id={`status-${lead.id}`}
-                        name="status"
-                        defaultValue={lead.status}
-                        className="h-8 flex-1 rounded-md border border-border bg-bg-elevated px-2 text-xs"
+                      <Link
+                        href={`/app/leads/${lead.id}`}
+                        className="block text-sm font-medium underline-offset-2 hover:underline"
                       >
-                        {PIPELINE_STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                      <Button type="submit" size="sm" variant="outline">
-                        Move
-                      </Button>
-                    </form>
-                  </li>
-                ))}
+                        {lead.full_name || lead.email || "Untitled"}
+                      </Link>
+                      <p className="mt-0.5 truncate text-xs text-ink-muted">
+                        {lead.next_action || lead.source || "—"}
+                      </p>
+                      <form action={updateLeadStatusAction} className="mt-2 flex items-center gap-1.5">
+                        <input type="hidden" name="lead_id" value={lead.id} />
+                        <input type="hidden" name="return_to" value="/app/pipeline" />
+                        <label className="sr-only" htmlFor={`status-${lead.id}`}>
+                          Move stage
+                        </label>
+                        <select
+                          id={`status-${lead.id}`}
+                          name="status"
+                          defaultValue={lead.status}
+                          className="h-8 flex-1 rounded-md border border-border bg-bg-elevated px-2 text-xs"
+                        >
+                          {PIPELINE_STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                        <Button type="submit" size="sm" variant="outline">
+                          Move
+                        </Button>
+                      </form>
+                    </li>
+                  ))
+                )}
               </ul>
             </section>
           ))}

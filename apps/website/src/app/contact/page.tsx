@@ -5,7 +5,7 @@ import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
   title: "Contact",
-  description: "Request a Growexa Lead CRM pilot, demo, or waitlist placement.",
+  description: "Book a Growexa demo or join a waitlist for gated product modules.",
   path: "/contact",
 });
 
@@ -16,16 +16,17 @@ export default function ContactPage() {
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-brand">Contact</p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Request a pilot or demo
+            Book a demo
           </h1>
           <p className="mt-4 text-lg text-ink-muted">
-            Tell us your segment and problem. Valid enquiries are validated server-side, spam-filtered,
-            and persisted via the configured delivery path (local store and/or webhook).
+            Tell us your segment and the problem you’re solving. We’ll follow up with next steps for
+            Lead CRM access or the right waitlist.
           </p>
-          <p className="mt-4 text-sm text-ink-muted">
-            No secrets are rendered in the UI. Optional <code>CONTACT_WEBHOOK_URL</code> delivers to
-            your ops endpoint when set.
-          </p>
+          <ul className="mt-6 space-y-2 text-sm text-ink-muted">
+            <li>· Typical reply within one business day</li>
+            <li>· Pricing stays on inquiry until list prices are approved</li>
+            <li>· No fabricated case studies or inventable inventory claims</li>
+          </ul>
         </div>
         <Suspense fallback={<p className="text-sm text-ink-muted">Loading form…</p>}>
           <ContactForm />

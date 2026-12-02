@@ -125,9 +125,11 @@ async function main() {
   });
 
   const hero = await readFile(path.join(src, "components/hero.tsx"), "utf8");
-  await check("hero marks preview data as illustrative", () => {
-    assert.ok(hero.includes("Illustrative preview"));
+  await check("hero is brand-first with conversion CTAs", () => {
+    assert.ok(hero.includes("Growexa"));
     assert.ok(hero.includes("Create. Automate. Collaborate. Grow."));
+    assert.ok(hero.includes("Book a demo"));
+    assert.equal(hero.includes("Illustrative preview"), false);
   });
 
   const marketplace = await readFile(path.join(src, "app/marketplace/page.tsx"), "utf8");

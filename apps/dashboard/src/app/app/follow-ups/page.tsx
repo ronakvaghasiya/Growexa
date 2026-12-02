@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, EmptyState } from "@growexa/ui";
+import { Badge, Button, EmptyState } from "@growexa/ui";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { bucketFollowUps, deriveFollowUpStatus } from "@/lib/crm/follow-ups";
 import { completeFollowUpAction } from "@/lib/crm/leads-actions";
@@ -29,18 +29,23 @@ export default async function FollowUpsPage({
   function Section({
     title,
     items,
+    tone,
   }: {
     title: string;
     items: typeof normalized;
+    tone: "danger" | "warning" | "muted";
   }) {
     if (items.length === 0) return null;
     return (
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">{title}</h2>
-        <ul className="divide-y divide-border border-y border-border">
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold">{title}</h2>
+          <Badge variant={tone}>{items.length}</Badge>
+        </div>
+        <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-bg-elevated">
           {items.map((row) => (
-            <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
+            <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
+              <div className="min-w-0">
                 <Link
                   href={`/app/leads/${row.lead_id}`}
                   className="text-sm font-medium underline-offset-2 hover:underline"
@@ -69,22 +74,29 @@ export default async function FollowUpsPage({
     <div className="space-y-6">
       <PageHeader
         title="Follow-ups"
-        description="Due today, overdue, and upcoming — idempotent reminder keys prevent duplicates."
+        description="Overdue, due today, and upcoming — reminder keys stay idempotent to prevent duplicates."
+        actions={
+          <Link href="/app/leads">
+            <Button size="sm" variant="outline">
+              Open leads
+            </Button>
+          </Link>
+        }
       />
       <ErrorBanner code={error} />
 
       {!available ? (
         <EmptyState
           title="Follow-ups unavailable"
-          description="Supabase unconfigured or query failed."
+          description="Database unconfigured or query failed."
         />
       ) : empty ? (
         <EmptyState title="You’re caught up" description="No pending follow-ups in this workspace." />
       ) : (
         <>
-          <Section title="Overdue" items={overdue} />
-          <Section title="Due today" items={dueToday} />
-          <Section title="Upcoming" items={upcoming} />
+          <Section title="Overdue" items={overdue} tone="danger" />
+          <Section title="Due today" items={dueToday} tone="warning" />
+          <Section title="Upcoming" items={upcoming} tone="muted" />
         </>
       )}
     </div>

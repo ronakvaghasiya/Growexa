@@ -9,7 +9,7 @@ import { pageMetadata } from "../lib/seo";
 export const metadata = pageMetadata({
   title: "Growexa",
   description:
-    "Agency services and SaaS growth tools. Create. Automate. Collaborate. Grow. — without fabricated marketplace claims.",
+    "Agency services and commercial SaaS for lead operations, automation, and growth workflows. Create. Automate. Collaborate. Grow.",
   path: "/",
 });
 
@@ -20,8 +20,8 @@ export default function HomePage() {
 
       <Section
         eyebrow="Who it’s for"
-        title="Built first for agencies and businesses"
-        description="Agencies and businesses start with Lead CRM. Creator and brand modules unlock as they go live."
+        title="Built for agencies and businesses that run on inquiries"
+        description="Start with Lead CRM. Creator and brand modules unlock as they go live—labeled clearly until then."
       >
         <div className="grid gap-8 md:grid-cols-2">
           <AudienceTeaser
@@ -40,25 +40,25 @@ export default function HomePage() {
       <Section
         className="bg-bg-muted/50"
         eyebrow="How engagements start"
-        title="Three steps. No vanity metrics."
-        description="A short engagement to prove Lead CRM value while the full commercial product continues shipping."
+        title="Three steps to productive ops"
+        description="Scope the workspace, run real capture → qualify → follow-up, then decide paid fit from usage—not vanity metrics."
       >
         <ol className="grid gap-8 md:grid-cols-3">
           {[
             {
               step: "1",
               title: "Scope",
-              body: "Agree segment, seats, and lead volume in a pilot SOW — pricing on inquiry.",
+              body: "Agree segment, seats, and lead volume. Pricing stays on inquiry until list prices are approved.",
             },
             {
               step: "2",
               title: "Operate",
-              body: "Run capture → qualify → follow-up inside a tenant-isolated workspace.",
+              body: "Run capture → qualify → follow-up inside a tenant-isolated workspace with clear owners.",
             },
             {
               step: "3",
               title: "Review",
-              body: "Weekly check-ins on real usage. Convert only if the ops fit is clear.",
+              body: "Weekly check-ins on real usage. Convert only when the operational fit is clear.",
             },
           ].map((item) => (
             <li key={item.step} className="border-t border-border pt-4">
@@ -75,7 +75,7 @@ export default function HomePage() {
       <Section
         eyebrow="Activation gates"
         title="Marketplace and Meta automation activate after approvals"
-        description="We document future direction without inventing listings, reach, or live channel claims."
+        description="We document the commercial roadmap without inventing listings, reach, or live channel claims."
       >
         <Inline>
           <CtaLink href="/marketplace" variant="outline">

@@ -14,12 +14,18 @@ export function DataTable({
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-md border border-border">
+    <div className="w-full overflow-x-auto rounded-md border border-border bg-bg-elevated">
       <table className="min-w-full text-left text-sm">
-        <thead className="bg-bg-muted text-ink-muted">
+        <thead className="sticky top-0 z-[1] bg-bg-muted text-ink-muted">
           <tr>
             {columns.map((col) => (
-              <th key={col.key} className={cn("px-3 py-2 font-medium", col.className)}>
+              <th
+                key={col.key}
+                className={cn(
+                  "px-3 py-2 text-xs font-medium uppercase tracking-wide",
+                  col.className,
+                )}
+              >
                 {col.label}
               </th>
             ))}
@@ -27,9 +33,15 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((row, idx) => (
-            <tr key={idx} className="border-t border-border">
+            <tr
+              key={idx}
+              className={cn(
+                "border-t border-border transition-colors hover:bg-bg-muted/40",
+                idx % 2 === 1 && "bg-bg-muted/20",
+              )}
+            >
               {columns.map((col) => (
-                <td key={col.key} className={cn("px-3 py-2 align-top text-ink", col.className)}>
+                <td key={col.key} className={cn("px-3 py-2.5 align-middle text-ink", col.className)}>
                   {row[col.key]}
                 </td>
               ))}
@@ -76,7 +88,7 @@ export function Pagination({
         <span className="text-ink-muted">Previous</span>
       )}
       <span className="text-ink-muted">
-        Page {page} of {pages}
+        Page {page} of {pages} · {total} total
       </span>
       {page < pages ? (
         <a className="text-ink underline-offset-2 hover:underline" href={href(page + 1)}>

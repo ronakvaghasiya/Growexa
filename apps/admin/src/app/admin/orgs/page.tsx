@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from "@growexa/ui";
 import { ConfirmFields } from "@/components/confirm-form";
 import { DataTable, Pagination } from "@/components/data-table";
+import { FilterBar } from "@/components/filter-bar";
 import { ErrorBanner, PageHeader } from "@/components/gated-panel";
 import { createOrganizationAction } from "@/lib/admin-actions";
 import { listOrganizations, pageSize } from "@/lib/admin-data";
@@ -23,16 +24,19 @@ export default async function AdminOrgsPage({
     <div className="space-y-8">
       <PageHeader
         title="Organizations"
-        description="Create and review pilot tenants. Disable requires typed confirmation + email reauth."
+        description="Create and review tenants. Disable requires typed confirmation + email reauth."
       />
       <ErrorBanner code={error} />
 
-      <form className="mb-2 flex flex-wrap gap-2" method="get">
-        <Input name="q" defaultValue={q ?? ""} placeholder="Search name or slug" aria-label="Search organizations" />
-        <Button type="submit" variant="secondary" size="sm">
-          Search
-        </Button>
-      </form>
+      <FilterBar submitLabel="Search" ariaLabel="Search organizations">
+        <Input
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Search name or slug"
+          aria-label="Search organizations"
+          className="min-w-[14rem] flex-1"
+        />
+      </FilterBar>
 
       <DataTable
         columns={[
@@ -58,7 +62,7 @@ export default async function AdminOrgsPage({
             </Link>
           ),
         }))}
-        empty="No organizations (or Supabase unconfigured)."
+        empty="No organizations (or database unconfigured)."
       />
       <Pagination page={page} total={total} pageSize={pageSize()} basePath="/admin/orgs" query={{ q }} />
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/gated-panel";
 import { listOrganizations, pageSize } from "@/lib/admin-data";
 import { requireAdminSession } from "@/lib/session";
@@ -22,12 +23,15 @@ export default async function AdminBrandsPage({
         title="Brands"
         description="Brand workspace listing with controlled status via organization detail. No unauthorized impersonation."
       />
-      <form className="mb-4 flex flex-wrap gap-2" method="get">
-        <Input name="q" defaultValue={q ?? ""} placeholder="Search brands" aria-label="Search brands" />
-        <button type="submit" className="rounded-md bg-brand px-3 py-2 text-sm text-[#F7F6F2]">
-          Search
-        </button>
-      </form>
+      <FilterBar submitLabel="Search" ariaLabel="Search brands">
+        <Input
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Search brands"
+          aria-label="Search brands"
+          className="min-w-[14rem] flex-1"
+        />
+      </FilterBar>
       <DataTable
         columns={[
           { key: "name", label: "Brand" },

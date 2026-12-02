@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/gated-panel";
 import { listOrganizations, pageSize } from "@/lib/admin-data";
 import { requireAdminSession } from "@/lib/session";
@@ -22,12 +23,15 @@ export default async function AdminAgenciesPage({
         title="Agencies"
         description="Agency workspace listing and membership overview via org detail. Cross-workspace mods require authorization."
       />
-      <form className="mb-4 flex flex-wrap gap-2" method="get">
-        <Input name="q" defaultValue={q ?? ""} placeholder="Search agencies" aria-label="Search agencies" />
-        <button type="submit" className="rounded-md bg-brand px-3 py-2 text-sm text-[#F7F6F2]">
-          Search
-        </button>
-      </form>
+      <FilterBar submitLabel="Search" ariaLabel="Search agencies">
+        <Input
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Search agencies"
+          aria-label="Search agencies"
+          className="min-w-[14rem] flex-1"
+        />
+      </FilterBar>
       <DataTable
         columns={[
           { key: "name", label: "Agency" },

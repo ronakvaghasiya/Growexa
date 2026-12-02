@@ -1,5 +1,6 @@
 import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/gated-panel";
 import { listAuditLogs, pageSize } from "@/lib/admin-data";
 import { requireAdminSession } from "@/lib/session";
@@ -33,15 +34,24 @@ export default async function AdminAuditPage({
     <div>
       <PageHeader
         title="Audit logs"
-        description="Append-only privileged events. Ordinary admins cannot alter history. Secrets in metadata are redacted in the UI. Retention: keep indefinitely for pilot; CA/legal may set purge policy later."
+        description="Append-only privileged events. Ordinary admins cannot alter history. Secrets in metadata are redacted in the UI."
       />
-      <form className="mb-4 flex flex-wrap gap-2" method="get">
-        <Input name="action" defaultValue={action ?? ""} placeholder="Filter action" aria-label="Filter action" />
-        <Input name="actor" defaultValue={actor ?? ""} placeholder="Actor user id" aria-label="Filter actor" />
-        <button type="submit" className="rounded-md bg-brand px-3 py-2 text-sm text-[#F7F6F2]">
-          Filter
-        </button>
-      </form>
+      <FilterBar ariaLabel="Filter audit logs">
+        <Input
+          name="action"
+          defaultValue={action ?? ""}
+          placeholder="Filter action"
+          aria-label="Filter action"
+          className="min-w-[12rem] flex-1"
+        />
+        <Input
+          name="actor"
+          defaultValue={actor ?? ""}
+          placeholder="Actor user id"
+          aria-label="Filter actor"
+          className="min-w-[12rem] flex-1"
+        />
+      </FilterBar>
       <DataTable
         columns={[
           { key: "when", label: "When" },
@@ -49,7 +59,7 @@ export default async function AdminAuditPage({
           { key: "action", label: "Action" },
           { key: "target", label: "Target" },
           { key: "outcome", label: "Outcome" },
-          { key: "meta", label: "Metadata" },
+          { key: "meta", label: "Metadata", className: "max-w-[20rem] truncate" },
         ]}
         rows={rows.map((row) => ({
           when: new Date(row.created_at).toISOString(),

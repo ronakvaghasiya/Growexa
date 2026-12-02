@@ -7,9 +7,9 @@ export function FeaturesSection() {
   return (
     <Section
       id="features"
-      eyebrow="What Growexa is building"
-      title="Lead CRM live. Studio, automation, and marketplace labeled honestly until activation."
-      description="Feature cards distinguish live capabilities from modules that require provider approval before activation."
+      eyebrow="Product surface"
+      title="Lead CRM live. Studio, automation, and marketplace labeled until activation."
+      description="Live capabilities sit next to approval-gated modules—so buyers see the commercial product without invented readiness claims."
     >
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {homepageFeatures.map((feature) => (

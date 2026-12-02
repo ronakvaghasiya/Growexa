@@ -19,7 +19,7 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
     problem:
       "Client inquiries scatter across inboxes and sheets. Handoffs stall without a shared pipeline.",
     offer:
-      "Growexa’s pilot centers on multi-client Lead CRM: capture, stage, follow up, and report—without claiming marketplace GMV or Meta-scale automation.",
+      "Growexa gives agencies multi-client Lead CRM: capture, stage, follow up, and report—without claiming marketplace GMV or Meta-scale automation before those modules activate.",
     outcomes: [
       "One workspace per client with hard isolation",
       "Shared stages and next actions for delivery teams",
@@ -32,18 +32,18 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
         availability: "pilot",
       },
       {
-        title: "Campaign-style ops hygiene",
-        body: "Lead stages and follow-ups for inquiry work. Full campaign management product is later scope.",
+        title: "Pipeline hygiene",
+        body: "Lead stages and follow-ups for inquiry work. Full campaign management ships in later product scope.",
         availability: "pilot",
       },
       {
         title: "Reporting basics",
-        body: "Lead volume and stage counts—no fabricated dashboards or vanity metrics.",
+        body: "Lead volume and stage counts from real tenant data—no fabricated dashboards.",
         availability: "pilot",
       },
     ],
-    ctaLabel: "Request agency pilot",
-    ctaHref: "/contact?intent=pilot&segment=agency",
+    ctaLabel: "Book an agency demo",
+    ctaHref: "/contact?intent=demo&segment=agency",
   },
   businesses: {
     slug: "businesses",
@@ -52,11 +52,11 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
     problem:
       "Inbound interest dies when nobody owns the next step. Spreadsheets don’t enforce follow-ups.",
     offer:
-      "A Lead CRM pilot for capture → qualify → assign → follow up, with optional agency-assisted automation setup when compliance allows.",
+      "Capture → qualify → assign → follow up in one workspace, with optional agency-assisted automation setup when compliance allows.",
     outcomes: [
       "Clear owners and stages on every lead",
       "Follow-up visibility for the operating team",
-      "Path to paid monthly engagement after pilot learning",
+      "Path to paid monthly engagement from real usage",
     ],
     features: [
       {
@@ -71,31 +71,31 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
       },
       {
         title: "Messaging integrations",
-        body: "WhatsApp / Instagram hooks are approval-dependent. Marked planned until cleared.",
+        body: "WhatsApp / Instagram hooks are approval-dependent. Marked gated until cleared.",
         availability: "planned",
       },
     ],
-    ctaLabel: "Request a demo",
+    ctaLabel: "Book a demo",
     ctaHref: "/contact?intent=demo&segment=business",
     gatedNote: "Messaging integrations require explicit compliance approval before enablement.",
   },
   creators: {
     slug: "creators",
-    title: "Creator tools after the pilot path",
+    title: "Creator tools in the commercial roadmap",
     eyebrow: "For Creators",
     problem:
-      "Creators need content and collab tooling—but Growexa’s first paid path is agency Lead CRM, not creator SaaS.",
+      "Creators need content and collab tooling. Growexa’s first live commercial path is agency/business Lead CRM; creator SaaS activates next.",
     offer:
-      "This page describes the intended creator direction: AI-assisted content and collaborations. Soft CTA only; features stay gated.",
+      "This page describes the intended creator direction: AI-assisted content and collaborations. Soft CTA only; features stay gated until activation.",
     outcomes: [
-      "Interest list for post-pilot creator access",
-      "Honest labeling of planned vs live",
+      "Interest list for creator access",
+      "Honest labeling of live vs gated",
       "No marketplace booking promises today",
     ],
     features: [
       {
         title: "Creator workspace",
-        body: "Role-flavored dashboard is deferred behind a feature gate.",
+        body: "Role-flavored dashboard remains behind a feature gate.",
         availability: "planned",
       },
       {
@@ -105,7 +105,7 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
       },
       {
         title: "Collaborations",
-        body: "Marketplace-adjacent collabs ship with marketplace epics—not now.",
+        body: "Marketplace-adjacent collabs ship with marketplace activation—not before.",
         availability: "planned",
       },
     ],
@@ -115,21 +115,21 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
   },
   brands: {
     slug: "brands",
-    title: "Brand discovery stays downstream of agency pilots",
+    title: "Brand discovery ships with marketplace activation",
     eyebrow: "For Brands",
     problem:
-      "Brands want creator discovery and regional media booking. Those marketplaces are future scope.",
+      "Brands want creator discovery and regional media booking. Those marketplaces are commercial scope—not inventable inventory today.",
     offer:
-      "Today, brands benefit as clients of agencies using Growexa Lead CRM. Direct brand SKUs and booking are planned—not live.",
+      "Today, brands benefit as clients of agencies using Growexa Lead CRM. Direct brand SKUs and booking are planned—and labeled until live.",
     outcomes: [
-      "Clear “planned” labels on discovery and media booking",
+      "Clear gated labels on discovery and media booking",
       "No unsupported reach or audience claims",
       "Waitlist CTA for brand interest",
     ],
     features: [
       {
         title: "Creator discovery",
-        body: "Search and shortlist flows belong to marketplace epics. Not live.",
+        body: "Search and shortlist flows belong to marketplace activation. Not live.",
         availability: "planned",
       },
       {
@@ -139,7 +139,7 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
       },
       {
         title: "Campaign management",
-        body: "Approvals and brand campaign shells are deferred.",
+        body: "Approvals and brand campaign shells activate with campaign product gates.",
         availability: "planned",
       },
     ],

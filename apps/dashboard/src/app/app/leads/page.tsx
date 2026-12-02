@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, EmptyState, Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/crm/data-table";
+import { FilterField, FilterToolbar } from "@/components/crm/filter-toolbar";
 import { LeadStatusChip } from "@/components/crm/lead-status-chip";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { LEAD_STATUSES } from "@/lib/crm/lead-status";
@@ -36,7 +37,7 @@ export default async function LeadsPage({
     <div className="space-y-6">
       <PageHeader
         title="Leads"
-        description={`Tenant-scoped list for ${workspace.active.organization.name}.`}
+        description={`${workspace.active.organization.name} · tenant-scoped list`}
         actions={
           <>
             <Link href="/app/leads/import">
@@ -63,13 +64,11 @@ export default async function LeadsPage({
         </p>
       ) : null}
 
-      <form className="flex flex-wrap items-end gap-2" method="get">
-        <label className="grid gap-1 text-sm">
-          <span className="text-ink-muted">Search</span>
+      <FilterToolbar ariaLabel="Lead filters">
+        <FilterField label="Search">
           <Input name="q" defaultValue={q ?? ""} placeholder="Name, email, phone" aria-label="Search leads" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          <span className="text-ink-muted">Stage</span>
+        </FilterField>
+        <FilterField label="Stage" className="min-w-[8rem] flex-none">
           <select
             name="status"
             defaultValue={status ?? ""}
@@ -83,20 +82,19 @@ export default async function LeadsPage({
               </option>
             ))}
           </select>
-        </label>
-        <label className="grid gap-1 text-sm">
-          <span className="text-ink-muted">Source</span>
+        </FilterField>
+        <FilterField label="Source" className="min-w-[8rem] flex-none">
           <Input name="source" defaultValue={source ?? ""} placeholder="Source" aria-label="Filter by source" />
-        </label>
-        <Button type="submit" variant="secondary" size="sm">
-          Filter
+        </FilterField>
+        <Button type="submit" variant="secondary" size="sm" className="mb-0.5">
+          Apply
         </Button>
-      </form>
+      </FilterToolbar>
 
       {!available ? (
         <EmptyState
           title="Lead data unavailable"
-          description="Supabase is unconfigured or the query failed. No mock leads are shown."
+          description="Database is unconfigured or the query failed. No mock leads are shown."
         />
       ) : rows.length === 0 ? (
         <EmptyState

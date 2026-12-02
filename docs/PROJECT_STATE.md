@@ -6,6 +6,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
+- **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, founder brand lock, GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
@@ -33,6 +34,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Batch B: continue premium UI pass on website conversion surfaces + dashboard CRM chrome; close audit gaps (gated modules still empty by design until flags/approvals)
+- Batch C: deepen CRM detail/import UX + dashboard shell consistency; admin remaining list pages; founder brand lock; close audit gaps on gated modules (still empty by design until flags/approvals)
 - Do not flip live Meta/Razorpay/marketplace without owner + provider approval
 - Capture before/after screenshots when browser available

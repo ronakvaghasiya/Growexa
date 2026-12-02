@@ -20,7 +20,7 @@ export function ContactForm() {
   const params = useSearchParams();
   const initialIntent = useMemo(() => {
     const value = params.get("intent");
-    return intents.includes(value as ContactIntent) ? (value as ContactIntent) : "pilot";
+    return intents.includes(value as ContactIntent) ? (value as ContactIntent) : "demo";
   }, [params]);
   const initialSegment = useMemo(() => {
     const value = params.get("segment");

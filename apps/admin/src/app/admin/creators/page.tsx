@@ -1,5 +1,6 @@
 import { Badge, Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
+import { FilterBar } from "@/components/filter-bar";
 import { GatedPanel, PageHeader } from "@/components/gated-panel";
 import { listCreators, pageSize } from "@/lib/admin-data";
 import { isAdminFeatureEnabled } from "@/lib/feature-flags";
@@ -31,12 +32,15 @@ export default async function AdminCreatorsPage({
         />
       ) : null}
 
-      <form className="flex flex-wrap gap-2" method="get">
-        <Input name="q" defaultValue={q ?? ""} placeholder="Search creators" aria-label="Search creators" />
-        <button type="submit" className="rounded-md bg-brand px-3 py-2 text-sm text-[#F7F6F2]">
-          Search
-        </button>
-      </form>
+      <FilterBar submitLabel="Search" ariaLabel="Search creators" className="mb-0">
+        <Input
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Search creators"
+          aria-label="Search creators"
+          className="min-w-[14rem] flex-1"
+        />
+      </FilterBar>
 
       <DataTable
         columns={[

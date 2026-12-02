@@ -6,8 +6,12 @@ import { StatusBadge } from "./status-badge";
 export function AudiencePageView({ page }: { page: AudienceContent }) {
   return (
     <>
-      <section className="border-b border-border bg-[linear-gradient(180deg,#f7f6f2_0%,#eceae4_100%)]">
-        <Container className="py-16 sm:py-20">
+      <section className="relative overflow-hidden border-b border-border">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(165deg,#f3f5f7_0%,#e6eaef_55%,#dfe6ee_100%),radial-gradient(ellipse_at_top_right,rgba(11,110,106,0.12),transparent_50%)]"
+        />
+        <Container className="relative py-16 sm:py-20">
           <p className="text-sm font-medium uppercase tracking-wide text-brand">{page.eyebrow}</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
             {page.title}

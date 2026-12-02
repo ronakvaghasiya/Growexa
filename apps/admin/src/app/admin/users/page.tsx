@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/gated-panel";
 import { pageSize, searchUsers } from "@/lib/admin-data";
 import { requireAdminSession } from "@/lib/session";
@@ -22,12 +23,15 @@ export default async function AdminUsersPage({
         title="Users"
         description="Minimal profile directory for platform admins. No credentials or secrets are exposed."
       />
-      <form className="mb-4 flex flex-wrap gap-2" method="get">
-        <Input name="q" defaultValue={q ?? ""} placeholder="Search display name" aria-label="Search users" />
-        <button type="submit" className="rounded-md bg-brand px-3 py-2 text-sm text-[#F7F6F2]">
-          Search
-        </button>
-      </form>
+      <FilterBar submitLabel="Search" ariaLabel="Search users">
+        <Input
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Search display name"
+          aria-label="Search users"
+          className="min-w-[14rem] flex-1"
+        />
+      </FilterBar>
       <DataTable
         columns={[
           { key: "name", label: "Display name" },
@@ -45,7 +49,7 @@ export default async function AdminUsersPage({
             </Link>
           ),
         }))}
-        empty="No users found (or Supabase unconfigured)."
+        empty="No users found (or database unconfigured)."
       />
       <Pagination page={page} total={total} pageSize={pageSize()} basePath="/admin/users" query={{ q }} />
     </div>

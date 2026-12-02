@@ -25,8 +25,8 @@ export default function AboutPage() {
           </p>
           <p>
             Audiences include agencies, businesses, creators, and brands. Creator and brand product
-            shells are feature-gated until after the pilot. Marketplace GMV and Meta-scale automation
-            are documented as later scope—not current offers.
+            shells stay feature-gated until activation. Marketplace GMV and Meta-scale automation are
+            documented as commercial scope—not current live offers.
           </p>
           <p>
             This page uses approved-direction copy from the provisional PRD only. We do not invent
