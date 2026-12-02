@@ -36,17 +36,17 @@ export const productNav: NavGroup = {
     {
       href: "/features",
       label: "Features",
-      description: "Lead CRM, automation, AI Studio, marketplace gates",
+      description: "Lead CRM, pipeline, follow-ups — what’s live vs gated",
     },
     {
       href: "/marketplace",
       label: "Marketplace",
-      description: "Creator and regional media discovery intro",
+      description: "Creator & regional media intro — waitlist only",
     },
     {
       href: "/faq",
       label: "FAQ",
-      description: "Plans, integrations, and cancellation basics",
+      description: "Plans, integrations, cancellation — honest answers",
     },
   ],
 };
@@ -58,22 +58,22 @@ export const audienceNav: NavGroup = {
     {
       href: "/for/agencies",
       label: "Agencies",
-      description: "Multi-client workspaces and delivery ops",
+      description: "Multi-client CRM and delivery hygiene",
     },
     {
       href: "/for/businesses",
       label: "Businesses",
-      description: "Inquiry capture, pipeline, follow-ups",
+      description: "Capture → stage → follow up in one workspace",
     },
     {
       href: "/for/creators",
       label: "Creators",
-      description: "Studio tools and collaboration workflows",
+      description: "Studio direction — soft interest list today",
     },
     {
       href: "/for/brands",
       label: "Brands",
-      description: "Creator discovery and campaign ops",
+      description: "Discovery & campaigns — waitlist until live",
     },
   ],
 };

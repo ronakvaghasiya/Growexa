@@ -97,10 +97,10 @@ Columns: **ID** · **Expected** · **Actual** · **Paths** · **Status** · **Mi
 
 | ID | Expected | Actual | Paths | Status | Missing | UI | BE | Tests | Blockers | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCRUM-74…89 | Header, hero, features, audience pages, pricing, marketplace, about, contact, FAQ, blog, legal, footer | Routes exist; homepage 18-section interactive | `apps/website/src/app/**`, `components/home/**` | `partial` / `ui-provisional` | Owner visual approval; richer secondary CRO; real blog CMS | Strong homepage; secondary pages thinner | Contact form local; CMS gated | `e2e/tests/website.spec.ts` | Owner approval | Batch 2 website polish |
-| SCRUM-81 | Pricing page | Inquiry-only; DB/config disclaimer; **no invented ₹** | `pricing/page.tsx`, `content/pricing.ts`, `PricingPlans` | `partial` | Approved price config | Honest | Admin pricing gated | — | Founder + CA | Keep homepage free of list prices |
+| SCRUM-74…89 | Header, hero, features, audience pages, pricing, marketplace, about, contact, FAQ, blog, legal, footer | Routes exist; homepage 18-section interactive; **Batch 2** secondary CRO (mega menu, CTA bands, motion, BrandMark heroes) | `apps/website/src/app/**`, `components/**` | `partial` / `ui-provisional` | Owner visual approval; real blog CMS | Strong homepage + richer secondary | Contact form local; CMS gated | `e2e/tests/website.spec.ts` | Owner approval | Shots: `docs/assets/commercial-batch-2/` |
+| SCRUM-81 | Pricing page | Inquiry-only; DB/config disclaimer; **no invented ₹**; CTA band | `pricing/page.tsx`, `content/pricing.ts`, `PricingPlans` | `partial` | Approved price config | Honest | Admin pricing gated | — | Founder + CA | Keep homepage free of list prices |
 | SCRUM-86 | Blog | Empty-honest index; no fabricated posts | `content/blog.ts`, admin CMS gated | `gated-shell` | Editorial + CMS publish | OK empty | CMS unavailable | — | Content | — |
-| SCRUM-90…91 | SEO + responsive | Metadata helpers; E2E a11y/perf | `lib/seo.ts`, e2e | `partial` | OG image set; prod SEO probe | — | — | Partial | Domains | Batch 2+ |
+| SCRUM-90…91 | SEO + responsive | Metadata helpers + default OG image; E2E a11y/perf | `lib/seo.ts`, `public/og-default.png`, e2e | `partial` | Prod SEO probe after domain | — | — | Partial | Domains | Owner domain/DNS |
 
 ### EP-06 Dashboard shell — SCRUM-92…106 (t-068…082)
 

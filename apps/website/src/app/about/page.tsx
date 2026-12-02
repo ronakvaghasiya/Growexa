@@ -1,6 +1,8 @@
 import { Container, Inline } from "@growexa/ui";
 import { CtaLink } from "../../components/cta-link";
 import { MarketingPageHero } from "../../components/marketing-page-hero";
+import { PageCtaBand } from "../../components/page-cta-band";
+import { Reveal } from "../../components/reveal";
 import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
@@ -29,17 +31,19 @@ export default function AboutPage() {
 
       <section className="py-16 sm:py-20">
         <Container className="max-w-3xl">
-          <div className="space-y-5 text-base leading-relaxed text-ink-muted">
-            <p>
-              Audiences include agencies, businesses, creators, and brands. Creator and brand product
-              shells stay feature-gated until activation. Marketplace GMV and Meta-scale automation
-              are commercial scope—not current live offers.
-            </p>
-            <p>
-              We do not invent team bios, testimonials, customer logos, partnerships, or milestones.
-              Pricing stays on inquiry until list prices are approved.
-            </p>
-          </div>
+          <Reveal>
+            <div className="space-y-5 text-base leading-relaxed text-ink-muted">
+              <p>
+                Audiences include agencies, businesses, creators, and brands. Creator and brand product
+                shells stay feature-gated until activation. Marketplace GMV and Meta-scale automation
+                are commercial scope—not current live offers.
+              </p>
+              <p>
+                We do not invent team bios, testimonials, customer logos, partnerships, or milestones.
+                Pricing stays on inquiry until list prices are approved.
+              </p>
+            </div>
+          </Reveal>
           <Inline className="mt-10">
             <CtaLink href="/for/agencies" variant="outline">
               Agency Lead CRM
@@ -50,6 +54,10 @@ export default function AboutPage() {
           </Inline>
         </Container>
       </section>
+      <PageCtaBand
+        title="Talk through a pilot"
+        description="Start with agency or business Lead CRM. Everything else stays labeled until it is truly live."
+      />
     </>
   );
 }

@@ -190,6 +190,8 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | AppFrame / PageShell / Container | Shell layout |
 | Feature gates | User-facing badge: availability labels (not ticket IDs) |
 | Website demos / illustrations | Original SVGs + CSS-timed demos; labeled simulated |
+| MarketingPageHero / PageCtaBand | Brand-first secondary heroes + dark conversion bands |
+| CapabilityMarquee / BorderBeam / Reveal | MIT Magic UI–style CSS motion; `prefers-reduced-motion` safe |
 
 ---
 
@@ -236,3 +238,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | 2026-12-02 | Compared A/B; selected Graphite Signal; Harbor Forge kill-switch |
 | 2026-12-02 | Website redesign: Volt Lattice selected over Harbor Forge; sans display stack; shared tokens + logo + demos |
 | 2026-12-02 | Batch 1: BrandMark in `@growexa/ui`; favicon/mark mirrored to dashboard/admin; jargon scrub |
+| 2026-12-02 | Batch 2: secondary marketing CRO; mega menu; OG default; CSS motion primitives (no paid templates) |

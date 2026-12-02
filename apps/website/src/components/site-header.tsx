@@ -42,7 +42,7 @@ function NavLink({
   );
 }
 
-function NavDropdown({ group }: { group: NavGroup }) {
+function NavDropdown({ group, wide }: { group: NavGroup; wide?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
@@ -95,12 +95,46 @@ function NavDropdown({ group }: { group: NavGroup }) {
         <div
           id={panelId}
           role="menu"
-          className="absolute left-0 top-full z-50 w-72 pt-2 motion-safe:animate-[fade-up_180ms_ease-out]"
+          className={cn(
+            "absolute left-0 top-full z-50 pt-2 motion-safe:animate-[fade-up_160ms_ease-out]",
+            wide ? "w-[28rem]" : "w-80",
+          )}
         >
-          <div className="rounded-xl border border-border bg-bg-elevated p-2 shadow-[0_18px_40px_-28px_rgba(11,20,32,0.55)]">
-            {group.items.map((item) => (
-              <DropdownItem key={item.href} item={item} onNavigate={() => setOpen(false)} />
-            ))}
+          <div className="overflow-hidden rounded-xl border border-border bg-bg-elevated shadow-[0_18px_40px_-28px_rgba(11,20,32,0.55)]">
+            <div className="border-b border-border bg-bg-muted/50 px-3 py-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
+                {group.label}
+              </p>
+            </div>
+            <div className={cn("p-2", wide ? "grid grid-cols-2 gap-1" : "flex flex-col gap-0.5")}>
+              {group.items.map((item) => (
+                <DropdownItem key={item.href} item={item} onNavigate={() => setOpen(false)} />
+              ))}
+            </div>
+            {group.id === "product" ? (
+              <div className="border-t border-border bg-bg-muted/40 px-3 py-2.5">
+                <Link
+                  href="/contact?intent=demo"
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="text-sm font-medium text-brand hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Book a product demo →
+                </Link>
+              </div>
+            ) : null}
+            {group.id === "solutions" ? (
+              <div className="border-t border-border bg-bg-muted/40 px-3 py-2.5">
+                <Link
+                  href="/pricing"
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="text-sm font-medium text-brand hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Compare plan shapes →
+                </Link>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -153,7 +187,7 @@ export function SiteHeader() {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           <NavDropdown group={productNav} />
-          <NavDropdown group={audienceNav} />
+          <NavDropdown group={audienceNav} wide />
           {primaryNav.map((item) => (
             <NavLink key={item.href} href={item.href} label={item.label} />
           ))}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * SCRUM-91 — static audit of public website routes, links, and copy constraints.
+ * Static audit of public website routes, links, and copy constraints.
  * Records actual checks (not assumed passes).
  */
 import assert from "node:assert/strict";

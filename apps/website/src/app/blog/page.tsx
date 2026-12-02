@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@growexa/ui";
 import { MarketingPageHero } from "../../components/marketing-page-hero";
+import { PageCtaBand } from "../../components/page-cta-band";
 import { blogArticles } from "../../content/blog";
 import { pageMetadata } from "../../lib/seo";
 
@@ -44,6 +45,12 @@ export default function BlogIndexPage() {
           )}
         </Container>
       </section>
+      <PageCtaBand
+        title="Prefer a live walkthrough?"
+        description="Skip empty editorial — book a demo of Lead CRM instead."
+        secondaryHref="/resources"
+        secondaryLabel="Pilot checklist"
+      />
     </>
   );
 }

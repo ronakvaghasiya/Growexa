@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Inline, cn } from "@growexa/ui";
 import { pricingDisclaimer, pricingPlans, type BillingPeriod } from "../content/pricing";
+import { BorderBeam } from "./border-beam";
 import { CtaLink } from "./cta-link";
 
 export function PricingPlans() {
@@ -35,12 +36,11 @@ export function PricingPlans() {
       <ul className="mt-10 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         {pricingPlans.map((plan) => {
           const display = period === "monthly" ? plan.monthlyDisplay : plan.yearlyDisplay;
-          return (
-            <li
-              key={plan.id}
+          const body = (
+            <div
               className={cn(
-                "flex h-full flex-col rounded-lg border border-border bg-bg-elevated p-6",
-                plan.highlighted && "border-brand shadow-sm",
+                "flex h-full flex-col p-6",
+                plan.highlighted && "shadow-sm",
               )}
             >
               <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
@@ -67,6 +67,20 @@ export function PricingPlans() {
                   {plan.ctaLabel}
                 </CtaLink>
               </Inline>
+            </div>
+          );
+
+          return (
+            <li key={plan.id} className="h-full">
+              {plan.highlighted ? (
+                <BorderBeam active className="h-full">
+                  {body}
+                </BorderBeam>
+              ) : (
+                <div className="flex h-full flex-col rounded-lg border border-border bg-bg-elevated">
+                  {body}
+                </div>
+              )}
             </li>
           );
         })}

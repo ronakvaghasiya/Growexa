@@ -8,6 +8,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
 - **Homepage interactive deep pass (2026-12-02):** Full conversion homepage (18 sections) — signature hero with IG/WA/CRM play·pause·replay demos, integrations, pain/outcome, product demos, marketplace, campaigns, audience tabs, onboarding, verified proof only, pricing preview, FAQ, final CTA + dark footer. Screenshots: `docs/assets/homepage-interactive/{before,after}/`. **Pending owner visual approval** (not declared complete).
 - **Commercial Batch 1 (2026-12-02):** Gap audit `docs/PRODUCT_GAP_AUDIT.md` (20/20 epics) + `docs/TEMPLATE_EVAL.md` (MIT-only adopt; no paid templates). Shared `BrandMark` in `@growexa/ui`; favicon/mark on website/dashboard/admin; shell brand parity; residual MVP jargon scrub in product-adjacent docs.
+- **Commercial Batch 2 (2026-12-02):** Public website secondary-page CRO — mega-menu polish, BrandMark heroes, capability marquee + border-beam (MIT Magic UI patterns / CSS only), page CTA bands, SEO/OG default image, reduced-motion preserved. Homepage interactive still **pending owner visual approval** (not rewritten). Screenshots: `docs/assets/commercial-batch-2/{before,after}/`.
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
@@ -58,7 +59,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) before design signoff; then founder brand lock (Volt Lattice vs Harbor Forge); **Batch 2** website polish per `docs/PRODUCT_GAP_AUDIT.md`; invite accept/redeem once SMTP ready; agency workspace settings write; production CSP probe after deploy; no live Meta/Razorpay/marketplace without owner + provider approval
+- **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) + Batch 2 secondary pages (`docs/assets/commercial-batch-2/after/`) before design signoff; then founder brand lock (Volt Lattice vs Harbor Forge)
+- **Batch 3 suggestion:** dashboard commercial chrome — BrandMark shell already in; Kiranism/TailAdmin density on CRM/agency/settings; honest gated empties for creator/brand; no live Meta/Razorpay flips
+- Invite accept/redeem once SMTP ready; agency workspace settings write; production CSP probe after deploy; no live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision
 - CSP: production keeps nonce + strict-dynamic without `unsafe-eval`; Next.js **dev** allows `unsafe-eval` via `prepareCspMiddlewareHeaders` so client hydration works locally
-- Optional: deeper motion polish, OG image set, and authenticated dashboard/admin visual spot-checks after brand lock
+- Remaining website gaps: real blog CMS/editorial; approved INR list prices; prod SEO probe after domain; owner brand lock

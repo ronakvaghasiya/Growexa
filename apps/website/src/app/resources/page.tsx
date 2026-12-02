@@ -1,6 +1,8 @@
 import { Container } from "@growexa/ui";
 import { CtaLink } from "../../components/cta-link";
 import { MarketingPageHero } from "../../components/marketing-page-hero";
+import { PageCtaBand } from "../../components/page-cta-band";
+import { Reveal } from "../../components/reveal";
 import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
@@ -58,8 +60,8 @@ export default function ResourcesPage() {
       <section className="py-16 sm:py-20">
         <Container className="max-w-3xl">
           <div className="space-y-10">
-            {checklist.map((group) => (
-              <div key={group.title}>
+            {checklist.map((group, index) => (
+              <Reveal key={group.title} delayMs={index * 60}>
                 <h2 className="font-display text-xl font-semibold text-ink">{group.title}</h2>
                 <ul className="mt-4 space-y-3">
                   {group.items.map((item) => (
@@ -72,19 +74,21 @@ export default function ResourcesPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Reveal>
             ))}
 
-            <div className="border-t border-border pt-8">
-              <h2 className="font-display text-xl font-semibold text-ink">
-                Write your success definition
-              </h2>
-              <p className="mt-3 text-sm text-ink-muted">
-                Pick one to three measurable outcomes with a baseline method—for example “all new web
-                inquiries land in CRM within one business day.” Skip vanity percentages without
-                measurement.
-              </p>
-            </div>
+            <Reveal>
+              <div className="border-t border-border pt-8">
+                <h2 className="font-display text-xl font-semibold text-ink">
+                  Write your success definition
+                </h2>
+                <p className="mt-3 text-sm text-ink-muted">
+                  Pick one to three measurable outcomes with a baseline method—for example “all new web
+                  inquiries land in CRM within one business day.” Skip vanity percentages without
+                  measurement.
+                </p>
+              </div>
+            </Reveal>
 
             <p className="text-xs text-ink-muted">
               “Email me this checklist” opens the contact form with consent required. We do not
@@ -93,6 +97,10 @@ export default function ResourcesPage() {
           </div>
         </Container>
       </section>
+      <PageCtaBand
+        title="Bring your checklist to a demo"
+        description="We’ll map your inbound channels to Lead CRM stages — without inventing conversion rates."
+      />
     </>
   );
 }

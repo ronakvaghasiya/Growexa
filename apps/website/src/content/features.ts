@@ -69,12 +69,17 @@ export const featuresPageSections = [
   },
   {
     title: "Import / export",
-    body: "CSV export for org admins. Import paths ship with the CRM epic—not claimed live until implemented.",
+    body: "CSV export for org admins. Import paths ship with CRM depth—not claimed complete until verified live.",
     availability: "planned" as const,
   },
   {
     title: "AI Studio & marketplace",
     body: "In final product scope; live flips require keys, approvals, and honest empty states until then.",
+    availability: "planned" as const,
+  },
+  {
+    title: "Instagram & WhatsApp automation",
+    body: "OAuth, rules, and inbox shells exist. Live send stays fail-closed until Meta App Review and credentials clear.",
     availability: "planned" as const,
   },
 ];
