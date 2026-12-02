@@ -3,13 +3,13 @@
 | Field | Value |
 | --- | --- |
 | Updated | 2026-12-02 |
-| Ticket | SCRUM-60 (T-036); SCRUM-204 marketplace; SCRUM-216 regional media; SCRUM-228 campaigns |
-| Epic | SCRUM-8 / SCRUM-17 / SCRUM-18 / SCRUM-19 |
+| Ticket | SCRUM-60 (T-036); SCRUM-204 marketplace; SCRUM-216 regional media; SCRUM-228 campaigns; SCRUM-241 agency |
+| Epic | SCRUM-8 / SCRUM-17 / SCRUM-18 / SCRUM-19 / SCRUM-20 |
 | Status | Provisional — migrations are source of truth |
 
 ## Scope
 
-MVP bias: **agency + Lead CRM**. Creator marketplace + regional media + campaigns schemas ship fail-closed (`marketplaceLive=false`, `regionalMediaLive=false`, `campaignsLive=false`); no seed listings/GMV.
+MVP bias: **agency + Lead CRM**. Agency management schema ships with `agencyClientsLive=true` (data fail-closed without Supabase). Creator marketplace + regional media + campaigns schemas ship fail-closed (`marketplaceLive=false`, `regionalMediaLive=false`, `campaignsLive=false`); no seed listings/GMV/clients.
 
 ## Entities
 
@@ -32,6 +32,7 @@ organizations ◄── organization_memberships
    ├── ai_usage_events / automation_dispatches
    ├── campaigns (organization_id) + campaign_* (SCRUM-19; see below)
    ├── creators (organization_id) — agency roster
+   ├── agency_* (SCRUM-20; see below)
    ├── marketplace_* (SCRUM-17; see below)
    ├── regional_media_* (SCRUM-18; see below)
    └── audit_logs (organization_id nullable)
@@ -71,6 +72,16 @@ campaigns (extended lifecycle / wizard / budget_total_minor INR)
    ├── campaign_commission_rules → campaign_commission_snapshots
    ├── campaign_settlements (idempotent; no escrow)
    └── campaign_completion_reports (null ≠ zero; source-labeled)
+
+agency_workspace_settings
+agency_client_links (explicit; revocable)
+agency_team_invitations (single-use + expiry) → agency_membership_audit
+agency_client_permissions (owner/manager/staff; default deny)
+agency_approval_requests → agency_approval_decisions (versioned)
+agency_tasks → agency_task_activity
+agency_client_reports (source-labeled)
+agency_branding (disclosures required)
+agency_quota_snapshots (clients/seats)
 ```
 
 ## Tenant keys & ownership
@@ -83,6 +94,9 @@ campaigns (extended lifecycle / wizard / budget_total_minor INR)
 | `campaigns` | `organization_id` | SCRUM-19 management; lifecycle + wizard fields |
 | `campaign_*` | `organization_id` | Briefs/budgets/invites/deliverables/settlements |
 | `creators` | `organization_id` | Agency roster / future marketplace |
+| `agency_client_links` | `agency_organization_id` | Explicit link; revoke immediate |
+| `agency_client_permissions` | `agency_organization_id` + client | Client-scoped RBAC |
+| `agency_tasks` / `agency_approval_*` | agency + client | Authorized client scope only |
 | `marketplace_creator_profiles` | `organization_id` | Owner edits; directory via opt-in + published |
 | `marketplace_services` | `organization_id` | Draft/publish; minor-unit INR |
 | `marketplace_brand_shortlist` | `organization_id` | Brand tenant isolation |
@@ -116,6 +130,7 @@ campaigns (extended lifecycle / wizard / budget_total_minor INR)
 10. `20261202120000_creator_marketplace.sql` (SCRUM-17)
 11. `20261202130000_regional_media.sql` (SCRUM-18)
 12. `20261202140000_campaign_management.sql` (SCRUM-19)
+13. `20261202150000_agency_management.sql` (SCRUM-20)
 
 ## Constraints & indexes (highlights)
 

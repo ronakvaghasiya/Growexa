@@ -11,8 +11,11 @@ export const FEATURE_FLAGS = {
   aiStudioLive: true,
   /** Brand campaigns / discovery / media — deferred */
   brandLive: false,
-  /** Agency multi-client CRM table — schema not shipped yet */
-  agencyClientsLive: false,
+  /**
+   * Agency multi-client workspaces (SCRUM-20).
+   * Schema + UI scaffolding on; data fail-closed without Supabase keys.
+   */
+  agencyClientsLive: true,
   /** Lead CRM list/detail/pipeline/follow-ups — SCRUM-12 */
   leadCrmLive: true,
   /** In-app notifications persistence */

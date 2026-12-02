@@ -4,10 +4,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic focus:** SCRUM-19 — Campaign Management (**scaffolding Done**; live campaigns fail-closed)
+- **Epic focus:** SCRUM-20 — Agency Management (**scaffolding Done**; `agencyClientsLive=true`; data fail-closed without Supabase)
 - **Paused / waiting:** SCRUM-8 — Database & Authentication (children blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval; SCRUM-24 founder/sales marketing children
-- **Recently Done:** SCRUM-19 campaign scaffolding; SCRUM-18 regional media scaffolding; SCRUM-17 marketplace scaffolding; SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing children; SCRUM-16 Billing → SCRUM-11 Admin
-- **Next (board):** Prefer human SCRUM-8 unblocking; further marketplace/campaign epics stay MVP-deferred stubs
+- **Recently Done:** SCRUM-20 agency scaffolding; SCRUM-19 campaign scaffolding; SCRUM-18 regional media; SCRUM-17 marketplace; SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing; SCRUM-16 Billing → SCRUM-11 Admin
+- **Next (board):** Prefer human SCRUM-8 unblocking; remaining board largely human gates
 - **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing/GA4/marketplace/campaigns stay fail-closed without credentials + approvals
 
 ## Decisions (active)
@@ -19,6 +19,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Tenant isolation via `organization_id` + force RLS
 - **Marketplace (SCRUM-17):** schema + gated UI/API scaffolding; `marketplaceLive=false`; no fabricated listings/GMV/commissions (`docs/MARKETPLACE.md`)
 - **Regional media (SCRUM-18):** schema + gated UI/API scaffolding; `regionalMediaLive=false`; Gujarat taxonomy only (no seed pages/GMV); GST honest (`docs/REGIONAL_MEDIA.md`)
+- **Agency (SCRUM-20):** schema + UI/API scaffolding; `agencyClientsLive=true`; explicit client links/team/permissions/tasks/approvals/reports/branding/quotas; no fabricated clients/metrics (`docs/AGENCY.md`)
 - **Campaigns (SCRUM-19):** schema + gated UI/API scaffolding; `campaignsLive=false`; no fabricated campaigns/metrics/GMV/settlements (`docs/CAMPAIGNS.md`)
 - **Analytics (SCRUM-21):** `@growexa/analytics` event ingest + role dashboards + weekly/PDF/email + revenue; GA4/Meta/email fail-closed (`docs/ANALYTICS.md`)
 - **Marketing (SCRUM-24):** Positioning/brand drafts in `docs/marketing/`; website Plausible analytics fail-closed without `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`; lead magnet at `/resources`; pricing stays inquiry; no fabricated social proof
@@ -44,6 +45,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Prefer human Docker/Supabase keys (SCRUM-8) before more deferred marketplace/campaign epics
+- Prefer human Docker/Supabase keys (SCRUM-8) to unlock live agency client links + E2E
 - Keep campaigns / regional media / creator marketplace live flags off until founder approval + providers
 - Keep SCRUM-23 deploy tickets In Progress until secrets/DNS/owner approval

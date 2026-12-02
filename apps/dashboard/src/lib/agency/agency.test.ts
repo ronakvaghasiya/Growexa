@@ -1,0 +1,470 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { evaluateAgencyGates } from "./gates";
+import {
+  canPerform,
+  assertNoPrivilegeEscalation,
+  permissionsForRole,
+} from "./permissions";
+import {
+  resolveActiveWorkspace,
+  assertWorkspaceMembership,
+  validateWorkspaceSettings,
+} from "./workspace";
+import {
+  validateClientCreate,
+  isClientAuthorized,
+  revokeClientLink,
+  filterAuthorizedClients,
+  detectDuplicateActiveLink,
+} from "./clients";
+import {
+  validateInvitationCreate,
+  acceptInvitation,
+  invitationUsable,
+  defaultInvitationExpiry,
+} from "./invitations";
+import { canRemoveMember, buildMembershipAudit } from "./team";
+import {
+  validateApprovalRequest,
+  canDecideApproval,
+  decideApproval,
+  supersedeApproval,
+} from "./approvals";
+import {
+  validateTaskCreate,
+  canAssignTask,
+  transitionTask,
+  isOverdue,
+} from "./tasks";
+import {
+  validateReportCreate,
+  canAccessReport,
+  filterReportsForClients,
+} from "./reports";
+import { validateBrandingUpdate, defaultBranding } from "./branding";
+import {
+  reserveClientSlot,
+  releaseClientSlot,
+  reserveSeatSlot,
+  accessAllowedAfterRevocation,
+  defaultQuotaSnapshot,
+} from "./quotas";
+import { buildDashboardTotals, reconcileDashboardFilters } from "./dashboard";
+import type {
+  AgencyApprovalRequest,
+  AgencyClientLink,
+  AgencyClientReport,
+  AgencyTask,
+  AgencyTeamInvitation,
+} from "./types";
+
+const AGENCY = "agency-1";
+const CLIENT_A = "client-a";
+const CLIENT_B = "client-b";
+
+function liveGates(env: Record<string, string | undefined> = {}) {
+  return evaluateAgencyGates({
+    agencyClientsLive: true,
+    supabaseReady: true,
+    env,
+  });
+}
+
+test("gates: fail-closed without supabase; live when ready", () => {
+  const off = evaluateAgencyGates({
+    agencyClientsLive: false,
+    supabaseReady: false,
+    env: {},
+  });
+  assert.equal(off.agencyClientsLiveFlag, false);
+  assert.equal(off.supabaseReady, false);
+  assert.ok(off.reasons.some((r) => /supabase/i.test(r)));
+
+  const on = liveGates({});
+  assert.equal(on.agencyClientsLiveFlag, true);
+  assert.equal(on.approvalsAllowed, true);
+  assert.equal(on.tasksAllowed, true);
+  assert.equal(on.reportsAllowed, true);
+  assert.equal(on.brandingAllowed, true);
+
+  const disabled = liveGates({ GROWEXA_AGENCY_TASKS_LIVE: "false" });
+  assert.equal(disabled.tasksAllowed, false);
+});
+
+test("workspace: membership boundary + switcher", () => {
+  const memberships = [
+    { organizationId: AGENCY },
+    { organizationId: "other" },
+  ];
+  assert.equal(resolveActiveWorkspace({ memberships, requestedId: "other" })?.organizationId, "other");
+  assert.equal(
+    resolveActiveWorkspace({ memberships, requestedId: "missing" })?.organizationId,
+    AGENCY,
+  );
+  assert.equal(assertWorkspaceMembership(memberships, AGENCY), true);
+  assert.equal(assertWorkspaceMembership(memberships, "x"), false);
+
+  const badTz = validateWorkspaceSettings({ timezone: "not-a-zone" });
+  assert.equal(badTz.ok, false);
+  const ok = validateWorkspaceSettings({
+    displayName: "Acme Agency",
+    timezone: "Asia/Kolkata",
+  });
+  assert.equal(ok.ok, true);
+});
+
+test("clients: explicit link only; revocation immediate; no duplicates", () => {
+  const same = validateClientCreate({
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: AGENCY,
+  });
+  assert.equal(same.ok, false);
+
+  const link: AgencyClientLink = {
+    id: "l1",
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    status: "active",
+    displayName: "Client A",
+    revokedAt: null,
+  };
+  assert.equal(isClientAuthorized([link], AGENCY, CLIENT_A), true);
+  assert.equal(isClientAuthorized([link], AGENCY, CLIENT_B), false);
+
+  const revoked = revokeClientLink(link, "2026-12-02T00:00:00.000Z");
+  assert.equal(isClientAuthorized([revoked], AGENCY, CLIENT_A), false);
+  assert.equal(filterAuthorizedClients([revoked], AGENCY).length, 0);
+  assert.equal(detectDuplicateActiveLink([link], AGENCY, CLIENT_A), true);
+});
+
+test("invitations: single-use + expiry", () => {
+  const now = "2026-12-02T10:00:00.000Z";
+  const expires = defaultInvitationExpiry(new Date(now), 7);
+  const valid = validateInvitationCreate({
+    email: "teammate@example.com",
+    teamRole: "staff",
+    expiresAt: expires,
+    now,
+  });
+  assert.equal(valid.ok, true);
+
+  const invite: AgencyTeamInvitation = {
+    id: "i1",
+    agencyOrganizationId: AGENCY,
+    email: "teammate@example.com",
+    teamRole: "staff",
+    status: "pending",
+    expiresAt: expires,
+    acceptedAt: null,
+  };
+  const first = acceptInvitation(invite, now);
+  assert.equal(first.ok, true);
+  if (first.ok) {
+    const second = acceptInvitation(first.invite, now);
+    assert.equal(second.ok, false);
+  }
+
+  const expired: AgencyTeamInvitation = {
+    ...invite,
+    expiresAt: "2026-12-01T00:00:00.000Z",
+  };
+  assert.equal(invitationUsable(expired, now).ok, false);
+});
+
+test("team: audit + no privilege escalation", () => {
+  const esc = assertNoPrivilegeEscalation("staff", "owner");
+  assert.equal(esc.ok, false);
+  assert.equal(assertNoPrivilegeEscalation("owner", "manager").ok, true);
+
+  const remove = canRemoveMember({
+    actorRole: "manager",
+    targetRole: "staff",
+    actorUserId: "u1",
+    targetUserId: "u2",
+  });
+  assert.equal(remove.ok, true);
+
+  const self = canRemoveMember({
+    actorRole: "owner",
+    targetRole: "staff",
+    actorUserId: "u1",
+    targetUserId: "u1",
+  });
+  assert.equal(self.ok, false);
+
+  const audit = buildMembershipAudit({
+    agencyOrganizationId: AGENCY,
+    actorUserId: "u1",
+    subjectEmail: "a@b.com",
+    action: "invite",
+    toRole: "staff",
+    at: nowIso(),
+  });
+  assert.equal(audit.action, "invite");
+});
+
+test("permissions: default deny matrix", () => {
+  assert.ok(!canPerform({
+    role: null,
+    action: "client:read",
+    linkActive: true,
+    permissionRevoked: false,
+  }));
+  assert.ok(!canPerform({
+    role: "staff",
+    action: "client:approve",
+    linkActive: true,
+    permissionRevoked: false,
+  }));
+  assert.ok(canPerform({
+    role: "manager",
+    action: "client:approve",
+    linkActive: true,
+    permissionRevoked: false,
+  }));
+  assert.ok(!canPerform({
+    role: "owner",
+    action: "settings:manage",
+    linkActive: false,
+    permissionRevoked: false,
+  }));
+  assert.ok(permissionsForRole("staff").includes("client:read"));
+  assert.ok(!permissionsForRole("staff").includes("team:remove"));
+});
+
+test("approvals: reviewer scope + versioned decisions", () => {
+  assert.equal(validateApprovalRequest({ title: "" }).ok, false);
+  const req: AgencyApprovalRequest = {
+    id: "r1",
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    title: "Creative v1",
+    version: 1,
+    status: "pending",
+    reviewerUserId: "reviewer-1",
+  };
+  assert.equal(
+    canDecideApproval({
+      role: "manager",
+      linkActive: true,
+      permissionRevoked: false,
+      reviewerUserId: "reviewer-1",
+      actorUserId: "other",
+    }),
+    false,
+  );
+  assert.equal(
+    canDecideApproval({
+      role: "manager",
+      linkActive: true,
+      permissionRevoked: false,
+      reviewerUserId: "reviewer-1",
+      actorUserId: "reviewer-1",
+    }),
+    true,
+  );
+  const decided = decideApproval(req, "approved");
+  assert.equal(decided.ok, true);
+  if (decided.ok) {
+    assert.equal(decided.decisionVersion, 1);
+    assert.equal(decideApproval(decided.request, "rejected").ok, false);
+  }
+  const next = supersedeApproval(req);
+  assert.equal(next.status, "superseded");
+  assert.equal(next.version, 2);
+});
+
+test("tasks: assignee auth + transitions + overdue", () => {
+  assert.equal(validateTaskCreate({ title: "Ship" }).ok, true);
+  assert.equal(
+    canAssignTask({
+      actorRole: "staff",
+      linkActive: true,
+      permissionRevoked: false,
+      assigneeAuthorized: true,
+    }),
+    true,
+  );
+  assert.equal(
+    canAssignTask({
+      actorRole: "staff",
+      linkActive: true,
+      permissionRevoked: false,
+      assigneeAuthorized: false,
+    }),
+    false,
+  );
+
+  const task: AgencyTask = {
+    id: "t1",
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    title: "Follow up",
+    status: "todo",
+    assigneeUserId: "u2",
+    dueAt: "2026-12-01T00:00:00.000Z",
+  };
+  const moved = transitionTask(task, "in_progress");
+  assert.equal(moved.ok, true);
+  assert.equal(transitionTask(task, "done").ok, false);
+  assert.equal(isOverdue(task, "2026-12-02T00:00:00.000Z"), true);
+  assert.equal(
+    isOverdue({ ...task, status: "done" }, "2026-12-02T00:00:00.000Z"),
+    false,
+  );
+});
+
+test("dashboard: only authorized clients; totals reconcile", () => {
+  const links: AgencyClientLink[] = [
+    {
+      id: "l1",
+      agencyOrganizationId: AGENCY,
+      clientOrganizationId: CLIENT_A,
+      status: "active",
+      displayName: "A",
+      revokedAt: null,
+    },
+    {
+      id: "l2",
+      agencyOrganizationId: AGENCY,
+      clientOrganizationId: CLIENT_B,
+      status: "revoked",
+      displayName: "B",
+      revokedAt: "2026-12-01T00:00:00.000Z",
+    },
+  ];
+  const tasks: AgencyTask[] = [
+    {
+      id: "t1",
+      agencyOrganizationId: AGENCY,
+      clientOrganizationId: CLIENT_A,
+      title: "A task",
+      status: "todo",
+      assigneeUserId: null,
+      dueAt: null,
+    },
+    {
+      id: "t2",
+      agencyOrganizationId: AGENCY,
+      clientOrganizationId: CLIENT_B,
+      title: "B leaked",
+      status: "todo",
+      assigneeUserId: null,
+      dueAt: null,
+    },
+  ];
+  const totals = buildDashboardTotals({
+    agencyOrganizationId: AGENCY,
+    links,
+    tasks,
+    approvals: [],
+    reports: [],
+    available: true,
+  });
+  assert.equal(totals.clientCount, 1);
+  assert.equal(totals.openTasks, 1);
+
+  const ok = reconcileDashboardFilters({
+    totals,
+    clientFilter: CLIENT_A,
+    authorizedClientIds: [CLIENT_A],
+  });
+  assert.equal(ok.ok, true);
+  const bad = reconcileDashboardFilters({
+    totals,
+    clientFilter: CLIENT_B,
+    authorizedClientIds: [CLIENT_A],
+  });
+  assert.equal(bad.ok, false);
+});
+
+test("reports: no cross-client leakage; sourced metrics", () => {
+  assert.equal(
+    validateReportCreate({ title: "Q1", sourceLabel: "crm", metrics: { leads: -1 } }).ok,
+    false,
+  );
+  const report: AgencyClientReport = {
+    id: "rep1",
+    agencyOrganizationId: AGENCY,
+    clientOrganizationId: CLIENT_A,
+    title: "Q1",
+    sourceLabel: "self_reported",
+    metrics: { leads: 3 },
+  };
+  assert.equal(
+    canAccessReport({
+      report,
+      agencyOrganizationId: AGENCY,
+      authorizedClientIds: [CLIENT_A],
+      role: "staff",
+      linkActive: true,
+      permissionRevoked: false,
+    }),
+    true,
+  );
+  assert.equal(
+    canAccessReport({
+      report,
+      agencyOrganizationId: AGENCY,
+      authorizedClientIds: [CLIENT_B],
+      role: "staff",
+      linkActive: true,
+      permissionRevoked: false,
+    }),
+    false,
+  );
+  assert.equal(
+    filterReportsForClients([report], new Set([CLIENT_B])).length,
+    0,
+  );
+});
+
+test("branding: validate colors/logo; preserve disclosure", () => {
+  assert.equal(
+    validateBrandingUpdate({ primaryColor: "red" }).ok,
+    false,
+  );
+  assert.equal(
+    validateBrandingUpdate({ logoStoragePath: "https://evil.example/logo.png" }).ok,
+    false,
+  );
+  assert.equal(
+    validateBrandingUpdate({ disclosureText: "No attribution" }).ok,
+    false,
+  );
+  const ok = validateBrandingUpdate({
+    logoStoragePath: "agencies/agency-1/logo.png",
+    primaryColor: "#1A2B3C",
+    disclosureText: "Prepared by Growexa for Acme.",
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(defaultBranding(AGENCY).whiteLabelEnabled, false);
+});
+
+test("quotas: atomic client/seat limits; revocation clears access", () => {
+  let snap = defaultQuotaSnapshot(AGENCY, "starter");
+  assert.equal(snap.clientsLimit, 3);
+  for (let i = 0; i < 3; i++) {
+    const r = reserveClientSlot(snap);
+    assert.equal(r.allowed, true);
+    if (r.allowed) snap = r.snapshot;
+  }
+  assert.equal(reserveClientSlot(snap).allowed, false);
+  snap = releaseClientSlot(snap);
+  assert.equal(reserveClientSlot(snap).allowed, true);
+
+  let seats = defaultQuotaSnapshot(AGENCY, "starter");
+  for (let i = 0; i < 3; i++) {
+    const r = reserveSeatSlot(seats);
+    assert.equal(r.allowed, true);
+    if (r.allowed) seats = r.snapshot;
+  }
+  assert.equal(reserveSeatSlot(seats).allowed, false);
+  assert.equal(accessAllowedAfterRevocation("2026-12-02T00:00:00.000Z"), false);
+  assert.equal(accessAllowedAfterRevocation(null), true);
+});
+
+function nowIso() {
+  return "2026-12-02T10:00:00.000Z";
+}

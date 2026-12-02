@@ -107,6 +107,42 @@ export const DASHBOARD_NAV: NavItem[] = [
     gatedWhenDisabled: true,
   },
   {
+    id: "agency-team",
+    label: "Team",
+    href: "/app/agency/team",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "agency-tasks",
+    label: "Tasks",
+    href: "/app/agency/tasks",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "agency-approvals",
+    label: "Approvals",
+    href: "/app/agency/approvals",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "agency-settings",
+    label: "Agency settings",
+    href: "/app/agency/settings",
+    permission: "org:manage",
+    orgTypes: ["agency"],
+    feature: "agencyClientsLive",
+    gatedWhenDisabled: true,
+  },
+  {
     id: "agency-regional-media",
     label: "Regional media",
     href: "/app/regional-media",
@@ -320,7 +356,7 @@ export function canAccessPath(
       (ctx.orgType === "agency" || ctx.orgType === "business") && can(principal, "org:manage")
     );
   }
-  if (pathname.startsWith("/app/clients")) {
+  if (pathname.startsWith("/app/clients") || pathname.startsWith("/app/agency")) {
     return ctx.orgType === "agency" && can(principal, "org:manage");
   }
   if (

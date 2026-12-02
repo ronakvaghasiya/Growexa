@@ -30,11 +30,21 @@ export default async function AppHomePage() {
           description="Authorized client workspaces only — no cross-tenant aggregation."
         >
           {isFeatureEnabled("agencyClientsLive") ? (
-            <MetricEmpty label="Clients" />
+            <EmptyState
+              title="Client roster ready"
+              description="Open Clients to manage explicit agency↔client links. Empty until links exist — nothing is fabricated."
+              action={
+                <Link href="/app/clients">
+                  <Button variant="outline" size="sm">
+                    Open clients
+                  </Button>
+                </Link>
+              }
+            />
           ) : (
             <EmptyState
               title="No client workspaces yet"
-              description="Add first client to start CRM. Client roster ships with the Lead CRM epic; nothing is fabricated here."
+              description="Add first client to start CRM. Client roster ships with agency management; nothing is fabricated here."
               action={
                 <Link href="/app/clients">
                   <Button variant="outline" size="sm">

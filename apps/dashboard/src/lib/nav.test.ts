@@ -17,7 +17,7 @@ test("agency member sees leads but not clients", () => {
   assert.equal(leads?.locked, false);
 });
 
-test("agency admin sees clients locked until feature on", () => {
+test("agency admin sees clients unlocked when agencyClientsLive is on", () => {
   const nav = filterNavForWorkspace({
     orgType: "agency",
     orgRole: "admin",
@@ -25,7 +25,7 @@ test("agency admin sees clients locked until feature on", () => {
   });
   const clients = nav.find((n) => n.id === "clients");
   assert.ok(clients);
-  assert.equal(clients?.locked, true);
+  assert.equal(clients?.locked, false);
   const analytics = nav.find((n) => n.id === "analytics");
   assert.ok(analytics);
   assert.equal(analytics?.locked, false);
