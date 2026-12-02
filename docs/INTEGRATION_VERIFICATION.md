@@ -154,13 +154,22 @@ Do **not** flip marketplace/campaigns/`billingLive`. Delivered:
 | Razorpay live flags still false | **pass** (no flip) |
 | Sandbox keys / staging `db push` / SMTP send | **blocked** (owner) |
 
-## Batch 8 suggestion — E2E release validation
+## Batch 8 — local release validation
 
-1. Staging CRM/agency migration push + seeded smoke against staging URLs  
-2. Auth’d dashboard/admin Playwright against staging (MFA path)  
-3. Razorpay **sandbox** checkout evidence only after test keys + price policy  
-4. CSP/health/SEO probe on real domains  
-5. Still no Meta/marketplace/campaign live flips without founder+provider evidence  
+Full matrix: **`docs/RELEASE_VALIDATION.md`** (2026-12-02, baseline `35239af`).
+
+| Check | Result |
+| --- | --- |
+| Local db reset + seed + sequential prod builds | **pass** |
+| Dashboard seeded E2E 18/18 (`workers=1`) | **pass** |
+| Website smoke/a11y desktop+mobile | **pass** |
+| Admin unit 25/25 + ephemeral AAL2 smoke | **pass** |
+| CSP nonce on local `next start` | **pass** |
+| Razorpay sandbox smoke | **blocked** (no test keys) |
+| Staging URL smoke / cloud `db push` | **blocked** |
+| Release-blocking code fixes | **none** |
+
+Still no Meta/marketplace/campaign/`billingLive` flips. Pass ≠ production-ready.
 
 ---
 
@@ -168,4 +177,4 @@ Do **not** flip marketplace/campaigns/`billingLive`. Delivered:
 
 - Local Docker Supabase + Playwright dashboard seeded suite (2026-12-02)  
 - Unit: dashboard IG/WA/marketplace/agency/studio gates; `@growexa/billing` / `@growexa/analytics`  
-- `docs/PRODUCT_GAP_AUDIT.md`, `docs/PROVIDER_APPROVALS.md`, `docs/PROJECT_STATE.md`
+- `docs/PRODUCT_GAP_AUDIT.md`, `docs/PROVIDER_APPROVALS.md`, `docs/PROJECT_STATE.md`, `docs/RELEASE_VALIDATION.md`

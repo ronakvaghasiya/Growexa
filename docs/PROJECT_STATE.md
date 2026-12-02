@@ -14,6 +14,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Commercial Batch 5 (2026-12-02):** Module fills — agency workspace settings write (RPC + UI + API); invite accept/redeem via one-time out-of-band link (no fake SMTP); CRM follow-up cancel/reschedule DB actions; AI Studio remains honest not-configured vs live when `OPENAI_API_KEY` present; admin login AAL1 → `/mfa` direct redirect. Notes: `docs/assets/commercial-batch-5/`.
 - **Commercial Batch 6 (2026-12-02):** Backend integration verification — local migrations through `20261202220000` + re-seed; provider fail-closed audit (Meta/Razorpay/marketplace/campaigns/OPENAI/Resend); seeded CRM/agency E2E 18/18 + website smoke 24/24; CSP/health probe local; clients E2E quota isolation fix. Matrix: `docs/INTEGRATION_VERIFICATION.md`. No live provider flag flips.
 - **Commercial Batch 7 (2026-12-02):** Commercial readiness — funnel events (`auth.signup`, `onboarding.completed`, `billing.subscription_intent`); admin `/admin/commercial` ₹0-honest metrics (Unavailable for missing ledgers); pricing draft labeling; Razorpay sandbox + staging CRM/agency + SMTP checklists in `PROVIDER_APPROVALS.md` / `INTEGRATION_VERIFICATION.md`. Notes: `docs/assets/commercial-batch-7/`. No live Meta/Razorpay/marketplace/campaign flips.
+- **Commercial Batch 8 (2026-12-02):** Local release validation — db reset+seed, sequential prod builds, dashboard seeded E2E 18/18, website smoke/a11y desktop+mobile, admin unit+ephemeral AAL2, CSP nonce on `next start`. Razorpay sandbox + staging smoke **blocked** (no keys/URL). Report: `docs/RELEASE_VALIDATION.md`. No live provider flips; not production-ready.
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
@@ -66,10 +67,11 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 ## Next action
 
 - **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) + Batch 2–5 commercial shots before design signoff; then founder brand lock (Volt Lattice vs Harbor Forge)
-- **Batch 7 done:** commercial metrics + funnel hooks + Razorpay sandbox / staging / SMTP checklists (no live flips)
-- **Batch 8 suggestion:** E2E release validation — staging CRM/agency push + auth’d Playwright; Razorpay **sandbox** smoke only after test keys + price policy; domain CSP/SEO probe; still no Meta/marketplace/campaign live without founder+provider evidence
-- Founder price lock → `GROWEXA_PRICES_APPROVED`; Razorpay **test** keys in staging secrets; cloud SMTP for invite email
-- Optional OPENAI/Resend; notificationsBackend; production CSP probe after deploy
+- **Batch 8 done (local):** `docs/RELEASE_VALIDATION.md` — 0 fails; Razorpay sandbox / staging / lasting AAL2 / cloud push still blocked
+- Founder price lock → `GROWEXA_PRICES_APPROVED`; Razorpay **test** keys in staging secrets; sandbox smoke then; cloud SMTP for invite email
+- Staging CRM/agency `db push` + auth’d Playwright against staging URLs; production CSP/SEO probe after domain
+- Still no Meta/marketplace/campaign/`billingLive` flips without founder+provider evidence
+- Optional OPENAI/Resend; notificationsBackend
 - Harbor Forge kill-switch stays documented until explicit brand decision
 - CSP: production keeps nonce + strict-dynamic without `unsafe-eval`; Next.js **dev** allows `unsafe-eval` via `prepareCspMiddlewareHeaders` so client hydration works locally
 - Remaining website gaps: real blog CMS/editorial; approved INR list prices; prod SEO probe after domain; owner brand lock

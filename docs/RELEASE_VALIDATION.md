@@ -1,0 +1,207 @@
+# RELEASE_VALIDATION (Batch 8)
+
+| Field | Value |
+| --- | --- |
+| Date (UTC) | 2026-12-02T11:10Z |
+| Scope | Local end-to-end release validation after Batch 7 |
+| Baseline HEAD | `35239af` (Batch 7) |
+| Local stack | Docker Supabase healthy · `next start` on `:3000`/`:3001`/`:3002` |
+| Rule | Pass ≠ production-ready. No Meta/Razorpay/marketplace/campaign live flips. No invented revenue. Owner visual/brand approval still open. |
+
+---
+
+## Legend
+
+| Result | Meaning |
+| --- | --- |
+| **pass** | Exercised locally with evidence |
+| **fail** | Broken (none in this batch) |
+| **blocked** | Missing credential / approval / infra |
+| **n/a** | Intentionally gated / out of scope |
+
+---
+
+## Summary counts
+
+| Bucket | Count |
+| --- | --- |
+| **pass** (checks / suites below) | **16** |
+| **fail** | **0** |
+| **blocked** | **4** (Razorpay sandbox · staging smoke · cloud `db push` · lasting AAL2 authenticator) |
+| Release-blocking code fixes | **0** (none required) |
+
+Playwright totals exercised this run:
+
+| Suite | Result |
+| --- | --- |
+| Dashboard seeded + gates (`--workers=1`) | **18/18 pass** (~30s) |
+| Website `@smoke` desktop + mobile | **26/26 pass** (~18s) |
+| Website + a11y desktop + mobile | **30/30 pass** (~22s) |
+| Admin Chromium | **3/3 pass** (live MFA finance controls remain skip-gated) |
+
+---
+
+## 1. Database / seed
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `sg docker -c 'npx supabase db reset --yes'` through `20261202220000` | **pass** | Reset log; all local==remote migrations |
+| `pnpm seed:local` | **pass** | operator + empty agency tenant; no invented GMV |
+| Cloud / staging `db push` | **blocked** | No linked project; human Supabase |
+
+Commands:
+
+```bash
+sg docker -c 'npx supabase db reset --yes'
+pnpm seed:local
+sg docker -c 'npx supabase migration list'
+```
+
+---
+
+## 2. Production builds
+
+Sequential (avoids `.next` races):
+
+```bash
+pnpm --filter @growexa/website build
+pnpm --filter @growexa/dashboard build
+pnpm --filter @growexa/admin build
+```
+
+| App | Result |
+| --- | --- |
+| `@growexa/website` | **pass** |
+| `@growexa/dashboard` | **pass** |
+| `@growexa/admin` | **pass** |
+
+Servers: `pnpm --filter @growexa/{website,dashboard,admin} start` → health `ok` on 3000/3001/3002.
+
+---
+
+## 3. Dashboard seeded E2E
+
+```bash
+E2E_SUPABASE_READY=1 pnpm exec playwright test \
+  crm-seeded agency-clients-seeded agency-team-invites-seeded \
+  agency-approvals-seeded agency-tasks-seeded agency-reports-seeded \
+  agency-branding-seeded agency-settings-seeded billing automation \
+  --project=dashboard-chromium --workers=1
+```
+
+| Suite | Result |
+| --- | --- |
+| CRM / agency write paths + unauth fail-closed | **pass** |
+| Billing harness (no live charges) | **pass** |
+| Automation gated without live providers | **pass** |
+
+**18/18 pass.**
+
+---
+
+## 4. Website smoke + a11y
+
+```bash
+pnpm exec playwright test --grep @smoke --project=website-chromium --project=mobile-chromium
+pnpm exec playwright test website a11y --project=website-chromium --project=mobile-chromium
+pnpm --filter @growexa/website test   # public-site audit + analytics unit
+```
+
+| Check | Result |
+| --- | --- |
+| `@smoke` desktop + mobile | **pass** 26/26 |
+| website + a11y desktop + mobile | **pass** 30/30 |
+| Public-site audit | **pass** 14 checks |
+| Staging `SMOKE_BASE_URL` smoke | **blocked** | unset — refuse invent host |
+
+---
+
+## 5. Admin unit / E2E / optional AAL2
+
+```bash
+pnpm --filter @growexa/admin test
+E2E_SUPABASE_READY=1 pnpm exec playwright test admin --project=admin-chromium --workers=1
+node ./scripts/screenshot-admin-aal2.mjs   # ephemeral enroll → shots → unenroll
+```
+
+| Check | Result |
+| --- | --- |
+| Admin unit | **pass** 25/25 |
+| Admin Playwright (health / unauth challenge / MFA skip gate) | **pass** 3/3 |
+| Ephemeral AAL2 screenshot smoke | **pass** | shots under `docs/assets/batch-g/`; factors unenrolled |
+| Lasting operator authenticator | **blocked** | human TOTP still required |
+
+---
+
+## 6. CSP nonce (`next start`)
+
+Probed response headers (nonce values redacted in logs):
+
+| App | URL | nonce | `strict-dynamic` | script `unsafe-inline` | `unsafe-eval` |
+| --- | --- | --- | --- | --- | --- |
+| Website | `/` | **pass** | **pass** | absent | absent |
+| Dashboard | `/login` | **pass** | **pass** | absent | absent |
+| Admin | `/login` | **pass** | **pass** | absent | absent |
+
+Style-src still allows `unsafe-inline` (**n/a** residual). Production domain CSP probe **blocked** (no hosted domain).
+
+---
+
+## 7. Razorpay sandbox
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in local env | **blocked** | absent from `apps/dashboard/.env.local` + process env |
+| Sandbox checkout smoke | **blocked** | not run — no test keys (honest; no fake success) |
+| `billingLive` / live charge flags | **pass** (still false) | unit + code flags unchanged |
+
+Billing/flags unit re-check: dashboard billing gates fail-closed (**3/3 pass**).
+
+---
+
+## 8. Provider live flags (unchanged)
+
+| Flag | Code default | Batch 8 action |
+| --- | --- | --- |
+| `billingLive` | false | none |
+| `marketplaceLive` | false | none |
+| `campaignsLive` | false | none |
+| Meta send (IG/WA) | scaffolding on; credentials/review still gate live send | none |
+
+---
+
+## Fixes
+
+None — no release-blocking defects found this run.
+
+---
+
+## Residual blockers (owner)
+
+1. Owner visual / brand approval (Volt Lattice vs Harbor Forge kill-switch)
+2. Razorpay **test** keys + founder `GROWEXA_PRICES_APPROVED` → then sandbox smoke; keep live flags off
+3. Cloud Supabase `link`/`db push`, staging/prod secrets, DNS/SSL
+4. Cloud SMTP for invite email; optional OPENAI / Resend / GA4 / n8n
+5. Meta App Review + credentials before any live messaging claims
+6. Marketplace / regional / campaigns live flips only with founder + compliance evidence
+7. Lasting admin AAL2 authenticator (ephemeral smoke only this batch)
+8. Human reviews: B-GST-1, B-N8N-1, B-IP-1, B-BACKUP-1
+9. Paid pilots / revenue ledger still ₹0 collected
+
+---
+
+## What owner must do next
+
+1. Review homepage + commercial batch screenshots; lock brand (or keep Harbor Forge kill-switch explicit)
+2. Decide price lock → set `GROWEXA_PRICES_APPROVED`; add Razorpay **sandbox** keys to staging secrets only
+3. Push migrations to staging Supabase; set hosted secrets/DNS; re-run this matrix against staging URLs
+4. Enroll lasting admin MFA; configure SMTP for invites
+5. Do **not** flip Meta/marketplace/campaign/`billingLive` without provider + founder evidence
+
+---
+
+## Sources
+
+- Local Docker Supabase + Playwright (2026-12-02)
+- `docs/INTEGRATION_VERIFICATION.md`, `docs/PROVIDER_APPROVALS.md`, `docs/PROJECT_STATE.md`
+- HEAD baseline `35239af`
