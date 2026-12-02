@@ -8,6 +8,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
 - **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
+- **Batch D (2026-12-02):** Non-CRM dashboard shells (agency/settings/studio/clients) → PageHeader + SectionPanel density; studio/settings gate + OPENAI env copy scrub; website secondary pages brand-first hero; BRAND_IDENTITY synced to Graphite Signal; Harbor Forge kill-switch retained.
 - **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Graphite Signal provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
@@ -32,9 +33,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Authorized Gujarat media directory source (SCRUM-227)
 - B-GST-1, B-N8N-1, B-IP-1, B-BACKUP-1 human reviews
 - Marketing: brand/domain/TM approvals; real pilots; revenue ledger still ₹0 collected
+- Auth’d local screenshot of dashboard/admin blocked without seed users (empty `supabase/seed.sql`) — do not invent pilot/customer accounts for screenshots
 
 ## Next action
 
-- Batch D: website residual polish + dashboard non-CRM shells; founder brand lock when owner decides; provider approval path; screenshot capture for CRM/admin chrome
+- Batch E: end-to-end CRM with real local Supabase data (authorized seed operator + tenant fixtures); accessibility pass on CRM/agency shells; founder brand lock when owner decides; provider approval path
 - Do not flip live Meta/Razorpay/marketplace without owner + provider approval
 - Do not invent founder brand lock — Harbor Forge kill-switch stays documented until explicit decision

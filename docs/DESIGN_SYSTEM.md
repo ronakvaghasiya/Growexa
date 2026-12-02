@@ -212,7 +212,7 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 
 ## 10. Pending founder approval
 
-1. **Brand lock:** confirm Graphite Signal **or** flip kill-switch to Harbor Forge (fonts + palette). Not locked as of Batch C.
+1. **Brand lock:** confirm Graphite Signal **or** flip kill-switch to Harbor Forge (fonts + palette). Not locked as of Batch D.
 2. Public nav audience mix and marketing claims language.
 3. Publish any list prices.
 4. Live Meta / Razorpay / marketplace activation.
@@ -226,3 +226,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | 2026-12-01 | Initial ink + sea-green system |
 | 2026-12-02 | Compared A/B; selected Graphite Signal; commercial product language; UI copy rule |
 | 2026-12-02 | Batch C: Harbor Forge documented as founder brand-lock kill-switch (no invented approval) |
+| 2026-12-02 | Batch D: BRAND_IDENTITY synced to Graphite Signal; Harbor Forge kill-switch retained (no invented approval) |

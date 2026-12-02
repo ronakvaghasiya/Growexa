@@ -1,22 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@growexa/ui";
+import { PageHeader } from "@/components/crm/page-header";
 import type { CreditSnapshot } from "@/lib/studio/studio-data";
 
 const ERROR_COPY: Record<string, string> = {
   validation: "Check the required fields and try again.",
   forbidden: "You do not have permission for that action.",
-  ai_gated: "Generation gated until OPENAI_API_KEY is configured.",
+  ai_gated: "Generation is unavailable until an AI provider is configured.",
   insufficient_balance: "Not enough AI credits for this tool.",
-  credits_backend_unavailable: "Credits backend unavailable — apply AI Studio migration or check Supabase.",
-  supabase_unconfigured: "Supabase is not configured in this environment.",
+  credits_backend_unavailable:
+    "Credits ledger unavailable — apply AI Studio migrations or check the database connection.",
+  supabase_unconfigured: "Database is not configured in this environment.",
   token_cap: "Monthly token cap reached for this workspace.",
   persist_failed: "Could not persist generation history.",
   update_failed: "Could not update generation.",
   delete_failed: "Could not delete generation.",
   grant_failed: "Could not grant credits.",
-  studio_gated: "AI Studio feature flag is off.",
-  ai_missing_key: "OPENAI_API_KEY missing.",
+  studio_gated: "AI Studio is unavailable in this environment.",
+  ai_missing_key: "AI provider is not configured.",
   ai_timeout: "Provider timed out.",
   ai_provider_error: "Provider error.",
   ai_invalid_schema: "Model returned invalid structured output.",
@@ -45,13 +47,13 @@ export function CreditIndicator({ snapshot }: { snapshot: CreditSnapshot }) {
         <Badge variant="warning">Credits unavailable</Badge>
         <span>
           {snapshot.reason === "supabase_unconfigured"
-            ? "Supabase keys missing."
+            ? "Database keys missing."
             : "Credits ledger not reachable."}
         </span>
         {!snapshot.openaiConfigured ? (
-          <Badge variant="warning">OPENAI gated</Badge>
+          <Badge variant="warning">AI provider unavailable</Badge>
         ) : (
-          <Badge variant="success">OPENAI configured</Badge>
+          <Badge variant="success">AI provider ready</Badge>
         )}
       </div>
     );
@@ -67,9 +69,9 @@ export function CreditIndicator({ snapshot }: { snapshot: CreditSnapshot }) {
         Balance {snapshot.account.balance} · reserved {snapshot.account.reserved}
       </span>
       {!snapshot.openaiConfigured ? (
-        <Badge variant="warning">OPENAI gated</Badge>
+        <Badge variant="warning">AI provider unavailable</Badge>
       ) : (
-        <Badge variant="success">OPENAI configured</Badge>
+        <Badge variant="success">AI provider ready</Badge>
       )}
     </div>
   );
@@ -119,8 +121,7 @@ export function StudioShell({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="font-display text-2xl font-semibold text-ink">{title}</h1>
-        {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
+        <PageHeader title={title} description={description} />
         <CreditIndicator snapshot={snapshot} />
       </div>
       <StudioSubnav current={current} />

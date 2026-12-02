@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Button, EmptyState, Stack } from "@growexa/ui";
+import { Badge, Button, EmptyState } from "@growexa/ui";
 import { evaluateBillingGates } from "@growexa/billing/gates";
 import { listActivePlans } from "@growexa/billing/plans";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
+import { SettingsSubnav } from "@/components/settings-subnav";
 import { getSubscriptionSnapshot } from "@/lib/entitlements";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -15,14 +18,12 @@ export default async function SubscriptionPage() {
   const plans = listActivePlans();
 
   return (
-    <Stack className="gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Subscription</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Plan and usage from the entitlement service only — never invented status. Live checkout
-          stays unavailable until a payments provider and price approval are in place.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Subscription"
+        description="Plan and usage from the entitlement service only — never invented status. Live checkout stays unavailable until a payments provider and price approval are in place."
+      />
+      <SettingsSubnav current="subscription" />
 
       {!snap.available ? (
         <EmptyState
@@ -47,33 +48,37 @@ export default async function SubscriptionPage() {
           }
         />
       ) : (
-        <dl className="space-y-3 text-sm">
-          <div>
-            <dt className="text-ink-muted">Plan</dt>
-            <dd className="font-medium text-ink">{snap.planName}</dd>
-          </div>
-          <div>
-            <dt className="text-ink-muted">Status</dt>
-            <dd className="font-medium text-ink">{snap.status}</dd>
-          </div>
-          <div>
-            <dt className="text-ink-muted">Usage</dt>
-            <dd className="font-medium text-ink">{snap.usageLabel ?? "—"}</dd>
-          </div>
-          <Button type="button" disabled={!snap.billingActionsEnabled}>
-            Manage billing
-          </Button>
-        </dl>
+        <SectionPanel title="Current plan">
+          <dl className="space-y-3 text-sm">
+            <div>
+              <dt className="text-ink-muted">Plan</dt>
+              <dd className="font-medium text-ink">{snap.planName}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Status</dt>
+              <dd className="font-medium text-ink">{snap.status}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Usage</dt>
+              <dd className="font-medium text-ink">{snap.usageLabel ?? "—"}</dd>
+            </div>
+            <Button type="button" disabled={!snap.billingActionsEnabled}>
+              Manage billing
+            </Button>
+          </dl>
+        </SectionPanel>
       )}
 
-      <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">Plans</h2>
-        <p className="text-sm text-ink-muted">
-          Draft catalog for schema/tests only. Published amounts stay &quot;On inquiry&quot; until prices are approved.
-        </p>
-        <ul className="space-y-2 text-sm">
+      <SectionPanel
+        title="Plans"
+        description='Draft catalog for schema/tests only. Published amounts stay "On inquiry" until prices are approved.'
+      >
+        <ul className="space-y-0 text-sm">
           {plans.map((plan) => (
-            <li key={plan.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/10 py-2">
+            <li
+              key={plan.id}
+              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border py-2 last:border-b-0"
+            >
               <span className="font-medium text-ink">
                 {plan.name} · {plan.interval}
               </span>
@@ -83,8 +88,10 @@ export default async function SubscriptionPage() {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-ink-muted">Live charges stay unavailable until a payments provider and price approval are in place.</p>
-      </section>
-    </Stack>
+        <p className="text-xs text-ink-muted">
+          Live charges stay unavailable until a payments provider and price approval are in place.
+        </p>
+      </SectionPanel>
+    </div>
   );
 }

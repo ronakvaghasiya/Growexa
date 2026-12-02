@@ -3,13 +3,15 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-02 |
-| Status | **Provisional** — aligned with `docs/DESIGN_SYSTEM.md`; founder brand sign-off pending |
+| Status | **Provisional** — aligned with `docs/DESIGN_SYSTEM.md` Graphite Signal; founder brand sign-off pending |
 | Assets | `apps/website/public/brand/*` |
 | Usage rights | Original SVG wordmark/mark authored for Growexa in-repo; no third-party stock logos |
 
 ## Integrity
 
 No purchased icon packs. No claimed trademark registration. Contrast checked against WCAG 2.2 AA targets for primary pairs.
+
+**Kill-switch:** Harbor Forge remains the documented alternate in `docs/DESIGN_SYSTEM.md`. Do **not** flip fonts/palette without an explicit founder brand lock.
 
 ---
 
@@ -28,28 +30,35 @@ No purchased icon packs. No claimed trademark registration. Contrast checked aga
 
 ---
 
-## 2. Color (provisional — from design system)
+## 2. Color (provisional — Graphite Signal)
 
-| Token | Hex | Role | Contrast notes (calc 2026-12-02) |
-| --- | --- | --- | --- |
-| `--color-ink` | `#14201B` | Text on light | 15.51:1 on `#F7F6F2` |
-| `--color-bg` | `#F7F6F2` | Page | — |
-| `--color-brand` | `#0F6B5C` | Primary CTA | 5.92:1 on bg; white on brand 6.41:1 |
-| `--color-ink-muted` | `#5C6B64` | Secondary | 5.19:1 on bg |
-| `--color-accent` | `#C45C26` | Sparse emphasis | Not for long body text |
-| Dark brand | `#3DBFA8` on `#0E1512` | Dark actions | 8.12:1 |
+Source of truth: `packages/ui/src/globals.css` / `docs/DESIGN_SYSTEM.md`.
 
-Direction: **ink + sea-green**, warm accent sparingly — not purple-indigo or cream+terracotta brochure cliché.
+| Token | Hex | Role |
+| --- | --- | --- |
+| `--color-bg` | `#f3f5f7` | Page |
+| `--color-bg-elevated` | `#ffffff` | Panels |
+| `--color-bg-muted` | `#e6eaef` | Subtle fill |
+| `--color-ink` | `#0f1720` | Text |
+| `--color-ink-muted` | `#5a6675` | Secondary |
+| `--color-border` | `#cfd6de` | Rules |
+| `--color-brand` | `#0b6e6a` | Primary CTA / teal |
+| `--color-accent` | `#3d5a80` | Steel accent |
+| `--color-focus` | `#0b6e6a` | Focus ring |
+
+Direction: **graphite + teal/steel** — not purple-indigo, not cream+terracotta brochure cliché.
 
 ---
 
-## 3. Typography
+## 3. Typography (provisional — Graphite Signal)
 
-| Role | Family | Already on website |
+| Role | Family | Notes |
 | --- | --- | --- |
-| Display / brand | Fraunces | `apps/website` layout |
-| UI / body | Source Sans 3 | `apps/website` layout |
-| Mono | IBM Plex Mono (apps) | Design system |
+| Display / brand | Newsreader | Website + dashboard shells |
+| UI / body | Manrope | Website + dashboard shells |
+| Mono | IBM Plex Mono | Apps / code |
+
+Harbor Forge alternate (kill-switch only): Fraunces + Source Sans 3 — see `DESIGN_SYSTEM.md`.
 
 ---
 
@@ -58,6 +67,7 @@ Direction: **ink + sea-green**, warm accent sparingly — not purple-indigo or c
 - Direct, expert, India-first ops English.
 - Label **pilot / planned / gated** honestly.
 - No guaranteed results, fake social proof, or invented metrics.
+- No SCRUM/Jira/sprint/debug strings in product or marketing UI.
 
 ---
 
@@ -66,15 +76,15 @@ Direction: **ink + sea-green**, warm accent sparingly — not purple-indigo or c
 | Asset | Rights | License |
 | --- | --- | --- |
 | Growexa SVG mark/wordmark | Created for this repo | All rights reserved Growexa project |
-| Fraunces / Source Sans 3 | Google Fonts OFL | OFL — attribution via font vendor |
+| Newsreader / Manrope | Google Fonts OFL | OFL — attribution via font vendor |
 | Competitor logos | **Do not use** without permission | N/A |
 
 ---
 
 ## 6. Owner approval checklist
 
-- [ ] Approve palette + typefaces for marketing polish.
+- [ ] Approve Graphite Signal **or** flip kill-switch to Harbor Forge.
 - [ ] Approve SVG mark/wordmark as interim brand.
 - [ ] Confirm whether a designer pass / Figma library is required before ads.
 
-**Blocker B-MKT-291:** Founder brand approval before treating assets as final.
+**Blocker B-MKT-291:** Founder brand approval before treating assets as final. Silence ≠ approval.

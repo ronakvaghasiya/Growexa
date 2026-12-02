@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@growexa/ui";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { dashboardSupabaseReady } from "@/lib/supabase";
@@ -13,34 +15,39 @@ export default async function AgencyTeamPage() {
 
   if (!live) {
     return (
-      <GatedPanel
-        title="Team management gated"
-        description="Invitations and membership changes require agencyClientsLive."
-      />
+      <div className="space-y-6">
+        <PageHeader
+          title="Team"
+          description="Invite and remove members with audited membership changes."
+        />
+        <GatedPanel
+          title="Team management unavailable"
+          description="Invitations and membership changes stay unavailable until multi-client workspaces are enabled."
+        />
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Team</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Invite and remove members with expiring, single-use invitations. Changes are audited; no
-          privilege escalation.
-        </p>
-      </div>
+      <PageHeader
+        title="Team"
+        description="Invite and remove members with expiring, single-use invitations. Changes are audited; no privilege escalation."
+      />
 
-      {!dashboardSupabaseReady() ? (
-        <EmptyState
-          title="Team data unavailable"
-          description="Unavailable without a configured database. Invitations are not fabricated."
-        />
-      ) : (
-        <EmptyState
-          title="No pending invitations"
-          description="Owners and managers can invite staff. Accepted invites are single-use; seat limits apply."
-        />
-      )}
+      <SectionPanel title="Invitations">
+        {!dashboardSupabaseReady() ? (
+          <EmptyState
+            title="Team data unavailable"
+            description="Unavailable without a configured database. Invitations are not fabricated."
+          />
+        ) : (
+          <EmptyState
+            title="No pending invitations"
+            description="Owners and managers can invite staff. Accepted invites are single-use; seat limits apply."
+          />
+        )}
+      </SectionPanel>
     </div>
   );
 }

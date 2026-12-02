@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { EmptyState } from "@growexa/ui";
 import { MetricEmpty } from "@/components/overview-cards";
 import { GatedPanel, OverviewSection } from "@/components/gated-panel";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { loadAgencyClientLinks } from "@/lib/agency/data";
@@ -17,10 +19,16 @@ export default async function AgencyMultiClientDashboardPage() {
 
   if (!live) {
     return (
-      <GatedPanel
-        title="Multi-client dashboard gated"
-        description="Aggregates require agencyClientsLive and authorized client links."
-      />
+      <div className="space-y-6">
+        <PageHeader
+          title="Multi-client dashboard"
+          description="Authorized client aggregates for this agency workspace."
+        />
+        <GatedPanel
+          title="Multi-client dashboard unavailable"
+          description="Agency client aggregates stay unavailable until multi-client workspaces are enabled for this environment."
+        />
+      </div>
     );
   }
 
@@ -39,14 +47,11 @@ export default async function AgencyMultiClientDashboardPage() {
   });
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Multi-client dashboard</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Only explicitly authorized clients are included. Totals reconcile with filtered sets —
-          nothing fabricated.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Multi-client dashboard"
+        description="Only explicitly authorized clients are included. Totals reconcile with filtered sets — nothing fabricated."
+      />
 
       {!totals.available ? (
         <EmptyState
@@ -59,26 +64,26 @@ export default async function AgencyMultiClientDashboardPage() {
           description="Add an explicit client link before aggregates appear."
         />
       ) : (
-        <OverviewSection title="Authorized totals">
+        <SectionPanel title="Authorized totals">
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <li className="border-b border-border py-2 text-sm">
+            <li className="border-b border-border py-1.5 text-sm">
               <span className="text-ink-muted">Clients</span>
               <span className="ml-2 font-medium text-ink">{totals.clientCount}</span>
             </li>
-            <li className="border-b border-border py-2 text-sm">
+            <li className="border-b border-border py-1.5 text-sm">
               <span className="text-ink-muted">Open tasks</span>
               <span className="ml-2 font-medium text-ink">{totals.openTasks}</span>
             </li>
-            <li className="border-b border-border py-2 text-sm">
+            <li className="border-b border-border py-1.5 text-sm">
               <span className="text-ink-muted">Pending approvals</span>
               <span className="ml-2 font-medium text-ink">{totals.pendingApprovals}</span>
             </li>
-            <li className="border-b border-border py-2 text-sm">
+            <li className="border-b border-border py-1.5 text-sm">
               <span className="text-ink-muted">Reports</span>
               <span className="ml-2 font-medium text-ink">{totals.reportCount}</span>
             </li>
           </ul>
-        </OverviewSection>
+        </SectionPanel>
       )}
 
       <OverviewSection title="Campaign activity">

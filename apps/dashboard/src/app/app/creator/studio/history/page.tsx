@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, EmptyState } from "@growexa/ui";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
+import { GatedPanel } from "@/components/gated-panel";
 import { StudioShell } from "@/components/studio/studio-chrome";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import {
@@ -24,7 +27,15 @@ export default async function StudioHistoryPage({
 }) {
   const workspace = await requireDashboardWorkspace("/app/creator/studio/history");
   if (!isFeatureEnabled("aiStudioLive")) {
-    return <EmptyState title="AI Studio gated" description="History unavailable while feature flag is off." />;
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Generation history" description="Tenant-scoped AI Studio results." />
+        <GatedPanel
+          title="AI Studio unavailable"
+          description="History stays unavailable until AI Studio is enabled for this environment."
+        />
+      </div>
+    );
   }
 
   const params = await searchParams;
@@ -49,7 +60,7 @@ export default async function StudioHistoryPage({
       {!available ? (
         <EmptyState
           title="History backend unavailable"
-          description="Apply the AI Studio migration and configure Supabase to list generations."
+          description="Apply the AI Studio migration and configure the database to list generations."
         />
       ) : rows.length === 0 ? (
         <EmptyState
@@ -57,52 +68,51 @@ export default async function StudioHistoryPage({
           description="Run a tool from the catalog. Successful outputs appear here for editing or deletion."
         />
       ) : (
-        <ul className="space-y-6">
+        <ul className="space-y-4">
           {rows.map((row) => (
-            <li key={row.id} className="space-y-3 border-b border-border pb-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="font-medium text-ink">
-                    {row.tool} · {row.language} · {row.status}
-                  </p>
-                  <p className="text-xs text-ink-muted">
-                    {new Date(row.created_at).toISOString()} · {row.credit_cost} credit(s)
-                    {row.model ? ` · ${row.model}` : ""}
-                  </p>
-                  {row.prompt_summary ? (
-                    <p className="mt-1 text-sm text-ink-muted">Summary: {row.prompt_summary}</p>
-                  ) : null}
-                </div>
-                <Link href={`/app/creator/studio/${row.tool}`} className="text-sm text-ink-muted hover:text-ink">
-                  Open tool
-                </Link>
-              </div>
+            <li key={row.id}>
+              <SectionPanel
+                title={`${row.tool} · ${row.language} · ${row.status}`}
+                description={`${new Date(row.created_at).toISOString()} · ${row.credit_cost} credit(s)${row.model ? ` · ${row.model}` : ""}`}
+              >
+                {row.prompt_summary ? (
+                  <p className="text-sm text-ink-muted">Summary: {row.prompt_summary}</p>
+                ) : null}
+                <p className="text-sm">
+                  <Link
+                    href={`/app/creator/studio/${row.tool}`}
+                    className="text-ink-muted hover:text-ink"
+                  >
+                    Open tool
+                  </Link>
+                </p>
 
-              <form action={updateGenerationOutputAction} className="grid gap-2">
-                <input type="hidden" name="generation_id" value={row.id} />
-                <label className="grid gap-1 text-sm">
-                  <span className="text-ink-muted">Editable output JSON</span>
-                  <textarea
-                    name="output_json"
-                    defaultValue={JSON.stringify(row.output_json ?? {}, null, 2)}
-                    rows={8}
-                    aria-label={`Edit output for ${row.id}`}
-                    className="w-full rounded-md border border-border bg-bg-elevated px-3 py-2 font-mono text-xs text-ink focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                  />
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  <Button type="submit" size="sm">
-                    Save edits
+                <form action={updateGenerationOutputAction} className="grid gap-2">
+                  <input type="hidden" name="generation_id" value={row.id} />
+                  <label className="grid gap-1 text-sm">
+                    <span className="text-ink-muted">Editable output JSON</span>
+                    <textarea
+                      name="output_json"
+                      defaultValue={JSON.stringify(row.output_json ?? {}, null, 2)}
+                      rows={8}
+                      aria-label={`Edit output for ${row.id}`}
+                      className="w-full rounded-md border border-border bg-bg-elevated px-3 py-2 font-mono text-xs text-ink focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="submit" size="sm">
+                      Save edits
+                    </Button>
+                  </div>
+                </form>
+
+                <form action={deleteGenerationAction}>
+                  <input type="hidden" name="generation_id" value={row.id} />
+                  <Button type="submit" size="sm" variant="outline">
+                    Delete
                   </Button>
-                </div>
-              </form>
-
-              <form action={deleteGenerationAction}>
-                <input type="hidden" name="generation_id" value={row.id} />
-                <Button type="submit" size="sm" variant="outline">
-                  Delete
-                </Button>
-              </form>
+                </form>
+              </SectionPanel>
             </li>
           ))}
         </ul>

@@ -1,5 +1,6 @@
+import { Container } from "@growexa/ui";
 import { CtaLink } from "../../components/cta-link";
-import { Section } from "../../components/section";
+import { MarketingPageHero } from "../../components/marketing-page-hero";
 import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
@@ -40,50 +41,58 @@ const checklist = [
 
 export default function ResourcesPage() {
   return (
-    <Section
-      narrow
-      eyebrow="Lead magnet"
-      title="Lead CRM pilot checklist"
-      description="A prep sheet for agencies and businesses. Honest scope—no promised ROI, testimonials, or invented benchmarks."
-    >
-      <div className="space-y-10">
-        {checklist.map((group) => (
-          <div key={group.title}>
-            <h2 className="font-display text-xl font-semibold text-ink">{group.title}</h2>
-            <ul className="mt-4 space-y-3">
-              {group.items.map((item) => (
-                <li key={item} className="flex gap-3 text-sm text-ink-muted">
-                  <span
-                    aria-hidden
-                    className="mt-1 inline-block h-4 w-4 shrink-0 rounded-sm border border-border bg-bg-elevated"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+    <>
+      <MarketingPageHero
+        eyebrow="Resources"
+        title="Lead CRM pilot checklist"
+        description="A prep sheet for agencies and businesses. Honest scope—no promised ROI, testimonials, or invented benchmarks."
+        actions={
+          <>
+            <CtaLink href="/contact?intent=demo">Book a demo</CtaLink>
+            <CtaLink href="/contact?intent=resources" variant="outline">
+              Email me this checklist
+            </CtaLink>
+          </>
+        }
+      />
+      <section className="py-16 sm:py-20">
+        <Container className="max-w-3xl">
+          <div className="space-y-10">
+            {checklist.map((group) => (
+              <div key={group.title}>
+                <h2 className="font-display text-xl font-semibold text-ink">{group.title}</h2>
+                <ul className="mt-4 space-y-3">
+                  {group.items.map((item) => (
+                    <li key={item} className="flex gap-3 text-sm text-ink-muted">
+                      <span
+                        aria-hidden
+                        className="mt-1 inline-block h-4 w-4 shrink-0 rounded-sm border border-border bg-bg-elevated"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            <div className="border-t border-border pt-8">
+              <h2 className="font-display text-xl font-semibold text-ink">
+                Write your success definition
+              </h2>
+              <p className="mt-3 text-sm text-ink-muted">
+                Pick one to three measurable outcomes with a baseline method—for example “all new web
+                inquiries land in CRM within one business day.” Skip vanity percentages without
+                measurement.
+              </p>
+            </div>
+
+            <p className="text-xs text-ink-muted">
+              “Email me this checklist” opens the contact form with consent required. We do not
+              auto-send marketing without opt-in tooling and approval.
+            </p>
           </div>
-        ))}
-
-        <div className="border-t border-border pt-8">
-          <h2 className="font-display text-xl font-semibold text-ink">Write your success definition</h2>
-          <p className="mt-3 text-sm text-ink-muted">
-            Pick one to three measurable outcomes with a baseline method—for example “all new web
-            inquiries land in CRM within one business day.” Skip vanity percentages without
-            measurement.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <CtaLink href="/contact?intent=demo">Book a demo</CtaLink>
-          <CtaLink href="/contact?intent=resources" variant="outline">
-            Email me this checklist
-          </CtaLink>
-        </div>
-        <p className="text-xs text-ink-muted">
-          “Email me this checklist” opens the contact form with consent required. We do not auto-send
-          marketing without opt-in tooling and approval.
-        </p>
-      </div>
-    </Section>
+        </Container>
+      </section>
+    </>
   );
 }

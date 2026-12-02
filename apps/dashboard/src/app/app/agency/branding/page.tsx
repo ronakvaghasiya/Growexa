@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@growexa/ui";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { dashboardSupabaseReady } from "@/lib/supabase";
@@ -14,10 +16,16 @@ export default async function AgencyBrandingPage() {
 
   if (!live) {
     return (
-      <GatedPanel
-        title="White-label branding gated"
-        description="Branding configuration requires agencyClientsLive."
-      />
+      <div className="space-y-6">
+        <PageHeader
+          title="Branding"
+          description="Approved agency branding for client reports."
+        />
+        <GatedPanel
+          title="White-label branding unavailable"
+          description="Branding configuration stays unavailable until multi-client workspaces are enabled."
+        />
+      </div>
     );
   }
 
@@ -25,24 +33,23 @@ export default async function AgencyBrandingPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Branding</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Approved agency branding for reports. Logo uploads validated; required disclosures
-          preserved; no unlicensed remote white labeling.
-        </p>
-      </div>
+      <PageHeader
+        title="Branding"
+        description="Approved agency branding for reports. Logo uploads validated; required disclosures preserved; no unlicensed remote white labeling."
+      />
 
-      <dl className="divide-y divide-border border-y border-border text-sm">
-        <div className="flex justify-between gap-4 py-3">
-          <dt className="text-ink-muted">White-label</dt>
-          <dd className="text-ink">{defaults.whiteLabelEnabled ? "On" : "Off"}</dd>
-        </div>
-        <div className="flex justify-between gap-4 py-3">
-          <dt className="text-ink-muted">Disclosure</dt>
-          <dd className="max-w-md text-right text-ink">{defaults.disclosureText}</dd>
-        </div>
-      </dl>
+      <SectionPanel title="Defaults">
+        <dl className="divide-y divide-border text-sm">
+          <div className="flex justify-between gap-4 py-2.5 first:pt-0">
+            <dt className="text-ink-muted">White-label</dt>
+            <dd className="text-ink">{defaults.whiteLabelEnabled ? "On" : "Off"}</dd>
+          </div>
+          <div className="flex justify-between gap-4 py-2.5 last:pb-0">
+            <dt className="text-ink-muted">Disclosure</dt>
+            <dd className="max-w-md text-right text-ink">{defaults.disclosureText}</dd>
+          </div>
+        </dl>
+      </SectionPanel>
 
       {!dashboardSupabaseReady() ? (
         <EmptyState

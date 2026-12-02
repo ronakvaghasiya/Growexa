@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Button, Stack } from "@growexa/ui";
+import { Badge, Button } from "@growexa/ui";
 import { ConnectedAccountsClient } from "@/components/connected-accounts-client";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
+import { SettingsSubnav } from "@/components/settings-subnav";
 import { listConnectedAccountProviders } from "@/lib/connected-accounts";
 import { evaluateMetaGates } from "@/lib/instagram/gates";
 import { disconnectIgAccountAction } from "@/lib/instagram/ig-actions";
@@ -18,31 +21,28 @@ export default async function ConnectedAccountsPage() {
   const connectable = gates.appConfigured && gates.encryptionConfigured && gates.reviewApproved;
 
   return (
-    <Stack className="gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Connected accounts</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Integration status only. Unavailable OAuth providers stay gated; disconnect requires
-          confirmation. Tokens are never displayed.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Connected accounts"
+        description="Integration status only. Unavailable OAuth providers stay gated; disconnect requires confirmation. Tokens are never displayed."
+      />
+      <SettingsSubnav current="connected-accounts" />
 
-      <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">Meta / Instagram</h2>
+      <SectionPanel title="Meta / Instagram">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant={gates.reviewApproved ? "success" : "warning"}>
             App Review: {gates.reviewApproved ? "approved" : "pending"}
           </Badge>
           <Badge variant="muted">
-            {gates.liveSendAllowed ? "Live send allowed" : "Live send gated"}
+            {gates.liveSendAllowed ? "Live send allowed" : "Live send unavailable"}
           </Badge>
         </div>
         {ig.accounts.length === 0 ? (
-          <div className="flex flex-wrap items-center gap-3 border-y border-border py-4">
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
             <div>
-              <p className="font-medium">Not connected</p>
+              <p className="font-medium text-ink">Not connected</p>
               <p className="text-sm text-ink-muted">
-                No fake connected state. OAuth requires Meta credentials + App Review approval flag.
+                No fake connected state. OAuth requires Meta credentials and App Review approval.
               </p>
             </div>
             {connectable ? (
@@ -56,11 +56,14 @@ export default async function ConnectedAccountsPage() {
             )}
           </div>
         ) : (
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="divide-y divide-border border-t border-border">
             {ig.accounts.map((a) => (
-              <li key={a.igUserId} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <li
+                key={a.igUserId}
+                className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-3"
+              >
                 <div>
-                  <p className="font-medium">{a.username || a.igUserId}</p>
+                  <p className="font-medium text-ink">{a.username || a.igUserId}</p>
                   <p className="text-sm text-ink-muted">Status: {a.status}</p>
                 </div>
                 <form action={disconnectIgAccountAction} className="flex items-center gap-2">
@@ -74,9 +77,11 @@ export default async function ConnectedAccountsPage() {
             ))}
           </ul>
         )}
-      </section>
+      </SectionPanel>
 
-      <ConnectedAccountsClient providers={providers.filter((p) => p.id !== "meta")} />
-    </Stack>
+      <SectionPanel title="Other providers">
+        <ConnectedAccountsClient providers={providers.filter((p) => p.id !== "meta")} />
+      </SectionPanel>
+    </div>
   );
 }

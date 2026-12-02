@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@growexa/ui";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { dashboardSupabaseReady } from "@/lib/supabase";
@@ -13,26 +15,32 @@ export default async function AgencyTasksPage() {
 
   if (!live) {
     return (
-      <GatedPanel title="Tasks gated" description="Client-scoped tasks require agencyClientsLive." />
+      <div className="space-y-6">
+        <PageHeader title="Tasks" description="Client-scoped assignments for agency delivery." />
+        <GatedPanel
+          title="Tasks unavailable"
+          description="Client-scoped tasks stay unavailable until multi-client workspaces are enabled."
+        />
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Tasks</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Client-scoped assignments with valid transitions, overdue tracking, and activity history.
-        </p>
-      </div>
-      <EmptyState
-        title={dashboardSupabaseReady() ? "No tasks yet" : "Tasks unavailable"}
-        description={
-          dashboardSupabaseReady()
-            ? "Assignees must be authorized on the client. Nothing is invented here."
-            : "Unavailable without a configured database."
-        }
+      <PageHeader
+        title="Tasks"
+        description="Client-scoped assignments with valid transitions, overdue tracking, and activity history."
       />
+      <SectionPanel title="Assignments">
+        <EmptyState
+          title={dashboardSupabaseReady() ? "No tasks yet" : "Tasks unavailable"}
+          description={
+            dashboardSupabaseReady()
+              ? "Assignees must be authorized on the client. Nothing is invented here."
+              : "Unavailable without a configured database."
+          }
+        />
+      </SectionPanel>
     </div>
   );
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, EmptyState } from "@growexa/ui";
+import { PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
 import { StudioErrorBanner } from "@/components/studio/studio-chrome";
 import { StudioToolForm } from "@/components/studio/tool-form";
 import { isFeatureEnabled } from "@/lib/feature-flags";
@@ -44,7 +46,8 @@ export default async function StudioToolPage({
 
   const snapshot = await getCreditSnapshot(workspace.active.organizationId);
   let disabledReason: string | null = null;
-  if (!snapshot.openaiConfigured) disabledReason = "AI generation unavailable — provider not configured.";
+  if (!snapshot.openaiConfigured)
+    disabledReason = "AI generation unavailable — provider not configured.";
   else if (!snapshot.available) disabledReason = "Credits backend unavailable.";
   else if (snapshot.account.balance - snapshot.account.reserved < toolMeta.creditCost) {
     disabledReason = "Insufficient credits — grant credits from Usage or wait for a top-up.";
@@ -68,24 +71,23 @@ export default async function StudioToolPage({
             ← AI Studio
           </Link>
         </p>
-        <h1 className="font-display text-2xl font-semibold">{toolMeta.title}</h1>
-        <p className="text-sm text-ink-muted">{toolMeta.description}</p>
-        <p className="text-sm text-ink-muted">
-          Cost: {toolMeta.creditCost} credit{toolMeta.creditCost === 1 ? "" : "s"} · Languages: EN /
-          HI / GU
-        </p>
+        <PageHeader
+          title={toolMeta.title}
+          description={`${toolMeta.description} Cost: ${toolMeta.creditCost} credit${toolMeta.creditCost === 1 ? "" : "s"} · Languages: EN / HI / GU`}
+        />
       </div>
 
       <StudioErrorBanner code={error} />
 
-      <StudioToolForm tool={tool} disabledReason={disabledReason} />
+      <SectionPanel title="Generate">
+        <StudioToolForm tool={tool} disabledReason={disabledReason} />
+      </SectionPanel>
 
       {latestOutput ? (
-        <section className="space-y-3" aria-label="Editable generation result">
-          <h2 className="font-display text-lg font-semibold">Result</h2>
-          <p className="text-sm text-ink-muted">
-            Editable copy below. Saved to history for this workspace only.
-          </p>
+        <SectionPanel
+          title="Result"
+          description="Editable copy below. Saved to history for this workspace only."
+        >
           <pre className="overflow-x-auto rounded-md border border-border bg-bg-muted p-3 text-sm whitespace-pre-wrap">
             {JSON.stringify(latestOutput, null, 2)}
           </pre>
@@ -94,7 +96,7 @@ export default async function StudioToolPage({
               Open history
             </Button>
           </Link>
-        </section>
+        </SectionPanel>
       ) : null}
 
       {!latestOutput && !disabledReason ? (
