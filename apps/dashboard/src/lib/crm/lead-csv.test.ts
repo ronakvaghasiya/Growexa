@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { escapeCsvField, leadsToCsv, parseLeadCsv, sanitizeCsvCell } from "./lead-csv";
+import { escapeCsvField, leadCsvTemplate, leadsToCsv, parseLeadCsv, sanitizeCsvCell } from "./lead-csv";
 
 test("formula injection neutralized", () => {
   assert.equal(sanitizeCsvCell("=CMD()"), "'=CMD()");
@@ -29,4 +29,10 @@ test("export round-trip headers", () => {
   ]);
   assert.ok(out.includes("full_name,email"));
   assert.ok(out.includes('"hello, world"'));
+});
+
+test("template is headers only — no fake customers", () => {
+  const tpl = leadCsvTemplate();
+  assert.equal(tpl.trim(), "full_name,email,phone,source,status,notes,next_action");
+  assert.equal(tpl.split("\n").filter(Boolean).length, 1);
 });

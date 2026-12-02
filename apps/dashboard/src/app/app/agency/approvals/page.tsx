@@ -33,7 +33,7 @@ export default async function AgencyApprovalsPage() {
         description={
           dashboardSupabaseReady()
             ? "Requests appear when linked clients submit assets for review."
-            : "Fail-closed without Supabase — no fabricated approval queues."
+            : "Unavailable without a configured database — no fabricated approval queues."
         }
       />
     </div>

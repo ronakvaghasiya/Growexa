@@ -261,7 +261,11 @@ export async function listFeatureFlags(): Promise<
   }[];
 }
 
-export async function listCampaigns(opts: { page?: number }): Promise<{
+export async function listCampaigns(opts: {
+  page?: number;
+  q?: string;
+  status?: string;
+}): Promise<{
   rows: { id: string; organization_id: string; name: string; status: string; created_at: string }[];
   total: number;
 }> {
@@ -270,11 +274,23 @@ export async function listCampaigns(opts: { page?: number }): Promise<{
   const page = Math.max(1, opts.page ?? 1);
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
-  const { data, count, error } = await supabase
+  let query = supabase
     .from("campaigns")
     .select("id, organization_id, name, status, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, to);
+  if (opts.q) query = query.ilike("name", `%${opts.q}%`);
+  if (opts.status) query = query.eq("status", opts.status);
+  const { data, count, error } = await query;
   if (error) return { rows: [], total: 0 };
-  return { rows: (data ?? []) as { id: string; organization_id: string; name: string; status: string; created_at: string }[], total: count ?? 0 };
+  return {
+    rows: (data ?? []) as {
+      id: string;
+      organization_id: string;
+      name: string;
+      status: string;
+      created_at: string;
+    }[],
+    total: count ?? 0,
+  };
 }

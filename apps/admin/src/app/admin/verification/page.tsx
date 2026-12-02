@@ -18,7 +18,7 @@ export default async function Page() {
         <GatedPanel
           title="Verification queue gated"
           description="Creator verification review is not enabled. Live review requires marketplace and verification queue flags. Status and rejection reason are audited when enabled."
-          badge="Marketplace gated"
+          badge="Unavailable"
         />
       ) : (
         <EmptyState

@@ -20,7 +20,7 @@ export default async function BrandOverviewPage() {
         <h1 className="font-display text-2xl font-semibold">Brand overview</h1>
         <p className="mt-1 text-sm text-ink-muted">
           Campaign, discovery, spend, and media booking unlock when those modules are enabled.
-          Marketplace discovery stays fail-closed (no invented inventory).
+          Marketplace discovery stays unavailable until activation (no invented inventory).
         </p>
       </div>
 
@@ -46,7 +46,7 @@ export default async function BrandOverviewPage() {
           <EntryLink
             href="/app/brand/shortlist"
             title="Shortlist"
-            description="Tenant-scoped shortlist gated until marketplaceLive."
+            description="Tenant-scoped shortlist gated until marketplace activation."
             locked={!marketplaceLive}
           />
           <EntryLink

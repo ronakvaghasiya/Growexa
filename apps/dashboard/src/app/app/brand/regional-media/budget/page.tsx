@@ -21,7 +21,7 @@ export default async function BrandRegionalMediaBudgetPage() {
         description={
           live
             ? "Submit line items via /api/regional-media/budget. GST not calculated pending B-GST-2."
-            : "Quote engine ships fail-closed until regionalMediaLive."
+            : "Quotes stay unavailable until regional media activation is approved."
         }
         badge={live ? "Empty" : "Unavailable"}
       />

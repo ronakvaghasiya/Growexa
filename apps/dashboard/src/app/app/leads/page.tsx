@@ -45,7 +45,16 @@ export default async function LeadsPage({
                 Import CSV
               </Button>
             </Link>
-            <Link href="/app/leads/export">
+            <Link
+              href={(() => {
+                const params = new URLSearchParams();
+                if (q) params.set("q", q);
+                if (status) params.set("status", status);
+                if (source) params.set("source", source);
+                const qs = params.toString();
+                return qs ? `/app/leads/export?${qs}` : "/app/leads/export";
+              })()}
+            >
               <Button variant="outline" size="sm">
                 Export
               </Button>

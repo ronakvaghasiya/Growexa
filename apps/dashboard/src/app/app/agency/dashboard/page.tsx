@@ -51,7 +51,7 @@ export default async function AgencyMultiClientDashboardPage() {
       {!totals.available ? (
         <EmptyState
           title="Dashboard unavailable"
-          description="Supabase unconfigured — fail-closed. No invented client metrics."
+          description="Database unconfigured — client metrics unavailable. No invented client metrics."
         />
       ) : totals.clientCount === 0 ? (
         <EmptyState

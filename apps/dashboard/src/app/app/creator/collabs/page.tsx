@@ -24,7 +24,7 @@ export default async function CreatorCollabsPage() {
       {!live || !gates.applicationsAllowed ? (
         <GatedPanel
           title="Applications gated"
-          description="Campaign application mutations require marketplaceLive + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE and an accepting published campaign. No fabricated opportunities."
+          description="Collaborations stay unavailable until marketplace activation is approved. No fabricated opportunities."
           badge="Campaign backend gated"
         />
       ) : (

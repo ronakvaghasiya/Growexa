@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
 import { EntryLink } from "@/components/overview-cards";
-import { getCampaignGates, listCampaigns } from "@/lib/campaigns";
+import { listCampaigns } from "@/lib/campaigns";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -11,7 +11,6 @@ export const metadata: Metadata = { title: "Campaigns" };
 export default async function BrandCampaignsPage() {
   await requireDashboardWorkspace("/app/brand/campaigns");
   const live = isFeatureEnabled("campaignsLive");
-  const gates = getCampaignGates();
   const listing = listCampaigns({
     organizationId: "00000000-0000-4000-8000-000000000000",
     campaigns: [],
@@ -22,8 +21,7 @@ export default async function BrandCampaignsPage() {
       <div>
         <h1 className="font-display text-2xl font-semibold">Campaigns</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Draft wizard, briefs, budgets, invitations, deliverables, and settlements — fail-closed
-          until campaignsLive. No fabricated GMV or metrics.
+          Draft wizard, briefs, budgets, invitations, deliverables, and settlements — unavailable until activation. No fabricated GMV or metrics.
         </p>
       </div>
 
@@ -39,7 +37,7 @@ export default async function BrandCampaignsPage() {
         title={listing.emptyReason === "gated" ? "Campaigns gated" : "No campaigns"}
         description={
           listing.emptyReason === "gated"
-            ? "Enable campaignsLive after approvals to load tenant campaigns."
+            ? "Campaigns stay unavailable until activation is approved."
             : "Honest empty — zero campaigns ≠ invented inventory or spend."
         }
         action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
@@ -77,12 +75,6 @@ export default async function BrandCampaignsPage() {
           locked={!live}
         />
       </div>
-
-      <ul className="space-y-1 text-sm text-ink-muted">
-        {gates.reasons.map((reason) => (
-          <li key={reason}>· {reason}</li>
-        ))}
-      </ul>
     </Stack>
   );
 }

@@ -28,7 +28,7 @@ export default async function AdminCreatorsPage({
         <GatedPanel
           title="Moderation actions gated"
           description="Profile review and controlled moderation require marketplace schema + reason/audit fields. Directory remains read-only."
-          badge="Marketplace gated"
+          badge="Unavailable"
         />
       ) : null}
 

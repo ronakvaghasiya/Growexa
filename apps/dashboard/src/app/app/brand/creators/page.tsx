@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
-import { discoverCreators, getMarketplaceGates } from "@/lib/marketplace";
+import { discoverCreators } from "@/lib/marketplace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -15,7 +15,6 @@ export default async function BrandCreatorsPage({
   await requireDashboardWorkspace("/app/brand/creators");
   const params = await searchParams;
   const live = isFeatureEnabled("marketplaceLive");
-  const gates = getMarketplaceGates();
 
   const pageResult = discoverCreators({
     filters: {
@@ -86,17 +85,11 @@ export default async function BrandCreatorsPage({
         title={discovery?.emptyReason === "gated" ? "Directory gated" : "No published creators"}
         description={
           discovery?.emptyReason === "gated"
-            ? "Enable marketplaceLive after approvals to query opted-in profiles."
+            ? "Directory stays unavailable until marketplace activation is approved."
             : "Honest empty — only approved, opted-in profiles will appear. Zero results ≠ fabricated inventory."
         }
         action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
       />
-
-      <ul className="space-y-1 text-sm text-ink-muted">
-        {gates.reasons.map((reason) => (
-          <li key={reason}>· {reason}</li>
-        ))}
-      </ul>
     </Stack>
   );
 }

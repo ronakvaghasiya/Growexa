@@ -20,7 +20,7 @@ export default async function SubscriptionPage() {
         <h1 className="font-display text-2xl font-semibold">Subscription</h1>
         <p className="mt-1 text-sm text-ink-muted">
           Plan and usage from the entitlement service only — never invented status. Live checkout
-          stays gated until Razorpay keys and founder+CA price approval.
+          stays unavailable until a payments provider and price approval are in place.
         </p>
       </div>
 
@@ -29,7 +29,7 @@ export default async function SubscriptionPage() {
           title="Billing not connected"
           description={
             gates.razorpayConfigured
-              ? "Provider keys detected in sandbox mode, but billingLive is off and list prices remain unapproved. No live charges."
+              ? "A payments provider is configured, but live charges and list prices remain unapproved. No live charges."
               : "Subscription status is unavailable until billing is configured. No pilot plan is invented here."
           }
           action={
@@ -69,8 +69,7 @@ export default async function SubscriptionPage() {
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Plans</h2>
         <p className="text-sm text-ink-muted">
-          Draft catalog for schema/tests only. Published amounts stay &quot;On inquiry&quot; until
-          GROWEXA_PRICES_APPROVED.
+          Draft catalog for schema/tests only. Published amounts stay &quot;On inquiry&quot; until prices are approved.
         </p>
         <ul className="space-y-2 text-sm">
           {plans.map((plan) => (
@@ -84,10 +83,7 @@ export default async function SubscriptionPage() {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-ink-muted">
-          Gates: razorpay={String(gates.razorpayConfigured)} · pricesApproved=
-          {String(gates.pricesApproved)} · liveCharges={String(gates.liveChargesAllowed)}
-        </p>
+        <p className="text-xs text-ink-muted">Live charges stay unavailable until a payments provider and price approval are in place.</p>
       </section>
     </Stack>
   );

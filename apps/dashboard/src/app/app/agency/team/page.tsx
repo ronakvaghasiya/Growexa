@@ -33,7 +33,7 @@ export default async function AgencyTeamPage() {
       {!dashboardSupabaseReady() ? (
         <EmptyState
           title="Team data unavailable"
-          description="Fail-closed without Supabase. Invitations are not fabricated."
+          description="Unavailable without a configured database. Invitations are not fabricated."
         />
       ) : (
         <EmptyState

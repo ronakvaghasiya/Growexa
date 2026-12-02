@@ -9,7 +9,7 @@ export default async function Page() {
   const live = isAdminFeatureEnabled("billingLive") && gates.liveChargesAllowed;
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Billing"
         description="Privileged surface — schema shipped; live charges stay gated until provider keys + price approval."
@@ -18,10 +18,10 @@ export default async function Page() {
         title={live ? "Billing live" : "Billing unavailable"}
         description={
           live
-            ? "Live billing flag and provider gates are on."
-            : `Fail-closed: razorpay=${gates.razorpayConfigured}, pricesApproved=${gates.pricesApproved}, paymentsLive=${gates.paymentsLive}. No fabricated metrics or charges.`
+            ? "Provider and price gates are cleared for this environment."
+            : "Billing stays unavailable until a payments provider and price approval are in place. No fabricated metrics or charges."
         }
-        badge={live ? "Live" : "Deferred"}
+        badge={live ? "Live" : "Unavailable"}
       />
     </div>
   );

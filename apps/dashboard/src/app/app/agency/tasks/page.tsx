@@ -30,7 +30,7 @@ export default async function AgencyTasksPage() {
         description={
           dashboardSupabaseReady()
             ? "Assignees must be authorized on the client. Nothing is invented here."
-            : "Fail-closed without Supabase."
+            : "Unavailable without a configured database."
         }
       />
     </div>

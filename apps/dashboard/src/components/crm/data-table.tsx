@@ -16,13 +16,13 @@ export function DataTable({
   return (
     <div className="w-full overflow-x-auto rounded-md border border-border bg-bg-elevated">
       <table className="min-w-full text-left text-sm">
-        <thead className="sticky top-0 z-[1] bg-bg-muted text-ink-muted">
+        <thead className="sticky top-0 z-[1] border-b border-border bg-bg-muted text-ink-muted">
           <tr>
             {columns.map((col) => (
               <th
                 key={col.key}
                 className={cn(
-                  "px-3 py-2 text-xs font-medium uppercase tracking-wide",
+                  "px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide",
                   col.className,
                 )}
               >
@@ -36,12 +36,12 @@ export function DataTable({
             <tr
               key={idx}
               className={cn(
-                "border-t border-border transition-colors hover:bg-bg-muted/40",
-                idx % 2 === 1 && "bg-bg-muted/20",
+                "border-t border-border/80 transition-colors hover:bg-bg-muted/50",
+                idx % 2 === 1 && "bg-bg-muted/25",
               )}
             >
               {columns.map((col) => (
-                <td key={col.key} className={cn("px-3 py-2.5 align-middle text-ink", col.className)}>
+                <td key={col.key} className={cn("px-2.5 py-1.5 align-middle text-ink", col.className)}>
                   {row[col.key]}
                 </td>
               ))}

@@ -36,7 +36,7 @@ export default async function CreatorStudioPage({
   return (
     <StudioShell
       title="AI Studio"
-      description="Authorized creator workspace tools. Live model calls require OPENAI_API_KEY; credits must cover each generation. No fabricated metrics."
+      description="Authorized creator workspace tools. Live generation needs an AI provider and credits. No fabricated metrics."
       snapshot={snapshot}
       current="catalog"
       error={error}
@@ -44,7 +44,7 @@ export default async function CreatorStudioPage({
       {!snapshot.openaiConfigured ? (
         <EmptyState
           title="Model calls gated"
-          description="Set OPENAI_API_KEY on the server to enable live generation. UI stays honest — no fake outputs."
+          description="AI generation is unavailable until a provider is configured. No fake outputs are shown."
         />
       ) : null}
 

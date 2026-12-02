@@ -22,7 +22,7 @@ export default async function BrandRegionalMediaBookingsPage() {
         description={
           gates.bookingsAllowed
             ? "Honest empty ledger — bookings appear after quote conversion."
-            : "Requires regionalMediaLive + GROWEXA_REGIONAL_MEDIA_BOOKINGS_LIVE. Payments stay off until provider."
+            : "Bookings stay unavailable until regional media activation and payment provider approval."
         }
         badge={live ? "Gated" : "Unavailable"}
       />

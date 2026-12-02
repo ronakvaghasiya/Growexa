@@ -6,7 +6,7 @@ export default async function Page() {
   await requireAdminSession("admin:media:read");
   const live = isAdminFeatureEnabled("regionalMediaLive");
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Regional media"
         description="Privileged surface — ownership verification, import preview, and moderation. Live actions gated."
@@ -18,7 +18,7 @@ export default async function Page() {
             ? "Honest empty — verified pages and import batches appear after authorized sources land."
             : "Regional media moderation is not enabled. Ownership evidence, reject/revoke, and import stay off. Queue empty — no fabricated pages."
         }
-        badge={live ? "Empty" : "Schema gated"}
+        badge={live ? "Empty" : "Unavailable"}
       />
     </div>
   );

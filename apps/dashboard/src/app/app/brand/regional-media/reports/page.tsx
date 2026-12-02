@@ -21,7 +21,7 @@ export default async function BrandRegionalMediaReportsPage() {
         description={
           live
             ? "Honest empty — only submitted tenant-scoped metrics will appear."
-            : "Report schema ships; live queries stay off until regionalMediaLive."
+            : "Report schema ships; live queries stay off until regional media activation."
         }
         badge={live ? "Empty" : "Unavailable"}
       />

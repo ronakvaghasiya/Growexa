@@ -1,4 +1,5 @@
-import { Badge, Card, CardContent, CardHeader, CardTitle } from "@growexa/ui";
+import { Badge } from "@growexa/ui";
+import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/gated-panel";
 import { PLATFORM_ADMIN_ROLES, adminPermissionsFor } from "@growexa/auth";
 import { requireAdminSession } from "@/lib/session";
@@ -12,33 +13,30 @@ export default async function AdminRolesPage() {
         title="Roles & permissions"
         description="Least-privilege admin roles. Default deny. Server checks every privileged action. No self-escalation — platform_admins rows are operator-provisioned only."
       />
-      <div className="grid gap-4 lg:grid-cols-2">
-        {PLATFORM_ADMIN_ROLES.map((role) => {
+      <DataTable
+        columns={[
+          { key: "role", label: "Role" },
+          { key: "count", label: "Permissions" },
+          { key: "sample", label: "Sample grants", className: "hidden md:table-cell" },
+        ]}
+        rows={PLATFORM_ADMIN_ROLES.map((role) => {
           const perms = adminPermissionsFor(role, "aal2");
-          return (
-            <Card key={role}>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  {role}
-                  <Badge>{perms.length} perms</Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="columns-1 gap-2 text-sm text-ink-muted sm:columns-2">
-                  {perms.map((p) => (
-                    <li key={p} className="font-mono text-xs">
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          );
+          return {
+            role: <span className="font-mono text-xs font-medium">{role}</span>,
+            count: <Badge variant="muted">{perms.length}</Badge>,
+            sample: (
+              <span className="font-mono text-xs text-ink-muted">
+                {perms.slice(0, 4).join(", ")}
+                {perms.length > 4 ? ` +${perms.length - 4}` : ""}
+              </span>
+            ),
+          };
         })}
-      </div>
+        empty="No roles configured."
+      />
       <p className="text-sm text-ink-muted">
-        MFA AAL2 is required for all admin permissions. Role assignment UI intentionally omits self-service promotion;
-        use operator SQL / service role outside this app.
+        MFA AAL2 is required for all admin permissions. Role assignment UI intentionally omits
+        self-service promotion; use operator SQL / service role outside this app.
       </p>
     </div>
   );

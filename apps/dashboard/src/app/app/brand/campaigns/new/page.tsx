@@ -31,7 +31,7 @@ export default async function BrandCampaignWizardPage() {
       {!live ? (
         <GatedPanel
           title="Wizard gated"
-          description="Draft steps are scaffolded; mutations stay off until campaignsLive."
+          description="Draft steps are scaffolded; mutations stay off until campaign activation."
           badge="Unavailable"
         />
       ) : null}

@@ -22,7 +22,7 @@ export default async function CreatorEarningsPage() {
       {snapshot.gated ? (
         <GatedPanel
           title="Payouts gated"
-          description="Settlement requires marketplaceLive + GROWEXA_MARKETPLACE_SETTLEMENT_LIVE + payment provider. Ledger is empty by design."
+          description="Settlements stay unavailable until marketplace and payment provider activation. Ledger is empty by design."
           badge="Settlement gated"
         />
       ) : null}

@@ -35,7 +35,7 @@ export default async function CreatorOverviewPage() {
           <EntryLink
             href="/app/creator/studio"
             title="AI Studio"
-            description="Gated generation tools — live model calls require OPENAI_API_KEY and credits."
+            description="Generation tools stay unavailable until an AI provider and credits are configured."
             locked={!studioLive}
           />
           <EntryLink

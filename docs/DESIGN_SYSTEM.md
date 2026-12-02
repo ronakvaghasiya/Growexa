@@ -38,7 +38,7 @@ Two cohesive premium directions proposed before locking fonts/colors. Screenshot
 
 **Why pick:** Distances from cream+terracotta and purple-indigo AI clichés; readable tables for admin/CRM; teal brand still reads “growth” without tropical gradient noise.
 
-### Direction B — Harbor Forge (**rejected this pass**)
+### Direction B — Harbor Forge (**rejected this pass · kill-switch retained**)
 
 | Aspect | Choice |
 | --- | --- |
@@ -48,7 +48,13 @@ Two cohesive premium directions proposed before locking fonts/colors. Screenshot
 | Light bg / ink | `#F5F7FA` / `#0B1C2C` |
 | Brand / accent | `#0B3A5B` / `#B87333` copper |
 
-**Why not:** Copper accent drifts toward brochure warmth; denser navy can flatten marketing hero energy. Keep as alternate if founder prefers banking tone.
+**Why not (this pass):** Copper accent drifts toward brochure warmth; denser navy can flatten marketing hero energy.
+
+**Founder brand-lock decision point (pending — do not invent approval):** Graphite Signal is the **provisional implementation default only**. Harbor Forge remains the documented alternate. Until an explicit founder brand lock:
+
+1. Do **not** treat Graphite Signal as final brand IP.
+2. Harbor Forge is the **kill-switch** — if the founder prefers banking/naval authority, swap fonts + semantic hex in `@growexa/ui` / `globals.css` to Direction B and re-theme shells; no new product inventing required.
+3. Record the lock (or switch) here + `PROJECT_STATE.md` with date/owner when decided. Silence ≠ approval.
 
 ---
 
@@ -198,14 +204,15 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | D-01 | Full commercial IA across 20 epics; pilot = interim revenue gate | Owner direction 2026-12-02 |
 | D-02 | Marketplace / Meta live flips stay fail-closed until approvals | Active |
 | D-03 | Pricing page = inquiry until business rules approved | Pending founder |
-| D-05 | Token theme = Graphite Signal (A over B) | Provisional implementation |
+| D-05 | Token theme = Graphite Signal (A over B); Harbor Forge = kill-switch alternate | Provisional — founder brand lock pending |
+| D-09 | Brand lock decision point documented; no invented founder approval | Active (Batch C) |
 | D-08 | No SCRUM/Jira/sprint/debug copy in product UI | Active |
 
 ---
 
 ## 10. Pending founder approval
 
-1. Lock Graphite Signal (or switch to Harbor Forge) fonts + palette.
+1. **Brand lock:** confirm Graphite Signal **or** flip kill-switch to Harbor Forge (fonts + palette). Not locked as of Batch C.
 2. Public nav audience mix and marketing claims language.
 3. Publish any list prices.
 4. Live Meta / Razorpay / marketplace activation.
@@ -218,3 +225,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | --- | --- |
 | 2026-12-01 | Initial ink + sea-green system |
 | 2026-12-02 | Compared A/B; selected Graphite Signal; commercial product language; UI copy rule |
+| 2026-12-02 | Batch C: Harbor Forge documented as founder brand-lock kill-switch (no invented approval) |

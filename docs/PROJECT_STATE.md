@@ -7,7 +7,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Batch A (2026-12-02):** Design direction Graphite Signal selected as provisional default; product-facing SCRUM/MVP copy scrub; commercial rule/doc updates; shared token + shell font pass.
 - **Batch B (2026-12-02):** Website conversion pass (hero/audiences/pricing/contact); dashboard CRM chrome (leads/pipeline/follow-ups); admin dense tables/filters; website `dev` port-arg launcher.
-- **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, founder brand lock, GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
+- **Batch C (2026-12-02):** CRM detail/import/export panel depth; admin campaigns FilterBar + roles density; Harbor Forge kill-switch decision point documented (brand lock still pending); gated-module UI scrub (no env/flag leakage).
+- **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Graphite Signal provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
 ## Decisions (active)
@@ -16,7 +17,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Shared `@growexa/ui` + auth/env/security/billing/observability/analytics packages
 - Auth via Supabase (email/password + Google stub + admin MFA AAL2)
 - Tenant isolation via `organization_id` + force RLS
-- **Design:** Graphite Signal tokens in `@growexa/ui` (Newsreader + Manrope + teal/steel); Harbor Forge documented as alternate; founder brand lock pending
+- **Design:** Graphite Signal tokens in `@growexa/ui` (Newsreader + Manrope + teal/steel); Harbor Forge documented as founder brand-lock **kill-switch** alternate; lock still pending (silence ≠ approval)
 - Live marketplace / regional media / campaigns / Meta messaging / Razorpay charges stay fail-closed without credentials + approvals
 - Agency clients + Lead CRM primary live paths when Supabase configured
 - No SCRUM/Jira/sprint/debug strings in product UI
@@ -34,6 +35,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Batch C: deepen CRM detail/import UX + dashboard shell consistency; admin remaining list pages; founder brand lock; close audit gaps on gated modules (still empty by design until flags/approvals)
+- Batch D: website residual polish + dashboard non-CRM shells; founder brand lock when owner decides; provider approval path; screenshot capture for CRM/admin chrome
 - Do not flip live Meta/Razorpay/marketplace without owner + provider approval
-- Capture before/after screenshots when browser available
+- Do not invent founder brand lock — Harbor Forge kill-switch stays documented until explicit decision

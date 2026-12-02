@@ -4,12 +4,12 @@ import { GatedPanel, PageHeader } from "@/components/gated-panel";
 export default async function Page() {
   await requireAdminSession("admin:billing:write");
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader title="Coupons" description="Privileged surface — live actions gated until backends and approvals exist." />
       <GatedPanel
         title="Coupons unavailable"
         description="Coupon rules and redemptions wait for billing eligibility services."
-        badge="Billing deferred"
+        badge="Unavailable"
       />
     </div>
   );

@@ -21,7 +21,7 @@ export default async function BrandCampaignApplicationsPage() {
       {!live ? (
         <GatedPanel
           title="Application review gated"
-          description="Also requires GROWEXA_CAMPAIGN_APPLICATIONS_LIVE when campaignsLive flips."
+          description="Application review stays unavailable until campaign activation is approved."
           badge="Unavailable"
         />
       ) : null}

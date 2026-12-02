@@ -41,7 +41,7 @@ export default async function AgencyReportsPage() {
         description={
           dashboardSupabaseReady()
             ? "Reports appear when authorized client metrics are submitted with a source label."
-            : "Fail-closed without Supabase — metrics are never fabricated."
+            : "Unavailable without a configured database — metrics are never fabricated."
         }
       />
     </div>

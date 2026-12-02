@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
-import { getCampaignGates } from "@/lib/campaigns";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -10,7 +9,6 @@ export const metadata: Metadata = { title: "Campaign invites" };
 export default async function CreatorCampaignsPage() {
   await requireDashboardWorkspace("/app/creator/campaigns");
   const live = isFeatureEnabled("campaignsLive");
-  const gates = getCampaignGates();
 
   return (
     <Stack className="gap-6">
@@ -23,7 +21,7 @@ export default async function CreatorCampaignsPage() {
       {!live ? (
         <GatedPanel
           title="Campaign invites gated"
-          description="Schema ships; live invites require campaignsLive + GROWEXA_CAMPAIGN_INVITATIONS_LIVE."
+          description="Invitations stay unavailable until campaign activation is approved. No fabricated invites."
           badge="Unavailable"
         />
       ) : null}
@@ -32,11 +30,6 @@ export default async function CreatorCampaignsPage() {
         description="Honest empty — no unsolicited bulk invites."
         action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
       />
-      <ul className="space-y-1 text-sm text-ink-muted">
-        {gates.reasons.map((reason) => (
-          <li key={reason}>· {reason}</li>
-        ))}
-      </ul>
     </Stack>
   );
 }

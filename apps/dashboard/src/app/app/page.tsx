@@ -97,7 +97,7 @@ export default async function AppHomePage() {
     );
   }
 
-  // Business (and any other MVP org routed here)
+  // Business (and other org types routed here)
   return (
     <Stack className="gap-8">
       <div>

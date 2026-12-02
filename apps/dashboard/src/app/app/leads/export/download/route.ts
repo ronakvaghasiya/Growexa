@@ -23,6 +23,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const status = url.searchParams.get("status") ?? undefined;
   const source = url.searchParams.get("source") ?? undefined;
+  const q = url.searchParams.get("q")?.trim() || undefined;
 
   const supabase = await createDashboardSupabase();
   let query = supabase
@@ -34,6 +35,9 @@ export async function GET(request: Request) {
 
   if (status && isLeadStatus(status)) query = query.eq("status", status);
   if (source) query = query.eq("source", source);
+  if (q) {
+    query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
+  }
 
   const { data, error } = await query;
   if (error) {

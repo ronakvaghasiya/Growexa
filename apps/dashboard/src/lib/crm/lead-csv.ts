@@ -141,6 +141,21 @@ export function parseLeadCsv(text: string): CsvParseResult {
   return { rows, errors };
 }
 
+export const LEAD_CSV_HEADERS = [
+  "full_name",
+  "email",
+  "phone",
+  "source",
+  "status",
+  "notes",
+  "next_action",
+] as const;
+
+/** Header-only template for import UX (no fake customer rows). */
+export function leadCsvTemplate(): string {
+  return `${LEAD_CSV_HEADERS.join(",")}\n`;
+}
+
 export function leadsToCsv(
   rows: Array<{
     full_name: string | null;
@@ -152,8 +167,7 @@ export function leadsToCsv(
     next_action: string | null;
   }>,
 ): string {
-  const header = ["full_name", "email", "phone", "source", "status", "notes", "next_action"];
-  const lines = [header.join(",")];
+  const lines = [LEAD_CSV_HEADERS.join(",")];
   for (const row of rows) {
     lines.push(
       [

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Input } from "@growexa/ui";
 import { LeadStatusChip } from "@/components/crm/lead-status-chip";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
+import { SectionPanel } from "@/components/crm/section-panel";
 import { isOpenAiConfigured } from "@/lib/crm/lead-ai";
 import { isEmailProviderConfigured } from "@/lib/crm/lead-email";
 import { LEAD_STATUSES, canTransitionLeadStatus } from "@/lib/crm/lead-status";
@@ -46,7 +47,7 @@ export default async function LeadDetailPage({
   const allowedStatuses = LEAD_STATUSES.filter((s) => canTransitionLeadStatus(lead.status, s));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         title={lead.full_name || lead.email || "Lead"}
         description={`Source ${lead.source || "—"} · Created ${new Date(lead.created_at).toLocaleString()}`}
@@ -60,94 +61,93 @@ export default async function LeadDetailPage({
       />
       <ErrorBanner code={error} />
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-8">
-          <form action={updateLeadAction} className="grid gap-3">
-            <input type="hidden" name="lead_id" value={lead.id} />
-            <div className="flex flex-wrap items-center gap-2">
-              <LeadStatusChip status={lead.status} />
-              {lead.score != null ? <Badge variant="muted">Score {lead.score}</Badge> : null}
-            </div>
-            <label className="grid gap-1 text-sm" htmlFor="full_name">
-              <span className="font-medium">Full name</span>
-              <Input id="full_name" name="full_name" defaultValue={lead.full_name ?? ""} maxLength={160} />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="email">
-              <span className="font-medium">Email</span>
-              <Input id="email" name="email" type="email" defaultValue={lead.email ?? ""} maxLength={320} />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="phone">
-              <span className="font-medium">Phone</span>
-              <Input id="phone" name="phone" defaultValue={lead.phone ?? ""} maxLength={40} />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="source">
-              <span className="font-medium">Source</span>
-              <Input id="source" name="source" defaultValue={lead.source ?? ""} maxLength={80} />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="status">
-              <span className="font-medium">Stage</span>
-              <select
-                id="status"
-                name="status"
-                defaultValue={lead.status}
-                className="h-10 rounded-md border border-border bg-bg-elevated px-3 text-sm"
-              >
-                {allowedStatuses.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="next_action">
-              <span className="font-medium">Next action</span>
-              <Input id="next_action" name="next_action" defaultValue={lead.next_action ?? ""} maxLength={240} />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="next_action_due_at">
-              <span className="font-medium">Due date</span>
-              <Input
-                id="next_action_due_at"
-                name="next_action_due_at"
-                type="datetime-local"
-                defaultValue={
-                  lead.next_action_due_at
-                    ? new Date(lead.next_action_due_at).toISOString().slice(0, 16)
-                    : ""
-                }
-              />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="notes">
-              <span className="font-medium">Notes</span>
-              <textarea
-                id="notes"
-                name="notes"
-                rows={4}
-                maxLength={4000}
-                defaultValue={lead.notes ?? ""}
-                className="rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm"
-              />
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="consent"
-                defaultChecked={Boolean(lead.consent_at)}
-              />
-              Consent recorded
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="email_suppressed"
-                defaultChecked={lead.email_suppressed}
-              />
-              Suppress follow-up email
-            </label>
-            <Button type="submit">Save</Button>
-          </form>
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="space-y-6">
+          <SectionPanel title="Profile">
+            <form action={updateLeadAction} className="grid gap-3">
+              <input type="hidden" name="lead_id" value={lead.id} />
+              <div className="flex flex-wrap items-center gap-2">
+                <LeadStatusChip status={lead.status} />
+                {lead.score != null ? <Badge variant="muted">Score {lead.score}</Badge> : null}
+              </div>
+              <label className="grid gap-1 text-sm" htmlFor="full_name">
+                <span className="font-medium">Full name</span>
+                <Input id="full_name" name="full_name" defaultValue={lead.full_name ?? ""} maxLength={160} />
+              </label>
+              <label className="grid gap-1 text-sm" htmlFor="email">
+                <span className="font-medium">Email</span>
+                <Input id="email" name="email" type="email" defaultValue={lead.email ?? ""} maxLength={320} />
+              </label>
+              <label className="grid gap-1 text-sm" htmlFor="phone">
+                <span className="font-medium">Phone</span>
+                <Input id="phone" name="phone" defaultValue={lead.phone ?? ""} maxLength={40} />
+              </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="grid gap-1 text-sm" htmlFor="source">
+                  <span className="font-medium">Source</span>
+                  <Input id="source" name="source" defaultValue={lead.source ?? ""} maxLength={80} />
+                </label>
+                <label className="grid gap-1 text-sm" htmlFor="status">
+                  <span className="font-medium">Stage</span>
+                  <select
+                    id="status"
+                    name="status"
+                    defaultValue={lead.status}
+                    className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
+                  >
+                    {allowedStatuses.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="grid gap-1 text-sm" htmlFor="next_action">
+                <span className="font-medium">Next action</span>
+                <Input id="next_action" name="next_action" defaultValue={lead.next_action ?? ""} maxLength={240} />
+              </label>
+              <label className="grid gap-1 text-sm" htmlFor="next_action_due_at">
+                <span className="font-medium">Due date</span>
+                <Input
+                  id="next_action_due_at"
+                  name="next_action_due_at"
+                  type="datetime-local"
+                  defaultValue={
+                    lead.next_action_due_at
+                      ? new Date(lead.next_action_due_at).toISOString().slice(0, 16)
+                      : ""
+                  }
+                />
+              </label>
+              <label className="grid gap-1 text-sm" htmlFor="notes">
+                <span className="font-medium">Notes</span>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows={4}
+                  maxLength={4000}
+                  defaultValue={lead.notes ?? ""}
+                  className="rounded-md border border-border bg-bg px-3 py-2 text-sm"
+                />
+              </label>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="consent" defaultChecked={Boolean(lead.consent_at)} />
+                  Consent recorded
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="email_suppressed" defaultChecked={lead.email_suppressed} />
+                  Suppress follow-up email
+                </label>
+              </div>
+              <Button type="submit" size="sm" className="w-fit">
+                Save
+              </Button>
+            </form>
+          </SectionPanel>
 
-          <section className="space-y-3">
-            <h2 className="font-display text-lg font-semibold">Add note</h2>
+          <SectionPanel title="Add note" description="Append-only authorized notes.">
             <form action={addLeadNoteAction} className="grid gap-2">
               <input type="hidden" name="lead_id" value={lead.id} />
               <textarea
@@ -155,18 +155,17 @@ export default async function LeadDetailPage({
                 required
                 maxLength={4000}
                 rows={3}
-                className="rounded-md border border-border bg-bg-elevated px-3 py-2 text-sm"
-                placeholder="Authorized note (append-only)"
+                className="rounded-md border border-border bg-bg px-3 py-2 text-sm"
+                placeholder="Authorized note"
                 aria-label="Note body"
               />
-              <Button type="submit" variant="secondary" size="sm">
+              <Button type="submit" variant="secondary" size="sm" className="w-fit">
                 Add note
               </Button>
             </form>
-          </section>
+          </SectionPanel>
 
-          <section className="space-y-3">
-            <h2 className="font-display text-lg font-semibold">Activity</h2>
+          <SectionPanel title="Activity">
             {activities.length === 0 ? (
               <p className="text-sm text-ink-muted">No activity yet.</p>
             ) : (
@@ -182,18 +181,17 @@ export default async function LeadDetailPage({
                 ))}
               </ol>
             )}
-          </section>
+          </SectionPanel>
         </div>
 
-        <aside className="space-y-6">
-          <section className="space-y-3 border-b border-border pb-6">
-            <h2 className="font-display text-lg font-semibold">Assignment</h2>
+        <aside className="space-y-4">
+          <SectionPanel title="Assignment" as="div">
             <form action={assignLeadAction} className="grid gap-2">
               <input type="hidden" name="lead_id" value={lead.id} />
               <select
                 name="owner_user_id"
                 defaultValue={lead.owner_user_id ?? ""}
-                className="h-10 rounded-md border border-border bg-bg-elevated px-3 text-sm"
+                className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
                 aria-label="Assign owner"
               >
                 <option value="">Unassigned</option>
@@ -207,10 +205,9 @@ export default async function LeadDetailPage({
                 Assign
               </Button>
             </form>
-          </section>
+          </SectionPanel>
 
-          <section className="space-y-3 border-b border-border pb-6">
-            <h2 className="font-display text-lg font-semibold">Follow-up</h2>
+          <SectionPanel title="Follow-up" as="div">
             <form action={createFollowUpAction} className="grid gap-2">
               <input type="hidden" name="lead_id" value={lead.id} />
               <Input name="title" required maxLength={200} placeholder="Title" aria-label="Follow-up title" />
@@ -219,10 +216,9 @@ export default async function LeadDetailPage({
                 Schedule
               </Button>
             </form>
-          </section>
+          </SectionPanel>
 
-          <section className="space-y-3 border-b border-border pb-6">
-            <h2 className="font-display text-lg font-semibold">Scoring</h2>
+          <SectionPanel title="Scoring" as="div">
             <p className="text-sm text-ink-muted">
               Deterministic rubric only.{" "}
               {lead.score == null ? "Not scored yet." : `Current score ${lead.score}/100.`}
@@ -233,14 +229,13 @@ export default async function LeadDetailPage({
                 Recalculate score
               </Button>
             </form>
-          </section>
+          </SectionPanel>
 
-          <section className="space-y-3 border-b border-border pb-6">
-            <h2 className="font-display text-lg font-semibold">AI qualification</h2>
+          <SectionPanel title="AI qualification" as="div">
             {!aiReady ? (
               <p className="text-sm text-ink-muted">
-                Gated — set <code className="font-mono text-xs">OPENAI_API_KEY</code> to enable. No
-                fake intents shown.
+                Unavailable until an AI provider is configured for this environment. No invented
+                intents are shown.
               </p>
             ) : (
               <form action={qualifyLeadAction}>
@@ -266,7 +261,7 @@ export default async function LeadDetailPage({
               <select
                 name="override"
                 defaultValue={lead.ai_qualification_override ?? ""}
-                className="h-10 rounded-md border border-border bg-bg-elevated px-3 text-sm"
+                className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
                 aria-label="Human AI override"
               >
                 <option value="">No override</option>
@@ -279,21 +274,20 @@ export default async function LeadDetailPage({
                 Save override
               </Button>
             </form>
-          </section>
+          </SectionPanel>
 
-          <section className="space-y-3">
-            <h2 className="font-display text-lg font-semibold">Follow-up email</h2>
+          <SectionPanel title="Follow-up email" as="div">
             {!emailReady ? (
               <p className="text-sm text-ink-muted">
-                Gated — set <code className="font-mono text-xs">RESEND_API_KEY</code>. Consent and
-                suppression still enforced when enabled.
+                Unavailable until email delivery is configured. Consent and suppression still apply
+                when enabled.
               </p>
             ) : (
               <form action={sendLeadFollowUpEmailAction} className="grid gap-2">
                 <input type="hidden" name="lead_id" value={lead.id} />
                 <select
                   name="template_key"
-                  className="h-10 rounded-md border border-border bg-bg-elevated px-3 text-sm"
+                  className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
                   defaultValue="reminder"
                 >
                   <option value="reminder">Reminder</option>
@@ -304,7 +298,7 @@ export default async function LeadDetailPage({
                 </Button>
               </form>
             )}
-          </section>
+          </SectionPanel>
         </aside>
       </div>
     </div>

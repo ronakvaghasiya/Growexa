@@ -29,7 +29,7 @@ export default async function AgencyBillingLimitsPage() {
       <div>
         <h1 className="font-display text-2xl font-semibold">Usage & limits</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Plan-specific client and seat limits. Atomic quota checks; live charges stay fail-closed
+          Plan-specific client and seat limits. Atomic quota checks; live charges stay unavailable until provider approval
           until billingLive + Razorpay.
         </p>
       </div>
@@ -53,7 +53,7 @@ export default async function AgencyBillingLimitsPage() {
         </div>
         <div className="flex justify-between gap-4 py-3">
           <dt className="text-ink-muted">Billing live</dt>
-          <dd className="text-ink">{billingLive ? "On" : "Off (fail-closed)"}</dd>
+          <dd className="text-ink">{billingLive ? "On" : "Off"}</dd>
         </div>
       </dl>
 

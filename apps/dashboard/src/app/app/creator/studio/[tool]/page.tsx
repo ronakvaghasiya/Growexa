@@ -44,7 +44,7 @@ export default async function StudioToolPage({
 
   const snapshot = await getCreditSnapshot(workspace.active.organizationId);
   let disabledReason: string | null = null;
-  if (!snapshot.openaiConfigured) disabledReason = "OPENAI_API_KEY not configured — generation gated.";
+  if (!snapshot.openaiConfigured) disabledReason = "AI generation unavailable — provider not configured.";
   else if (!snapshot.available) disabledReason = "Credits backend unavailable.";
   else if (snapshot.account.balance - snapshot.account.reserved < toolMeta.creditCost) {
     disabledReason = "Insufficient credits — grant credits from Usage or wait for a top-up.";

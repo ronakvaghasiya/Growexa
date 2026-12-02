@@ -47,7 +47,7 @@ export default async function AgencyBrandingPage() {
       {!dashboardSupabaseReady() ? (
         <EmptyState
           title="Branding persistence unavailable"
-          description="Fail-closed without Supabase. Defaults shown above are not stored."
+          description="Unavailable without a configured database. Defaults shown above are not stored."
         />
       ) : (
         <EmptyState

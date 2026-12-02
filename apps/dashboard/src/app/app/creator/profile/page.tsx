@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
-import { getMarketplaceGates } from "@/lib/marketplace";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -10,7 +9,6 @@ export const metadata: Metadata = { title: "Marketplace profile" };
 export default async function CreatorMarketplaceProfilePage() {
   await requireDashboardWorkspace("/app/creator/profile");
   const live = isFeatureEnabled("marketplaceLive");
-  const gates = getMarketplaceGates();
 
   return (
     <Stack className="gap-6">
@@ -34,12 +32,6 @@ export default async function CreatorMarketplaceProfilePage() {
           action={<Badge variant="warning">Empty — not seeded</Badge>}
         />
       )}
-
-      <ul className="space-y-1 text-sm text-ink-muted">
-        {gates.reasons.map((reason) => (
-          <li key={reason}>· {reason}</li>
-        ))}
-      </ul>
     </Stack>
   );
 }

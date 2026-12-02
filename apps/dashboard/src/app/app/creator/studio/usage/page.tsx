@@ -29,7 +29,7 @@ export default async function StudioUsagePage({
   return (
     <StudioShell
       title="Usage & limits"
-      description="Token usage and estimated cost only — not billed invoices. Rates come from dated env config (see COST_MODEL anchors)."
+      description="Token usage and estimated cost only — not billed invoices. Caps appear when configured."
       snapshot={snapshot}
       current="usage"
       error={error}
@@ -68,7 +68,7 @@ export default async function StudioUsagePage({
               {usage.snapshot.tokenCapExceeded ? " — exceeded" : ""}
             </p>
           ) : (
-            <p className="text-ink-muted">No GROWEXA_AI_MONTHLY_TOKEN_CAP configured.</p>
+            <p className="text-ink-muted">No monthly token cap configured.</p>
           )}
           {usage.snapshot.spendAlertUsd != null ? (
             <p>
@@ -76,7 +76,7 @@ export default async function StudioUsagePage({
               {usage.snapshot.spendAlertTriggered ? " — threshold reached" : ""}
             </p>
           ) : (
-            <p className="text-ink-muted">No GROWEXA_AI_SPEND_ALERT_USD configured.</p>
+            <p className="text-ink-muted">No spend alert threshold configured.</p>
           )}
 
           <div>

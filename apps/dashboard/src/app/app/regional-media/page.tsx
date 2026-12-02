@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
-import { discoverMediaPages, getRegionalMediaGates, listCityRegions } from "@/lib/regional-media";
+import { discoverMediaPages, listCityRegions } from "@/lib/regional-media";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
@@ -16,7 +16,6 @@ export default async function AgencyRegionalMediaPage({
   await requireDashboardWorkspace("/app/regional-media");
   const params = await searchParams;
   const live = isFeatureEnabled("regionalMediaLive");
-  const gates = getRegionalMediaGates();
   const cities = listCityRegions();
 
   const regionParam = params.regionId;
@@ -80,12 +79,6 @@ export default async function AgencyRegionalMediaPage({
         description="Honest empty — zero results ≠ fabricated media pages."
         action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
       />
-
-      <ul className="space-y-1 text-sm text-ink-muted">
-        {gates.reasons.map((reason) => (
-          <li key={reason}>· {reason}</li>
-        ))}
-      </ul>
     </Stack>
   );
 }

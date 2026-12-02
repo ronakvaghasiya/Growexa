@@ -23,7 +23,7 @@ export default async function BrandCampaignTimelinePage() {
       {!live ? (
         <GatedPanel
           title="Timeline gated"
-          description="Event schema ships; live feed stays empty until campaignsLive."
+          description="Event schema ships; live feed stays empty until campaign activation."
           badge="Unavailable"
         />
       ) : null}
