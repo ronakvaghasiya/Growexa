@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Updated | 2026-12-01 |
+| Updated | 2026-12-02 |
 | Epic | SCRUM-8 |
 | Package | `@growexa/auth` |
 
@@ -10,7 +10,7 @@
 
 | Flow | Route(s) | Notes |
 | --- | --- | --- |
-| Register | `/register` (dashboard) | Email/password; email verification required before workspace access |
+| Register | `/register` (dashboard) | Email/password; email verification required before workspace access (when autoconfirm off) |
 | Login / logout | `/login`, server action logout | Generic invalid-credential error |
 | Google OAuth | `/auth/google`, `/auth/callback` | Stubbed until Google client secrets provisioned |
 | Email verify | `/verify-email`, `/auth/callback` | Resend with basic rate limit; middleware gate via `resolveAuthGate` |
@@ -42,17 +42,27 @@ Only same-origin relative paths starting with `/` (not `//`) are accepted as `ne
 - Password policy, redirect allowlist, role assertions, tenant helpers, MFA AAL
 - `resolveAuthGate` — unconfigured / unauthenticated / unverified / onboarding / pass
 - `isSupabaseConfigured` / `requireSupabasePublic`
+- `@growexa/auth` tests: **37/37 pass** (2026-12-02)
 
-## Blockers (live E2E)
+## Live local verification (2026-12-02)
 
-Re-checked 2026-12-01 — still blocked; see `docs/SUPABASE.md` for Docker/group evidence.
+Prereq: Docker via `sg docker` / re-login; `npx supabase start`; keys from `status -o env` in app `.env.local` (see `docs/SUPABASE.md`).
 
-| Need | Env / action |
+| Check | Result |
 | --- | --- |
-| Running Supabase (local or cloud) | Docker group membership **or** cloud project |
-| Public app keys | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
-| Server secret | `SUPABASE_SERVICE_ROLE_KEY` (never client) |
-| Google OAuth | Google client ID/secret in Supabase Auth providers |
-| Verify / reset email | SMTP + Auth email templates in Supabase dashboard |
+| Signup | **200**, user created |
+| Duplicate signup | **422**, safe failure |
+| Login / bad password | **200** / **400** |
+| Logout | **204** |
+| Password recover | **200**; Mailpit reachable |
+| Onboarding RPC | **200** with `(p_role, p_organization_name, p_display_name)`; `platform_admin` / invalid → `invalid_role` |
+| Google provider | **disabled** locally (`external.google=false`) — needs Google Cloud client secrets |
+| Email verify (prod path) | Local `mailer_autoconfirm=true` auto-confirms; Mailpit present for templates. **Cloud SMTP + templates still required** when autoconfirm is off |
 
-Until those exist, tickets SCRUM-59 / 64 / 65 / 67 / 68 / 69 stay **In Progress** — code/docs complete, live AC not proven.
+## Remaining human (cloud / prod)
+
+| Need | Action |
+| --- | --- |
+| Google OAuth | Client ID/secret in Supabase Auth providers (SCRUM-66 code ready; provider off until secrets) |
+| Verify / reset email (cloud) | SMTP + Auth email templates; turn off autoconfirm for real verify gating |
+| Cloud project | Optional `link` + `db push` — do not invent project refs |
