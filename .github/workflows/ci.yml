@@ -13,7 +13,7 @@ jobs:
   quality:
     name: Install · Lint · Typecheck · Test · Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       GROWEXA_ENV: test
       NEXT_PUBLIC_APP_URL: http://localhost:3000
@@ -49,19 +49,86 @@ jobs:
         run: pnpm build
         env:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
-          # Per-app builds read their own public URL when present
-          # Dashboard/admin fall back safely for static public shells
+
+  e2e-website:
+    name: Playwright · website
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GROWEXA_ENV: test
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_APP_NAME: Growexa
+      E2E_WEBSITE_URL: http://127.0.0.1:3000
+      E2E_START_SERVERS: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build website
+        run: pnpm --filter @growexa/website build
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @growexa/e2e exec playwright install chromium --with-deps
+
+      - name: Run website E2E
+        run: pnpm --filter @growexa/e2e exec playwright test --project=website-chromium --workers=2
+
+  deploy-staging:
+    name: Staging deploy gate
+    needs: [quality, e2e-website]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    steps:
+      - name: Fail-closed staging gate
+        env:
+          STAGING_DEPLOY_ENABLED: ${{ vars.STAGING_DEPLOY_ENABLED }}
+          HAS_STAGING_URL: ${{ secrets.STAGING_WEBSITE_URL != '' }}
+        run: |
+          echo "Staging deploy requires GitHub Environment secrets — values are never printed."
+          echo "Required secret names: STAGING_WEBSITE_URL, and host deploy tokens when enabled."
+          if [ "${STAGING_DEPLOY_ENABLED}" != "true" ]; then
+            echo "STAGING_DEPLOY_ENABLED is not true — skipping real deploy (scaffold only)."
+            exit 0
+          fi
+          if [ "${HAS_STAGING_URL}" != "true" ]; then
+            echo "STAGING_WEBSITE_URL missing — refuse to invent deploy targets."
+            exit 1
+          fi
+          echo "Staging secrets present flag=true; wire host deploy CLI in a follow-up with owner approval."
 
   deploy-production:
     name: Production deploy gate
-    needs: quality
+    needs: [quality, e2e-website]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
       name: production
     steps:
       - name: Require manual approval
+        env:
+          PRODUCTION_DEPLOY_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
         run: |
           echo "Production environment requires GitHub Environment approval."
           echo "Deployment secrets must be configured in repository Environments — never in code."
-          echo "No automatic production deploy is performed by this workflow yet."
+          if [ "${PRODUCTION_DEPLOY_ENABLED}" != "true" ]; then
+            echo "PRODUCTION_DEPLOY_ENABLED is not true — no automatic production deploy."
+            exit 0
+          fi
+          echo "Owner-approved flag set; execute host deploy only with documented rollback (docs/DEPLOYMENT.md)."

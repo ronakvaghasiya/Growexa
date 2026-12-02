@@ -32,6 +32,9 @@ importers:
       '@growexa/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@growexa/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       '@growexa/security':
         specifier: workspace:*
         version: link:../../packages/security
@@ -40,7 +43,7 @@ importers:
         version: link:../../packages/ui
       next:
         specifier: ^15.1.0
-        version: 15.5.29(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -93,6 +96,9 @@ importers:
       '@growexa/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@growexa/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       '@growexa/security':
         specifier: workspace:*
         version: link:../../packages/security
@@ -101,7 +107,7 @@ importers:
         version: link:../../packages/ui
       next:
         specifier: ^15.1.0
-        version: 15.5.29(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -148,6 +154,9 @@ importers:
       '@growexa/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@growexa/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       '@growexa/security':
         specifier: workspace:*
         version: link:../../packages/security
@@ -156,7 +165,7 @@ importers:
         version: link:../../packages/ui
       next:
         specifier: ^15.1.0
-        version: 15.5.29(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -195,6 +204,27 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  e2e:
+    devDependencies:
+      '@growexa/eslint-config':
+        specifier: workspace:*
+        version: link:../packages/eslint-config
+      '@growexa/typescript-config':
+        specifier: workspace:*
+        version: link:../packages/typescript-config
+      '@playwright/test':
+        specifier: ^1.50.1
+        version: 1.65.2
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.7
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@1.21.7)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/auth:
     dependencies:
       '@supabase/ssr':
@@ -218,7 +248,7 @@ importers:
         version: 9.39.5(jiti@1.21.7)
       next:
         specifier: ^15.1.0
-        version: 15.5.29(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -310,6 +340,31 @@ importers:
         specifier: ^8.18.1
         version: 8.74.0(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
 
+  packages/observability:
+    dependencies:
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      '@growexa/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@growexa/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.7
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@1.21.7)
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/security:
     dependencies:
       zod:
@@ -373,6 +428,40 @@ importers:
       tailwindcss:
         specifier: ^3.4.17
         version: 3.4.19(tsx@4.23.15)
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  tests/integration:
+    dependencies:
+      '@growexa/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@growexa/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
+      '@growexa/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
+      '@growexa/security':
+        specifier: workspace:*
+        version: link:../../packages/security
+    devDependencies:
+      '@growexa/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@growexa/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.7
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@1.21.7)
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -830,6 +919,11 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@playwright/test@1.65.2':
+    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@supabase/auth-js@2.120.0':
     resolution: {integrity: sha512-gORJ9uYl2pmREaLi54wGWeFisPibvbYPEzMrzH1DKbdGBDiDRJ1Us0nVGkwCBQ9xt24ETD5TO+3tjKHaVNd2Gg==}
@@ -1794,6 +1888,16 @@ packages:
     resolution: {integrity: sha512-TfySrs/5nm8fQJDcBDuUng3VOUKsd7S+zqvbOTiGXHfxX4wK31ard+hoNuvkicM/2YFzlpDgABOevKSsB4G/FA==}
     engines: {node: '>= 6'}
 
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
@@ -2485,6 +2589,10 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
+
+  '@playwright/test@1.65.2':
+    dependencies:
+      playwright: 1.65.2
 
   '@supabase/auth-js@2.120.0':
     dependencies:
@@ -3519,7 +3627,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next@15.5.29(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 15.5.29
       '@swc/helpers': 0.5.15
@@ -3537,6 +3645,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 15.5.29
       '@next/swc-win32-arm64-msvc': 15.5.29
       '@next/swc-win32-x64-msvc': 15.5.29
+      '@playwright/test': 1.65.2
       sharp: 0.35.6(@types/node@22.20.7)
     transitivePeerDependencies:
       - '@babel/core'
@@ -3633,6 +3742,12 @@ snapshots:
   picomatch@4.0.7: {}
 
   pirates@4.0.7: {}
+
+  playwright-core@1.65.2: {}
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
 
   possible-typed-array-names@1.1.0: {}
 

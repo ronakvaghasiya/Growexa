@@ -150,6 +150,16 @@ async function main() {
     await stat(path.join(src, "app/contact/actions.ts"));
   });
 
+  await check("health route exists for deploy probes", async () => {
+    await stat(path.join(src, "app/api/health/route.ts"));
+  });
+
+  await check("root layout avoids fixed min-width that forces overflow", async () => {
+    const layout = await readFile(path.join(src, "app/layout.tsx"), "utf8");
+    assert.equal(/min-w-\[[1-9]\d{3,}px\]/.test(layout), false);
+    assert.equal(/width:\s*[1-9]\d{3,}px/.test(layout), false);
+  });
+
   const failed = results.filter((r) => !r.ok);
   for (const result of results) {
     const mark = result.ok ? "PASS" : "FAIL";

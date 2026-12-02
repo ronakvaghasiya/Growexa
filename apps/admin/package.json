@@ -8,12 +8,13 @@
     "start": "next start --port 3002",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/session-auth.test.ts"
+    "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/session-auth.test.ts src/lib/finance-gates.test.ts"
   },
   "dependencies": {
     "@growexa/auth": "workspace:^",
     "@growexa/billing": "workspace:*",
     "@growexa/env": "workspace:*",
+    "@growexa/observability": "workspace:*",
     "@growexa/security": "workspace:*",
     "@growexa/ui": "workspace:*",
     "next": "^15.1.0",

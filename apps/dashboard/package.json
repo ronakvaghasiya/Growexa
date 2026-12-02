@@ -14,6 +14,7 @@
     "@growexa/auth": "workspace:^",
     "@growexa/billing": "workspace:*",
     "@growexa/env": "workspace:*",
+    "@growexa/observability": "workspace:*",
     "@growexa/security": "workspace:*",
     "@growexa/ui": "workspace:*",
     "next": "^15.1.0",
