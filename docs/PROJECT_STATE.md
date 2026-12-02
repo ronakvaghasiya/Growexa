@@ -4,22 +4,23 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic focus:** SCRUM-22 — Security & Compliance (**In Progress**)
-- **Paused / waiting:** SCRUM-8 — Database & Authentication (children 59/64/65/67/68/69 blocked on Docker + human keys)
-- **Recently Done:** SCRUM-15 WhatsApp, SCRUM-14 Instagram, SCRUM-13 AI Studio, SCRUM-12 Lead CRM, SCRUM-11 Admin
-- **Next (board):** finish SCRUM-22 closable children; then SCRUM-16 Billing **or** resume SCRUM-8 when Docker/keys land
-- **MVP bias:** Agency services + Lead CRM pilot remains primary; AI Studio + IG/WA scaffolding are explicit exceptions — live Meta sends stay fail-closed
+- **Epic focus:** SCRUM-16 — Subscription & Billing (**Done** — scaffolding; live charges gated)
+- **Paused / waiting:** SCRUM-8 — Database & Authentication (children 59/64/65/67/68/69 blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers
+- **Recently Done:** SCRUM-16 Billing, SCRUM-15 WhatsApp, SCRUM-14 Instagram, SCRUM-13 AI Studio, SCRUM-12 Lead CRM, SCRUM-11 Admin
+- **Next (board):** SCRUM-17 Creator Marketplace is next by ep-* but p2/MVP-deferred — prefer SCRUM-23 Testing & Deployment (p0) or resume SCRUM-8 when Docker/keys land
+- **MVP bias:** Agency services + Lead CRM pilot remains primary; AI Studio + IG/WA scaffolding are explicit exceptions — live Meta sends stay fail-closed; billing scaffolding fail-closed without Razorpay keys + price approval
 
 ## Decisions (active)
 
 - pnpm + Turborepo monorepo
 - Apps: website / dashboard / admin
-- Shared `@growexa/ui` + `@growexa/auth` + `@growexa/env` + `@growexa/security`
+- Shared `@growexa/ui` + `@growexa/auth` + `@growexa/env` + `@growexa/security` + `@growexa/billing`
 - Auth via Supabase (email/password + Google stub + admin MFA AAL2)
 - Tenant isolation via `organization_id` + force RLS
 - Security: shared rate-limit, validation, credential seal/rotate, webhook HMAC, CSP headers (`docs/SECURITY.md`)
 - Admin shell at `/admin/*` (legacy `/privileged` redirects); platform admin roles: super_admin / support / moderation / finance
-- Marketplace / billing / finance / payments admin surfaces: gated unavailable (no fake metrics or live charges)
+- Marketplace / finance admin surfaces: gated unavailable (no fake metrics or live charges)
+- **Billing scaffolding** (`@growexa/billing` + migration `20261202090000_subscription_billing.sql`): plans/subscriptions/entitlements/invoices/usage/refunds schema + Razorpay adapter; `billingLive=false`; live charges require `RAZORPAY_*` + `GROWEXA_PRICES_APPROVED` + `GROWEXA_PAYMENTS_LIVE` + `RAZORPAY_MODE=live`. Draft catalog amounts are not approved list prices (inquiry UI).
 - Dashboard chrome: role-aware nav + feature gates; creator collabs/automation still gated; **AI Studio live** (`aiStudioLive=true`) with `studio:read` / `studio:generate`
 - Workspace switcher = authorized org memberships (cookie `gx_workspace`); client roster gated until CRM schema
 - **Lead CRM live** (`leadCrmLive=true`): list/detail/pipeline/follow-ups/reports/import/export/ingest
@@ -41,7 +42,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Meta App Review / Business Verification / Advanced Access (**pending**) — B-META-1; no invented tokens
 - WABA / phone number / template approvals (**pending**) — B-META-2
 - Optional Meta/WA env: `META_APP_ID`, `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN`, `IG_TOKEN_ENCRYPTION_KEY` / `WA_TOKEN_ENCRYPTION_KEY`, `WA_PHONE_NUMBER_ID`, `WA_BUSINESS_ACCOUNT_ID`, `WA_ACCESS_TOKEN`
-- Billing / notifications / marketplace / payments backends not shipped (UI gated empty)
+- Razorpay keys + founder/CA price lock for live charges (human) — billing scaffolding shipped fail-closed
+- Notifications / marketplace backends not shipped (UI gated empty)
 - Founder PRD/brand approval (design tokens provisional)
 - Legal review for Privacy/Terms drafts (pages marked draft)
 - **B-GST-1** CA review — `docs/GST_COMPLIANCE.md`
@@ -51,5 +53,5 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Close SCRUM-22 implementable children after green lint/typecheck/test/build; leave GST/licensing/IP/backup human blockers In Progress with comments
-- Human: Docker group or cloud Supabase keys to unblock SCRUM-8 + live RLS/restore drills
+- Prefer SCRUM-23 (p0 Testing & Deployment) or finish SCRUM-8/22 human blockers; skip SCRUM-17 marketplace until post-pilot
+- Human: Razorpay keys + GROWEXA_PRICES_APPROVED for live charges; B-GST-1 before taxable invoice automation; Docker/Supabase to apply billing migration

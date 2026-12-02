@@ -34,6 +34,15 @@ const serverSchema = clientSchema.extend({
   META_GRAPH_API_VERSION: z.string().min(1).optional(),
   /** Human-set only after Meta App Review evidence — never invent */
   META_APP_REVIEW_STATUS: z.enum(["pending", "approved"]).optional(),
+  /** Optional Razorpay — live charges fail closed until keys + approvals (SCRUM-16) */
+  RAZORPAY_KEY_ID: z.string().min(1).optional(),
+  RAZORPAY_KEY_SECRET: z.string().min(1).optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(1).optional(),
+  RAZORPAY_MODE: z.enum(["sandbox", "live"]).optional(),
+  /** Human-set after founder + CA price lock — never invent */
+  GROWEXA_PRICES_APPROVED: z.enum(["true", "false", "1", "0"]).optional(),
+  GROWEXA_PAYMENTS_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
+  BILLING_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
 });
 
 export function dashboardClientEnv(source?: Record<string, string | undefined>) {

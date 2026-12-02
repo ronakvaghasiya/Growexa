@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@growexa/auth": "workspace:^",
+    "@growexa/billing": "workspace:*",
     "@growexa/env": "workspace:*",
     "@growexa/security": "workspace:*",
     "@growexa/ui": "workspace:*",
