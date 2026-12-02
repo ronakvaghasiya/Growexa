@@ -1,17 +1,14 @@
 import {
-  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   Container,
-  Input,
   PageShell,
-  Stack,
 } from "@growexa/ui";
 import { adminMfaRequiredMessage } from "@growexa/auth";
-import { enrollMfaAction, verifyMfaAction } from "@/lib/auth-actions";
+import { MfaPanel, type MfaFactorSummary } from "@/components/mfa-panel";
 import { createAdminSupabase } from "@/lib/supabase";
 
 export default async function AdminMfaPage({
@@ -24,7 +21,19 @@ export default async function AdminMfaPage({
   const errorParam = typeof params.error === "string" ? params.error : null;
   const supabase = await createAdminSupabase();
   const { data: factors } = await supabase.auth.mfa.listFactors();
-  const totp = factors?.totp?.find((f) => f.status === "verified") ?? factors?.totp?.[0];
+  // `totp` is verified-only; incomplete enrollments live on `all`.
+  const verified = factors?.totp?.[0];
+  const unverified = factors?.all?.find(
+    (f) => f.factor_type === "totp" && f.status === "unverified",
+  );
+  const selected = verified ?? unverified;
+
+  const factor: MfaFactorSummary = selected
+    ? {
+        id: selected.id,
+        status: selected.status === "verified" ? "verified" : "unverified",
+      }
+    : null;
 
   return (
     <PageShell>
@@ -35,51 +44,7 @@ export default async function AdminMfaPage({
             <CardDescription>{adminMfaRequiredMessage()}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Stack className="gap-4">
-              {errorParam ? (
-                <p className="text-sm text-danger" role="alert">
-                  {errorParam === "invalid_code"
-                    ? "Invalid MFA code. Recovery does not bypass authorization."
-                    : "MFA step failed. Try again."}
-                </p>
-              ) : null}
-              <p className="text-sm text-ink-muted">
-                Privileged admin actions require AAL2. Operator recovery must re-verify MFA — recovery
-                alone does not authorize /privileged.
-              </p>
-
-              {totp ? (
-                <form action={verifyMfaAction}>
-                  <Stack className="gap-3">
-                    <input type="hidden" name="factor_id" value={totp.id} />
-                    <input type="hidden" name="next" value={next} />
-                    <label className="text-sm font-medium" htmlFor="code">
-                      Authentication code
-                    </label>
-                    <Input
-                      id="code"
-                      name="code"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      required
-                    />
-                    <Button type="submit">Verify and continue</Button>
-                  </Stack>
-                </form>
-              ) : (
-                <Stack className="gap-3">
-                  <p className="text-sm text-ink-muted">No TOTP factor enrolled yet.</p>
-                  <form action={enrollMfaAction}>
-                    <Button type="submit" variant="secondary">
-                      Start TOTP enrollment
-                    </Button>
-                  </form>
-                  <p className="text-xs text-ink-muted">
-                    After enrollment, reload this page and enter the authenticator code.
-                  </p>
-                </Stack>
-              )}
-            </Stack>
+            <MfaPanel factor={factor} next={next} errorParam={errorParam} />
           </CardContent>
         </Card>
       </Container>

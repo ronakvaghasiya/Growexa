@@ -228,3 +228,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | 2026-12-02 | Batch C: Harbor Forge documented as founder brand-lock kill-switch (no invented approval) |
 | 2026-12-02 | Batch D: BRAND_IDENTITY synced to Graphite Signal; Harbor Forge kill-switch retained (no invented approval) |
 | 2026-12-02 | Batch E: ink-muted light `#4A5563` for AA+; Harbor Forge kill-switch retained; local Auth seed docs |
+| 2026-12-02 | Batch G: admin MFA enroll QR/secret UX; Harbor Forge kill-switch retained (founder brand lock still pending) |

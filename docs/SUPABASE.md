@@ -8,7 +8,7 @@
 
 ## What is in-repo
 
-- `supabase/config.jsonc` — local CLI project (`project_id: Growexa`; JSONC is the CLI 3.x format — there is no `config.toml`)
+- `supabase/config.jsonc` — local CLI project (`project_id: Growexa`; JSONC is the CLI 3.x format — there is no `config.toml`). Auth MFA TOTP `enroll_enabled` / `verify_enabled` are **true** (admin AAL2).
 - `supabase/.env.example` — Google OAuth env var names; copy to gitignored `supabase/.env`
 - `supabase/migrations/*` — reproducible schema + RLS (ordered SQL files)
 - `supabase/seed.sql` — SQL placeholder (no auth users / no fake leads)
@@ -55,7 +55,7 @@ Var names only (values stay in gitignored `supabase/.env.seed`):
 | `SEED_TENANT_ORG_NAME` | Org label (script appends `(local seed)`) |
 | `SEED_TENANT_ORG_TYPE` | `agency` or `business` |
 
-Script refuses non-localhost URLs. Passwords are never printed. Admin UI still needs MFA AAL2 after operator login.
+Script refuses non-localhost URLs. Passwords are never printed. Admin UI still needs MFA AAL2 after operator login (enroll QR/secret on `/mfa`; see `docs/AUTH.md`). After changing MFA flags in `config.jsonc`, restart with `npx supabase stop && npx supabase start`.
 
 ## Human notes
 

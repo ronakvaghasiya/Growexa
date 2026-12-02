@@ -35,13 +35,16 @@
 
 ### Operator MFA enroll (local — admin screenshots)
 
-Use the seeded operator from gitignored `supabase/.env.seed` (`SEED_OPERATOR_EMAIL` / `SEED_OPERATOR_PASSWORD`). Never commit or paste TOTP secrets into the repo, chat, or docs.
+Use the seeded operator from gitignored `supabase/.env.seed` (`SEED_OPERATOR_EMAIL` / `SEED_OPERATOR_PASSWORD`). Never commit or paste TOTP secrets into the repo, chat, or docs. Secrets appear once in the `/mfa` UI during enrollment (QR + manual secret) and are never logged or put in URLs.
 
-1. Ensure local Supabase + `apps/admin` env point at localhost; run `pnpm seed:local` if the operator row is missing.
+1. Ensure local Supabase has TOTP MFA enroll/verify enabled (`supabase/config.jsonc` → `auth.mfa.totp`) and `apps/admin` env points at localhost; run `pnpm seed:local` if the operator row is missing.
 2. Sign in at admin `/login` with the operator credentials.
 3. Middleware sends AAL1 sessions to `/mfa`.
-4. On `/mfa`, use **Start TOTP enrollment** then complete verification with a code from **your** authenticator app.
-5. After AAL2, `/admin/*` screenshots are allowed. If enroll does not surface a scannable QR/secret in the UI, stop — do not invent a factor secret; fix the enroll UX or enroll via an approved operator process outside git.
+4. On `/mfa`, use **Start TOTP enrollment**. The page shows a scannable QR and a one-time manual secret — add that factor to **your** authenticator app, then enter the code to confirm.
+5. If an **incomplete** (unverified) factor exists without a visible secret, use **Cancel incomplete enrollment**, then start again so QR/secret can be shown.
+6. After AAL2, `/admin/*` screenshots are allowed. Do not invent a factor secret or commit authenticator material.
+
+Optional local helper: `node ./scripts/screenshot-admin-aal2.mjs` enrolls ephemerally in-memory (never prints/writes TOTP), captures admin shell shots under `docs/assets/batch-g/`, then unenrolls so the seed operator is not left locked. Prefer human authenticator enrollment for lasting operator AAL2.
 
 Recovery must re-verify MFA. Recovery alone does not authorize privileged routes.
 

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { safeRedirectPath } from "@growexa/auth";
+import { sanitizeMfaErrorMessage, toClientEnrollState, type MfaEnrollState } from "./mfa-enroll";
 import { adminSupabaseReady, createAdminSupabase } from "./supabase";
 
 function redirectUnconfigured(path = "/login"): never {
@@ -28,17 +29,49 @@ export async function adminLogoutAction() {
   redirect("/login");
 }
 
-export async function enrollMfaAction() {
-  if (!adminSupabaseReady()) redirectUnconfigured("/mfa");
+/**
+ * Start TOTP enrollment and return QR + secret once to the client action state.
+ * Never redirect with secrets; never log enroll payloads.
+ */
+export async function enrollMfaAction(
+  prev: MfaEnrollState,
+  formData: FormData,
+): Promise<MfaEnrollState> {
+  void prev;
+  void formData;
+  if (!adminSupabaseReady()) {
+    return { kind: "error", message: "Supabase is not configured for this admin app." };
+  }
+
   const supabase = await createAdminSupabase();
-  const { error } = await supabase.auth.mfa.enroll({
+  const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
     friendlyName: "Growexa Admin",
   });
-  if (error) {
-    redirect(`/mfa?error=${encodeURIComponent(error.message)}`);
+
+  if (error || !data) {
+    return {
+      kind: "error",
+      message: sanitizeMfaErrorMessage(error?.message),
+    };
   }
-  redirect("/mfa?enrolled=1");
+
+  // Intentionally no console.log / redirect of totp fields.
+  return toClientEnrollState(data);
+}
+
+/** Remove an unverified factor so the operator can re-enroll and see QR/secret again. */
+export async function cancelIncompleteMfaAction(formData: FormData) {
+  if (!adminSupabaseReady()) redirectUnconfigured("/mfa");
+  const factorId = String(formData.get("factor_id") ?? "").trim();
+  if (!factorId) redirect("/mfa?error=missing_factor");
+
+  const supabase = await createAdminSupabase();
+  const { error } = await supabase.auth.mfa.unenroll({ factorId });
+  if (error) {
+    redirect(`/mfa?error=${encodeURIComponent(sanitizeMfaErrorMessage(error.message))}`);
+  }
+  redirect("/mfa");
 }
 
 export async function verifyMfaAction(formData: FormData) {
