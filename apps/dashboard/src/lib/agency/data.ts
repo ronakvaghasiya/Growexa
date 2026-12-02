@@ -3,6 +3,8 @@ import type {
   AgencyApprovalRequest,
   AgencyApprovalStatus,
   AgencyClientLink,
+  AgencyTask,
+  AgencyTaskStatus,
   AgencyTeamInvitation,
   AgencyTeamRole,
 } from "./types";
@@ -104,6 +106,81 @@ function parseApprovalStatus(value: unknown): AgencyApprovalStatus {
     return value;
   }
   return "pending";
+}
+
+function parseTaskStatus(value: unknown): AgencyTaskStatus {
+  if (
+    value === "todo" ||
+    value === "in_progress" ||
+    value === "blocked" ||
+    value === "done" ||
+    value === "canceled"
+  ) {
+    return value;
+  }
+  return "todo";
+}
+
+/** Load tasks for an agency — empty when unavailable; never invent rows. */
+export async function loadAgencyTasks(
+  agencyOrganizationId: string,
+): Promise<{ available: boolean; tasks: AgencyTask[] }> {
+  if (!dashboardSupabaseReady()) {
+    return { available: false, tasks: [] };
+  }
+
+  try {
+    const supabase = await createDashboardSupabase();
+    const { data, error } = await supabase
+      .from("agency_tasks")
+      .select(
+        "id, agency_organization_id, client_organization_id, title, description, status, assignee_user_id, due_at",
+      )
+      .eq("agency_organization_id", agencyOrganizationId)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) {
+      return { available: false, tasks: [] };
+    }
+
+    const clientIds = [
+      ...new Set(data.map((row) => String(row.client_organization_id))),
+    ];
+    const displayNames = new Map<string, string | null>();
+    if (clientIds.length > 0) {
+      const { data: links } = await supabase
+        .from("agency_client_links")
+        .select("client_organization_id, display_name")
+        .eq("agency_organization_id", agencyOrganizationId)
+        .in("client_organization_id", clientIds);
+      for (const link of links ?? []) {
+        displayNames.set(
+          String(link.client_organization_id),
+          link.display_name ? String(link.display_name) : null,
+        );
+      }
+    }
+
+    return {
+      available: true,
+      tasks: data.map((row) => {
+        const clientOrganizationId = String(row.client_organization_id);
+        return {
+          id: String(row.id),
+          agencyOrganizationId: String(row.agency_organization_id),
+          clientOrganizationId,
+          title: String(row.title),
+          description: row.description ? String(row.description) : null,
+          status: parseTaskStatus(row.status),
+          assigneeUserId: row.assignee_user_id ? String(row.assignee_user_id) : null,
+          dueAt: row.due_at ? String(row.due_at) : null,
+          clientDisplayName: displayNames.get(clientOrganizationId) ?? null,
+        };
+      }),
+    };
+  } catch {
+    return { available: false, tasks: [] };
+  }
 }
 
 /** Load approval requests for an agency — empty when unavailable; never invent rows. */

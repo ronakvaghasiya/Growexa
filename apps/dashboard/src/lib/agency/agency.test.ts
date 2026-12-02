@@ -56,7 +56,12 @@ import {
   canAssignTask,
   transitionTask,
   isOverdue,
+  authorizeTaskWrite,
+  assertTaskBelongsToAgency,
+  validateTaskStatus,
+  allowedTaskTransitions,
 } from "./tasks";
+import { mapTaskRpcError } from "./task-errors";
 import {
   validateReportCreate,
   canAccessReport,
@@ -524,6 +529,38 @@ test("approvals: reviewer scope + versioned decisions", () => {
 test("tasks: assignee auth + transitions + overdue", () => {
   assert.equal(validateTaskCreate({ title: "Ship" }).ok, true);
   assert.equal(
+    validateTaskCreate({ title: "Ship", clientOrganizationId: "" }).ok,
+    false,
+  );
+  assert.equal(validateTaskStatus("in_progress").ok, true);
+  assert.equal(validateTaskStatus("nope").ok, false);
+
+  assert.equal(
+    authorizeTaskWrite({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeTaskWrite({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeTaskWrite({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+
+  assert.equal(
     canAssignTask({
       actorRole: "staff",
       linkActive: true,
@@ -551,6 +588,13 @@ test("tasks: assignee auth + transitions + overdue", () => {
     assigneeUserId: "u2",
     dueAt: "2026-12-01T00:00:00.000Z",
   };
+  assert.equal(assertTaskBelongsToAgency(task, "other-agency").ok, false);
+  assert.equal(assertTaskBelongsToAgency(task, AGENCY).ok, true);
+  assert.deepEqual([...allowedTaskTransitions("todo")], [
+    "in_progress",
+    "blocked",
+    "canceled",
+  ]);
   const moved = transitionTask(task, "in_progress");
   assert.equal(moved.ok, true);
   assert.equal(transitionTask(task, "done").ok, false);
@@ -559,6 +603,10 @@ test("tasks: assignee auth + transitions + overdue", () => {
     isOverdue({ ...task, status: "done" }, "2026-12-02T00:00:00.000Z"),
     false,
   );
+  assert.equal(mapTaskRpcError("link_inactive"), "link_inactive");
+  assert.equal(mapTaskRpcError("invalid_transition"), "invalid_transition");
+  assert.equal(mapTaskRpcError("forbidden_assignee"), "forbidden_assignee");
+  assert.equal(mapTaskRpcError("invalid_title"), "invalid_title");
 });
 
 test("dashboard: only authorized clients; totals reconcile", () => {

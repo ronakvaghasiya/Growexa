@@ -71,9 +71,12 @@ export type AgencyTask = {
   agencyOrganizationId: string;
   clientOrganizationId: string;
   title: string;
+  description?: string | null;
   status: AgencyTaskStatus;
   assigneeUserId: string | null;
   dueAt: string | null;
+  /** Client display name when joined from link; never invented. */
+  clientDisplayName?: string | null;
 };
 
 export type AgencyApprovalRequest = {
