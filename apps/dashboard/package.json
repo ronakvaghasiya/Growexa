@@ -8,9 +8,10 @@
     "start": "next start --port 3001",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/crm/*.test.ts src/lib/ai/*.test.ts src/lib/studio/*.test.ts src/lib/instagram/*.test.ts src/lib/whatsapp/*.test.ts src/lib/security/*.test.ts src/lib/billing/*.test.ts"
+    "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/crm/*.test.ts src/lib/ai/*.test.ts src/lib/studio/*.test.ts src/lib/instagram/*.test.ts src/lib/whatsapp/*.test.ts src/lib/security/*.test.ts src/lib/billing/*.test.ts src/lib/analytics/*.test.ts"
   },
   "dependencies": {
+    "@growexa/analytics": "workspace:*",
     "@growexa/auth": "workspace:^",
     "@growexa/billing": "workspace:*",
     "@growexa/env": "workspace:*",

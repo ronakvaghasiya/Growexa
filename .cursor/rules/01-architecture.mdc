@@ -6,7 +6,7 @@ alwaysApply: false
 # Architecture reference
 
 - Three apps with separate boundaries: public website, customer dashboard, super admin.
-- Shared packages: `@growexa/ui`, `@growexa/env`, `@growexa/auth`, `@growexa/security`, `@growexa/billing`, eslint/tsconfig.
+- Shared packages: `@growexa/ui`, `@growexa/env`, `@growexa/auth`, `@growexa/security`, `@growexa/billing`, `@growexa/analytics`, eslint/tsconfig.
 - Server-only secrets stay in server env schemas; never ship service-role keys to the client.
 - Approved integrations land only after explicit tickets/approvals (Supabase, n8n, Meta, WhatsApp, billing).
 - Prefer reading `docs/ARCHITECTURE.md` and `docs/PROJECT_STATE.md` over loading entire PRDs.

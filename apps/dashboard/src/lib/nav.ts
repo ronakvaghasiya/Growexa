@@ -69,7 +69,32 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/reports",
     permission: "org:manage",
     orgTypes: AGENCY_BUSINESS,
-    feature: "leadCrmLive",
+    feature: "analyticsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    href: "/app/analytics",
+    permission: "org:manage",
+    orgTypes: AGENCY_BUSINESS,
+    feature: "analyticsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "creator-analytics",
+    label: "Analytics",
+    href: "/app/creator/analytics",
+    orgTypes: ["creator"],
+    feature: "analyticsLive",
+    gatedWhenDisabled: true,
+  },
+  {
+    id: "brand-analytics",
+    label: "Analytics",
+    href: "/app/brand/analytics",
+    orgTypes: ["brand"],
+    feature: "analyticsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -218,7 +243,11 @@ export function canAccessPath(
       (ctx.orgType === "agency" || ctx.orgType === "business") && can(principal, "leads:read")
     );
   }
-  if (pathname.startsWith("/app/automation") || pathname.startsWith("/app/reports")) {
+  if (
+    pathname.startsWith("/app/automation") ||
+    pathname.startsWith("/app/reports") ||
+    pathname.startsWith("/app/analytics")
+  ) {
     return (
       (ctx.orgType === "agency" || ctx.orgType === "business") && can(principal, "org:manage")
     );

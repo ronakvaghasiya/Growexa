@@ -4,19 +4,20 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic focus:** SCRUM-24 — Marketing & Customer Acquisition (**In Progress**)
-- **Paused / waiting:** SCRUM-8 — Database & Authentication (children blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval
-- **Recently Done:** SCRUM-23 testing children; SCRUM-16 Billing, SCRUM-15 WhatsApp, SCRUM-14 Instagram, SCRUM-13 AI Studio, SCRUM-12 Lead CRM, SCRUM-11 Admin
-- **Next (board):** Finish SCRUM-24 owner-gated marketing tickets; leave deploy secrets alone; SCRUM-17 Creator Marketplace remains MVP-deferred (p2)
-- **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing stay fail-closed without credentials + approvals
+- **Epic focus:** SCRUM-21 — Analytics & Reporting (**Done**)
+- **Paused / waiting:** SCRUM-8 — Database & Authentication (children blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval; SCRUM-24 founder/sales marketing children
+- **Recently Done:** SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing children; SCRUM-16 Billing → SCRUM-11 Admin
+- **Next (board):** SCRUM-17 Creator Marketplace is rank-next but MVP-deferred — prefer human SCRUM-8 unblocking or gated marketplace stub only if user keeps saying next; leave deploy secrets alone
+- **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing/GA4 stay fail-closed without credentials + approvals
 
 ## Decisions (active)
 
 - pnpm + Turborepo monorepo
 - Apps: website / dashboard / admin
-- Shared `@growexa/ui` + `@growexa/auth` + `@growexa/env` + `@growexa/security` + `@growexa/billing` + `@growexa/observability`
+- Shared `@growexa/ui` + `@growexa/auth` + `@growexa/env` + `@growexa/security` + `@growexa/billing` + `@growexa/observability` + `@growexa/analytics`
 - Auth via Supabase (email/password + Google stub + admin MFA AAL2)
 - Tenant isolation via `organization_id` + force RLS
+- **Analytics (SCRUM-21):** `@growexa/analytics` event ingest + role dashboards + weekly/PDF/email + revenue; GA4/Meta/email fail-closed (`docs/ANALYTICS.md`)
 - **Marketing (SCRUM-24):** Positioning/brand drafts in `docs/marketing/`; website Plausible analytics fail-closed without `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`; lead magnet at `/resources`; pricing stays inquiry; no fabricated social proof
 - **Testing:** Node `tsx --test` unit runner; `tests/integration` contracts; Playwright in `e2e/` (CI website project); live auth E2E gated on `E2E_SUPABASE_READY`
 - **Deploy:** Health at `/api/health`; staging/production GitHub Environment gates fail-closed without secrets; no invented deploy credentials (`docs/DEPLOYMENT.md`, `docs/DOMAINS.md`, `docs/MONITORING.md`)
@@ -31,13 +32,13 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Docker socket denied → `npx supabase start` fails; see `docs/SUPABASE.md`
 - Staging/production host secrets + DNS ownership (human) — SCRUM-285/286/287/288
 - Google OAuth client credentials (human)
-- Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_*`, Meta/WA credentials
+- Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_*`, Meta/WA credentials, GA4 credentials
 - Razorpay keys + founder/CA price lock for live charges
 - **B-GST-1**, **B-N8N-1**, **B-IP-1**, **B-BACKUP-1** human reviews
 - **B-MKT-289..304:** founder brand/domain/TM approvals; publish socials; real discovery/pilots; legal on proposals; referral payouts; revenue ledger (see `docs/marketing/`)
 
 ## Next action
 
-- Owner: approve positioning/brand; confirm domain ownership; run outreach/discovery; do not invent pilots
+- Finish SCRUM-21 checks + Jira Done when AC met
 - Keep SCRUM-23 deploy tickets In Progress until secrets/DNS/owner approval
 - Human: Docker/Supabase keys; staging env secrets; domain ownership; production approval checklist

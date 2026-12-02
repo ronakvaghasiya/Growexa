@@ -50,6 +50,12 @@ export default async function CreatorOverviewPage() {
             locked={!live}
           />
           <EntryLink
+            href="/app/creator/analytics"
+            title="Analytics"
+            description="Verified automation rollups; Meta insights stay gated."
+            locked={!isFeatureEnabled("analyticsLive")}
+          />
+          <EntryLink
             href="/app/settings/subscription"
             title="Earnings / plan"
             description="No invented earnings — billing overview when entitlement service exists."

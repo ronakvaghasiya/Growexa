@@ -11,7 +11,7 @@
 ## Unit framework (T-249)
 
 - Shared pattern: `import test from "node:test"` + `node:assert/strict`.
-- Coverage focus: validation (`@growexa/security`), money arithmetic (`@growexa/billing/money`), permissions/tenant (`@growexa/auth`).
+- Coverage focus: validation (`@growexa/security`), money arithmetic (`@growexa/billing/money`), analytics ingest/gates (`@growexa/analytics`), permissions/tenant (`@growexa/auth`).
 - Fixtures are deterministic (fixed UUIDs / clocks). Failures fail CI via `pnpm test`.
 - Verification: `pnpm test` from repo root after `pnpm install`.
 

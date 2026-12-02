@@ -51,6 +51,12 @@ export default async function BrandOverviewPage() {
             description="Approval workflow not enabled."
             locked={!live}
           />
+          <EntryLink
+            href="/app/brand/analytics"
+            title="Analytics"
+            description="Ledger spend rollups; GA4/Meta insights stay gated."
+            locked={!isFeatureEnabled("analyticsLive")}
+          />
         </div>
       </OverviewSection>
     </Stack>

@@ -43,6 +43,13 @@ const serverSchema = clientSchema.extend({
   GROWEXA_PRICES_APPROVED: z.enum(["true", "false", "1", "0"]).optional(),
   GROWEXA_PAYMENTS_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
   BILLING_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
+  /** Optional GA4 — insights fail closed until property + credentials + live flag (SCRUM-21) */
+  GA4_PROPERTY_ID: z.string().min(1).optional(),
+  GA4_SERVICE_ACCOUNT_JSON: z.string().min(1).optional(),
+  GOOGLE_APPLICATION_CREDENTIALS: z.string().min(1).optional(),
+  GROWEXA_GA4_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
+  GROWEXA_META_INSIGHTS_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
+  GROWEXA_ANALYTICS_EMAIL_LIVE: z.enum(["true", "false", "1", "0"]).optional(),
 });
 
 export function dashboardClientEnv(source?: Record<string, string | undefined>) {

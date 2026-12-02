@@ -31,6 +31,11 @@ export const FEATURE_FLAGS = {
    * UI + fail-closed gates on; live Cloud API sends require WABA + Meta App Review flag.
    */
   whatsappAutomationLive: true,
+  /**
+   * Analytics & reporting scaffolding (SCRUM-21).
+   * Dashboards + event schema on; GA4/Meta insights/email stay fail-closed without credentials.
+   */
+  analyticsLive: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

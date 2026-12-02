@@ -26,6 +26,9 @@ test("agency admin sees clients locked until feature on", () => {
   const clients = nav.find((n) => n.id === "clients");
   assert.ok(clients);
   assert.equal(clients?.locked, true);
+  const analytics = nav.find((n) => n.id === "analytics");
+  assert.ok(analytics);
+  assert.equal(analytics?.locked, false);
 });
 
 test("creator nav excludes lead CRM", () => {
