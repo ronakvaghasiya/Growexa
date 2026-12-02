@@ -141,5 +141,5 @@ agency_quota_snapshots (clients/seats)
 
 ## Blockers
 
-- Cloud Supabase project + keys not provisioned (human)
-- Local `supabase start` requires Docker socket access (blocked in this environment)
+- Optional cloud Supabase project + keys (human) — local `supabase start` verified (Docker via `sg docker`)
+- Google OAuth secrets + cloud SMTP remain human for production auth paths

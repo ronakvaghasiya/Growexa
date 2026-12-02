@@ -4,7 +4,7 @@
 | --- | --- |
 | Date | 2026-12-01 |
 | Package | `@growexa/security` |
-| Status | Implemented in-repo; live Supabase E2E still blocked (SCRUM-8 Docker/keys) |
+| Status | Implemented in-repo; local Supabase verified (SCRUM-8); live browser E2E opt-in via `E2E_SUPABASE_READY` |
 
 ## Integrity legend
 
@@ -58,7 +58,8 @@
 
 - Migrations enable `FORCE ROW LEVEL SECURITY` on tenant tables
 - New: `account_deletion_requests`, `privacy_preferences` (SCRUM-267/268)
-- **Pending live:** apply migrations via Docker/cloud Supabase (SCRUM-8 blocker)
+- **Local verified:** migrations + FORCE RLS applied via `npx supabase start` (2026-12-02)
+- **Pending cloud:** optional `supabase link` + `db push` for staging/prod projects
 
 ## 7. Verification commands (actual)
 

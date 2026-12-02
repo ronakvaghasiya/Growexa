@@ -25,7 +25,7 @@
 | A-04 | Medium | No shared account deletion / privacy preference model | **Fixed** — package + migration `20261201220000_security_privacy_deletion.sql` |
 | A-05 | Medium | Credential rotation/recovery undocumented | **Fixed** — seal/rotate + recovery notes |
 | A-06 | Low | GST / licensing / employer IP pending human | **Documented blockers** — not invented |
-| A-07 | High (env) | Empty Supabase keys / no Docker → RLS not live-tested | **Release blocked** (SCRUM-8) — fail-closed in apps |
+| A-07 | High (env) | Empty Supabase keys / no Docker → RLS not live-tested | **Local mitigated** (SCRUM-8) — keys + RLS verified locally; cloud/staging still human |
 | A-08 | Medium | In-process rate limiter not multi-node | **Accepted for MVP**; document upgrade path |
 | A-09 | Low | Style-src `unsafe-inline` for Tailwind | **Accepted MVP**; avoid script unsafe-inline/eval |
 | A-10 | Info | Payments/marketplace not live — attack surface gated | **OK** |
@@ -37,11 +37,11 @@
 | Security package unit tests | `pnpm --filter @growexa/security test` | **Pass** — 13/13 (2026-12-01) |
 | Dashboard security + CRM/IG/WA tests | `pnpm --filter @growexa/dashboard test` | **Pass** — 101/101 |
 | Lint / typecheck / build | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` | **Pass** (exit 0) |
-| Live RLS cross-tenant | Supabase SQL as two users | **Blocked** — Docker/keys |
+| Live RLS cross-tenant | Supabase SQL as two users | **Local partial** — anon denied + policies/FORCE RLS verified; dual-user SQL drill optional |
 
 ## Release gate
 
 - Critical/High **code** issues from this pass: remediated or accepted with mitigation.
-- Critical/High **environment** (A-07): remains a **release blocker** until SCRUM-8 unblocks.
+- Critical/High **environment** (A-07): local stack unblocked; cloud/staging keys remain a release gate.
 
 No payment settlement paths are live; webhook boundaries fail closed without Meta secrets.

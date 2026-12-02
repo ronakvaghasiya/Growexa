@@ -16,7 +16,7 @@
 ## Automated backups (intended)
 
 1. **Supabase Postgres:** rely on platform Point-in-Time / daily backups once cloud project exists (`docs/SUPABASE.md`).
-2. **Local/dev:** `supabase db dump` when Docker works — currently blocked (Docker group / sudo).
+2. **Local/dev:** `supabase db dump` via `sg docker` when local stack is running (verified startable; dump/restore drill still human evidence).
 3. **App config:** `.env.local` never committed; store production secrets in host secret manager.
 4. **Credential ciphertext:** DB rows are ciphertext only; encryption keys backed up separately (`CREDENTIAL_RECOVERY_NOTES` in `@growexa/security`).
 
@@ -32,7 +32,7 @@ Use a **non-production** project only.
 
 | Drill | Date | Operator | Result |
 | --- | --- | --- | --- |
-| — | — | — | **Not run** — blocked on Docker/cloud keys (SCRUM-8) |
+| — | — | — | **Not run** — local stack available; restore drill evidence still human (B-BACKUP-1) |
 
 ## Limitations (honest)
 

@@ -96,7 +96,7 @@ pnpm build
 
 ## 7. Open blockers (architecture)
 
-- Supabase cloud project + keys not provisioned (human); Docker start blocked in some agent environments — see `docs/SUPABASE.md`.
+- Local Supabase verified; optional cloud project + keys still human — see `docs/SUPABASE.md`.
 - Google OAuth provider credentials pending.
 - Founder PRD/brand approval pending — tokens remain provisional.
 - Employer/IP policy ticket SCRUM-271 remains To Do (linked from SCRUM-47).

@@ -21,7 +21,9 @@
 | `sg docker -c 'docker info'` | **ok** |
 | `sg docker -c 'npx supabase start'` | **ok** — API `127.0.0.1:54321`, DB `54322`, Studio `54323`, Mailpit `54324` |
 | Migrations | All applied on start (init → agency_management) |
-| App `.env.local` (website/dashboard/admin) | `NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` = **yes** (local demo keys from `supabase status`; **not committed**) |
+| App `.env.local` (website/dashboard/admin) | URL + anon synced from `supabase status` (**not committed**). Service role on **dashboard/admin only** (website schema has no privileged key). |
+| Stopped services | `imgproxy`, `pooler` — **not required** for SCRUM-8 AC (pooler disabled in config; imgproxy unused) |
+| Key naming | App schemas use legacy `ANON_KEY` / `SERVICE_ROLE_KEY` (CLI also emits publishable/secret aliases; apps map legacy) |
 
 Never invent cloud project IDs. Local keys come only from `npx supabase status -o env`.
 

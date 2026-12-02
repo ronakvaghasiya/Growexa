@@ -4,10 +4,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic focus:** SCRUM-20 — Agency Management (**scaffolding Done**; `agencyClientsLive=true`; data fail-closed without Supabase)
-- **Paused / waiting:** SCRUM-8 — Database & Authentication (children blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval; SCRUM-24 founder/sales marketing children
-- **Recently Done:** SCRUM-20 agency scaffolding; SCRUM-19 campaign scaffolding; SCRUM-18 regional media; SCRUM-17 marketplace; SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing; SCRUM-16 Billing → SCRUM-11 Admin
-- **Next (board):** Prefer human SCRUM-8 unblocking; remaining board largely human gates
+- **Epic focus:** Next board work after SCRUM-8 local close — prefer SCRUM-22 Security human gates / SCRUM-9 website as decided by founder
+- **Paused / waiting:** SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval; SCRUM-24 founder/sales marketing children
+- **Recently Done:** SCRUM-8 Database & Auth (**local AC verified**; Google OAuth secrets + cloud SMTP still human for prod); SCRUM-20 agency scaffolding; SCRUM-19 campaign scaffolding; SCRUM-18 regional media; SCRUM-17 marketplace; SCRUM-21 Analytics; SCRUM-24 marketing kit (code); SCRUM-23 testing; SCRUM-16 Billing → SCRUM-11 Admin
+- **Next (board):** Remaining board largely human gates (cloud Supabase optional, OAuth/SMTP, deploy secrets)
 - **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing/GA4/marketplace/campaigns stay fail-closed without credentials + approvals
 
 ## Decisions (active)
@@ -32,10 +32,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Blockers
 
-- Cloud Supabase project + keys (human) — SCRUM-8 remainder; blocks live E2E auth/dashboard/admin
-- Docker socket denied → `npx supabase start` fails; see `docs/SUPABASE.md`
+- Optional cloud Supabase project + `link`/`db push` (human) — local stack verified; see `docs/SUPABASE.md`
 - Staging/production host secrets + DNS ownership (human) — SCRUM-285/286/287/288
-- Google OAuth client credentials (human)
+- Google OAuth client credentials (human) — SCRUM-66 code ready; provider off until secrets
+- Cloud SMTP + Auth email templates (human) — local Mailpit/autoconfirm verified
 - Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_*`, Meta/WA credentials, GA4 credentials
 - Razorpay keys + founder/CA price lock for live charges
 - Marketplace / regional-media / campaigns live flip + settlement/GST-TDS review before go-live
@@ -45,6 +45,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Prefer human Docker/Supabase keys (SCRUM-8) to unlock live agency client links + E2E
+- Local SCRUM-8 stack is up (`sg docker` + app `.env.local`); set `E2E_SUPABASE_READY=1` for live browser E2E when desired
 - Keep campaigns / regional media / creator marketplace live flags off until founder approval + providers
 - Keep SCRUM-23 deploy tickets In Progress until secrets/DNS/owner approval

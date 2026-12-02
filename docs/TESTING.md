@@ -32,7 +32,7 @@ E2E_WEBSITE_URL=http://127.0.0.1:3000 pnpm test:e2e
 ```
 
 - Deterministic accounts: set `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` in secret store only; never commit.
-- Live auth/dashboard/admin browser flows stay skipped until `E2E_SUPABASE_READY=1` (blocked by SCRUM-8 Docker/keys).
+- Live auth/dashboard/admin browser flows stay skipped until `E2E_SUPABASE_READY=1` (local Supabase + `.env.local` ready; flag opt-in).
 - Traces on retry; payloads must not include secrets (health assertions + redact helpers).
 
 ## Surface coverage map
