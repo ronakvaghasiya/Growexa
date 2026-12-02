@@ -7,7 +7,7 @@ import {
   type ContactSegment,
 } from "../../lib/contact";
 
-const intents = new Set(["pilot", "demo", "waitlist", "services", "general"]);
+const intents = new Set(["pilot", "demo", "waitlist", "services", "resources", "general"]);
 const segments = new Set(["agency", "business", "creator", "brand", "other"]);
 
 export async function submitEnquiryAction(formData: FormData): Promise<ContactResult> {

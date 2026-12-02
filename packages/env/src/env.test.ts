@@ -9,6 +9,15 @@ test("website client env accepts valid public config", () => {
     NEXT_PUBLIC_APP_NAME: "Growexa",
   });
   assert.equal(env.NEXT_PUBLIC_APP_URL, "http://localhost:3000");
+  assert.equal(env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN, undefined);
+});
+
+test("website client env accepts optional plausible domain", () => {
+  const env = websiteClientEnv({
+    NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+    NEXT_PUBLIC_PLAUSIBLE_DOMAIN: "growexa.example",
+  });
+  assert.equal(env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN, "growexa.example");
 });
 
 test("website client env fails safely on missing URL", () => {

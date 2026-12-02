@@ -6,7 +6,14 @@ import { Button, Input, Stack } from "@growexa/ui";
 import { submitEnquiryAction } from "../app/contact/actions";
 import type { ContactIntent, ContactSegment } from "../lib/contact";
 
-const intents: ContactIntent[] = ["pilot", "demo", "waitlist", "services", "general"];
+const intents: ContactIntent[] = [
+  "pilot",
+  "demo",
+  "waitlist",
+  "services",
+  "resources",
+  "general",
+];
 const segments: ContactSegment[] = ["agency", "business", "creator", "brand", "other"];
 
 export function ContactForm() {

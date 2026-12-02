@@ -5,6 +5,9 @@ const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url(),
   NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Growexa"),
   NEXT_PUBLIC_DASHBOARD_URL: z.string().url().optional(),
+  /** Optional Plausible domain — analytics stay off when unset. */
+  NEXT_PUBLIC_PLAUSIBLE_DOMAIN: z.string().min(1).optional(),
+  NEXT_PUBLIC_PLAUSIBLE_SCRIPT_SRC: z.string().url().optional(),
 });
 
 const serverSchema = clientSchema.extend({

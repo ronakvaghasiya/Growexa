@@ -1,0 +1,3 @@
+id,company_name,segment,contact_name,email,phone,linkedin_url,source,source_detail,qualification_status,pain_notes,budget_signal,owner,last_touch_at,next_action,consent_basis,do_not_contact,dedupe_key,created_at,updated_at
+# Example row format only — delete before real use. Do not invent prospects.
+# PROS-001,Example Agency,agency,Jane Founder,,,https://linkedin.com/in/example,owner_network,intro_by_X,researching,leads_in_sheets,unknown,founder,,,legitimate_interest_review,false,example-agency.example,2026-12-02,

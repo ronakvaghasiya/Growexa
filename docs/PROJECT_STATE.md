@@ -4,10 +4,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Epic focus:** SCRUM-23 — Testing & Deployment (**In Progress**)
+- **Epic focus:** SCRUM-24 — Marketing & Customer Acquisition (**In Progress**)
 - **Paused / waiting:** SCRUM-8 — Database & Authentication (children blocked on Docker + human keys); SCRUM-22 GST/licensing/IP/backup human blockers; SCRUM-23 staging/prod/DNS children blocked on host secrets + owner approval
-- **Recently Done:** SCRUM-16 Billing, SCRUM-15 WhatsApp, SCRUM-14 Instagram, SCRUM-13 AI Studio, SCRUM-12 Lead CRM, SCRUM-11 Admin
-- **Next (board):** After SCRUM-23 gates clear → resume SCRUM-8; SCRUM-17 Creator Marketplace remains MVP-deferred (p2)
+- **Recently Done:** SCRUM-23 testing children; SCRUM-16 Billing, SCRUM-15 WhatsApp, SCRUM-14 Instagram, SCRUM-13 AI Studio, SCRUM-12 Lead CRM, SCRUM-11 Admin
+- **Next (board):** Finish SCRUM-24 owner-gated marketing tickets; leave deploy secrets alone; SCRUM-17 Creator Marketplace remains MVP-deferred (p2)
 - **MVP bias:** Agency services + Lead CRM pilot remains primary; live Meta/billing stay fail-closed without credentials + approvals
 
 ## Decisions (active)
@@ -17,6 +17,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Shared `@growexa/ui` + `@growexa/auth` + `@growexa/env` + `@growexa/security` + `@growexa/billing` + `@growexa/observability`
 - Auth via Supabase (email/password + Google stub + admin MFA AAL2)
 - Tenant isolation via `organization_id` + force RLS
+- **Marketing (SCRUM-24):** Positioning/brand drafts in `docs/marketing/`; website Plausible analytics fail-closed without `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`; lead magnet at `/resources`; pricing stays inquiry; no fabricated social proof
 - **Testing:** Node `tsx --test` unit runner; `tests/integration` contracts; Playwright in `e2e/` (CI website project); live auth E2E gated on `E2E_SUPABASE_READY`
 - **Deploy:** Health at `/api/health`; staging/production GitHub Environment gates fail-closed without secrets; no invented deploy credentials (`docs/DEPLOYMENT.md`, `docs/DOMAINS.md`, `docs/MONITORING.md`)
 - Security: shared rate-limit, validation, credential seal/rotate, webhook HMAC, CSP headers (`docs/SECURITY.md`)
@@ -33,8 +34,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - Optional: `OPENAI_API_KEY`, `RESEND_API_KEY`, `N8N_LEAD_WEBHOOK_*`, Meta/WA credentials
 - Razorpay keys + founder/CA price lock for live charges
 - **B-GST-1**, **B-N8N-1**, **B-IP-1**, **B-BACKUP-1** human reviews
+- **B-MKT-289..304:** founder brand/domain/TM approvals; publish socials; real discovery/pilots; legal on proposals; referral payouts; revenue ledger (see `docs/marketing/`)
 
 ## Next action
 
-- Finish SCRUM-23 Done children; keep deploy tickets In Progress until secrets/DNS/owner approval
+- Owner: approve positioning/brand; confirm domain ownership; run outreach/discovery; do not invent pilots
+- Keep SCRUM-23 deploy tickets In Progress until secrets/DNS/owner approval
 - Human: Docker/Supabase keys; staging env secrets; domain ownership; production approval checklist

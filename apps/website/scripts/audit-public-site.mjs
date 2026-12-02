@@ -21,6 +21,7 @@ const expectedRoutes = [
   "/for/brands",
   "/marketplace",
   "/about",
+  "/resources",
   "/contact",
   "/faq",
   "/blog",

@@ -6,7 +6,13 @@ import {
   recordConsent,
 } from "@growexa/security/privacy";
 
-export type ContactIntent = "pilot" | "demo" | "waitlist" | "services" | "general";
+export type ContactIntent =
+  | "pilot"
+  | "demo"
+  | "waitlist"
+  | "services"
+  | "resources"
+  | "general";
 export type ContactSegment = "agency" | "business" | "creator" | "brand" | "other";
 
 export type ContactPayload = {

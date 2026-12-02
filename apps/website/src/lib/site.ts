@@ -50,6 +50,7 @@ export const footerNav = {
   ],
   company: [
     { href: "/about", label: "About" },
+    { href: "/resources", label: "Resources" },
     { href: "/contact", label: "Contact" },
     { href: "/blog", label: "Blog" },
   ],
@@ -70,6 +71,7 @@ export const publicRoutes = [
   "/for/brands",
   "/marketplace",
   "/about",
+  "/resources",
   "/contact",
   "/faq",
   "/blog",
