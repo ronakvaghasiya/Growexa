@@ -111,6 +111,8 @@ export type AgencyClientReport = {
 
 export type AgencyBranding = {
   agencyOrganizationId: string;
+  /** From agency_workspace_settings.display_name when loaded. */
+  displayName?: string | null;
   logoStoragePath: string | null;
   primaryColor: string | null;
   accentColor: string | null;

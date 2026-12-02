@@ -73,7 +73,13 @@ import {
   allowedReportTransitions,
 } from "./reports";
 import { mapReportRpcError } from "./report-errors";
-import { validateBrandingUpdate, defaultBranding } from "./branding";
+import {
+  validateBrandingUpdate,
+  defaultBranding,
+  authorizeBrandingWrite,
+  assertBrandingBelongsToAgency,
+} from "./branding";
+import { mapBrandingRpcError } from "./branding-errors";
 import {
   reserveClientSlot,
   releaseClientSlot,
@@ -84,6 +90,7 @@ import {
 import { buildDashboardTotals, reconcileDashboardFilters } from "./dashboard";
 import type {
   AgencyApprovalRequest,
+  AgencyBranding,
   AgencyClientLink,
   AgencyClientReport,
   AgencyTask,
@@ -793,13 +800,65 @@ test("branding: validate colors/logo; preserve disclosure", () => {
     validateBrandingUpdate({ disclosureText: "No attribution" }).ok,
     false,
   );
+  assert.equal(
+    validateBrandingUpdate({ displayName: "" }).ok,
+    true,
+  );
+  assert.equal(
+    validateBrandingUpdate({ displayName: "x".repeat(161) }).ok,
+    false,
+  );
   const ok = validateBrandingUpdate({
+    displayName: "Acme Agency",
     logoStoragePath: "agencies/agency-1/logo.png",
     primaryColor: "#1A2B3C",
+    accentColor: "#3A4A5C",
     disclosureText: "Prepared by Growexa for Acme.",
+    whiteLabelEnabled: true,
   });
   assert.equal(ok.ok, true);
   assert.equal(defaultBranding(AGENCY).whiteLabelEnabled, false);
+
+  assert.equal(
+    authorizeBrandingWrite({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeBrandingWrite({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeBrandingWrite({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+
+  const branding: AgencyBranding = {
+    agencyOrganizationId: AGENCY,
+    displayName: "Acme",
+    logoStoragePath: null,
+    primaryColor: null,
+    accentColor: null,
+    disclosureText: "Prepared by Growexa for authorized client review.",
+    whiteLabelEnabled: false,
+  };
+  assert.equal(assertBrandingBelongsToAgency(branding, AGENCY).ok, true);
+  assert.equal(assertBrandingBelongsToAgency(branding, CLIENT_A).ok, false);
+
+  assert.equal(mapBrandingRpcError("remote_logo_forbidden"), "remote_logo_forbidden");
+  assert.equal(mapBrandingRpcError("disclosure_must_mention_growexa"), "disclosure_must_mention_growexa");
+  assert.equal(mapBrandingRpcError("forbidden"), "forbidden");
 });
 
 test("quotas: atomic client/seat limits; revocation clears access", () => {

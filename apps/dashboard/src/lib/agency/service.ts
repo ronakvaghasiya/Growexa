@@ -367,6 +367,7 @@ export function createClientReport(input: {
 }
 
 export function updateAgencyBranding(input: {
+  displayName?: string | null;
   logoStoragePath?: string | null;
   primaryColor?: string | null;
   accentColor?: string | null;

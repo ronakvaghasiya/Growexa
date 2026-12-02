@@ -2,6 +2,7 @@ import { createDashboardSupabase, dashboardSupabaseReady } from "../supabase";
 import type {
   AgencyApprovalRequest,
   AgencyApprovalStatus,
+  AgencyBranding,
   AgencyClientLink,
   AgencyClientReport,
   AgencyReportStatus,
@@ -10,6 +11,7 @@ import type {
   AgencyTeamInvitation,
   AgencyTeamRole,
 } from "./types";
+import { defaultBranding } from "./branding";
 
 /** Load active agency client links — empty when Supabase unavailable; never invent rows. */
 export async function loadAgencyClientLinks(
@@ -266,6 +268,71 @@ function parseReportMetrics(value: unknown): Record<string, number> | null {
 }
 
 /** Load client reports for an agency — empty when unavailable; never invent metrics. */
+/** Load agency branding — defaults when no row; never invents colors/logos. */
+export async function loadAgencyBranding(
+  agencyOrganizationId: string,
+): Promise<{ available: boolean; branding: AgencyBranding; persisted: boolean }> {
+  const fallback = defaultBranding(agencyOrganizationId);
+  if (!dashboardSupabaseReady()) {
+    return { available: false, branding: fallback, persisted: false };
+  }
+
+  try {
+    const supabase = await createDashboardSupabase();
+    const [brandingRes, settingsRes] = await Promise.all([
+      supabase
+        .from("agency_branding")
+        .select(
+          "agency_organization_id, logo_storage_path, primary_color, accent_color, disclosure_text, white_label_enabled",
+        )
+        .eq("agency_organization_id", agencyOrganizationId)
+        .maybeSingle(),
+      supabase
+        .from("agency_workspace_settings")
+        .select("display_name")
+        .eq("agency_organization_id", agencyOrganizationId)
+        .maybeSingle(),
+    ]);
+
+    if (brandingRes.error) {
+      return { available: false, branding: fallback, persisted: false };
+    }
+
+    const displayName = settingsRes.data?.display_name
+      ? String(settingsRes.data.display_name)
+      : null;
+
+    if (!brandingRes.data) {
+      return {
+        available: true,
+        branding: { ...fallback, displayName },
+        persisted: false,
+      };
+    }
+
+    const row = brandingRes.data;
+    return {
+      available: true,
+      branding: {
+        agencyOrganizationId: String(row.agency_organization_id),
+        displayName,
+        logoStoragePath: row.logo_storage_path
+          ? String(row.logo_storage_path)
+          : null,
+        primaryColor: row.primary_color ? String(row.primary_color) : null,
+        accentColor: row.accent_color ? String(row.accent_color) : null,
+        disclosureText: String(
+          row.disclosure_text ?? fallback.disclosureText,
+        ),
+        whiteLabelEnabled: Boolean(row.white_label_enabled),
+      },
+      persisted: true,
+    };
+  } catch {
+    return { available: false, branding: fallback, persisted: false };
+  }
+}
+
 export async function loadAgencyReports(
   agencyOrganizationId: string,
 ): Promise<{ available: boolean; reports: AgencyClientReport[] }> {
