@@ -15,6 +15,11 @@ export type MiddlewareGateOptions = {
   mfaPath?: string;
   onboardingPath?: string;
   verifyEmailPath?: string;
+  /**
+   * Forwarded into every NextResponse.next so RSC can read x-nonce / request CSP
+   * (Batch O nonce pipeline). When set, cookie refresh must recreate with these headers.
+   */
+  requestHeaders?: Headers;
 };
 
 async function readOnboardingComplete(
@@ -44,11 +49,19 @@ async function readPlatformAdmin(
   return Boolean(data?.user_id);
 }
 
+function nextPassthrough(request: NextRequest, requestHeaders?: Headers): NextResponse {
+  if (requestHeaders) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+  return NextResponse.next({ request });
+}
+
 export async function updateSessionAndAuthorize(
   request: NextRequest,
   options: MiddlewareGateOptions,
 ): Promise<NextResponse> {
-  let response = NextResponse.next({ request });
+  const requestHeaders = options.requestHeaders;
+  let response = nextPassthrough(request, requestHeaders);
 
   if (!isSupabaseConfigured(options.config)) {
     // Fail closed: no fake sessions when Supabase is not wired.
@@ -74,7 +87,7 @@ export async function updateSessionAndAuthorize(
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
-        response = NextResponse.next({ request });
+        response = nextPassthrough(request, requestHeaders);
         for (const { name, value, options: cookieOptions } of cookiesToSet) {
           response.cookies.set(name, value, cookieOptions);
         }

@@ -46,12 +46,14 @@
 - IG/WA/CRM ingest call shared verify path; constant-time hex compare
 - **Verified (tests):** `webhooks.test.ts`, existing IG/WA/CRM webhook tests
 
-## 5. Security headers & CSP (SCRUM-265)
+## 5. Security headers & CSP (SCRUM-265 / Batch O)
 
-- `next.config.ts` for website / dashboard / admin apply `nextSecurityHeaderEntries`
-- CSP: no `unsafe-eval`; scripts `self` only; styles allow `unsafe-inline` (Tailwind/Next MVP)
+- `next.config.ts` applies non-CSP headers via `nextSecurityHeaderEntries({ omitCsp: true })`
+- **CSP nonce pipeline:** middleware generates per-request nonce → `x-nonce` + request/response `Content-Security-Policy` with `script-src 'self' 'nonce-…' 'strict-dynamic'` (no script `unsafe-inline` / `unsafe-eval`)
+- Root layouts call `headers()` so Next injects the nonce into App Router flight/framework scripts; dashboard theme boot + website analytics pass `nonce` explicitly
+- Styles still allow `unsafe-inline` (Tailwind MVP)
 - `frame-ancestors 'none'` (dashboard/admin); website `SAMEORIGIN`
-- **Repo fact:** headers in app Next configs
+- E2E: prefer nonce-compatible runs; `E2E_STRIP_CSP=1` is a debug-only Playwright fallback
 - **Pending live:** production header probe after deploy
 
 ## 6. RLS / tenant isolation

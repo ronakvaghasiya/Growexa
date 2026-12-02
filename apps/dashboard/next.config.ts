@@ -15,6 +15,8 @@ const supabaseHost = supabaseOrigin();
 
 const securityHeaders = nextSecurityHeaderEntries({
   app: "dashboard",
+  // CSP with per-request nonce is set in middleware (Batch O).
+  omitCsp: true,
   connectSrcExtra: [supabaseHost, "https://*.supabase.co", "wss://*.supabase.co"].filter(Boolean),
   imgSrcExtra: ["https://*.fbcdn.net", "https://*.cdninstagram.com"],
 });

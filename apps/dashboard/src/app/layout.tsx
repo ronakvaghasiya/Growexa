@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { readCspNonce } from "@growexa/security/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { parseThemePreference, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
@@ -38,13 +39,15 @@ const themeBootScript = `
 `;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const headerStore = await headers();
+  const nonce = readCspNonce(headerStore);
   const cookieStore = await cookies();
   const initialTheme = parseThemePreference(cookieStore.get(THEME_COOKIE)?.value);
 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body>
         <ThemeProvider initialTheme={initialTheme}>{children}</ThemeProvider>

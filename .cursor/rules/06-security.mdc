@@ -10,3 +10,4 @@ alwaysApply: false
 - Secrets only in env / secret stores — never in client bundles or Git.
 - Verify signed webhooks (HMAC) before side effects.
 - Add negative tests for unauthorized and cross-tenant access when touching auth.
+- CSP: per-request nonce via middleware (`prepareCspMiddlewareHeaders`); never "fix" with script `unsafe-inline`; E2E may use `E2E_STRIP_CSP=1` debug-only.

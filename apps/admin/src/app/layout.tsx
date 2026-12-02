@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 
 const display = Space_Grotesk({
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
   description: "Growexa platform administration",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Opt into dynamic rendering so middleware nonce is applied to framework scripts.
+  await headers();
+
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>{children}</body>

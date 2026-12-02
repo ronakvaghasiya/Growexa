@@ -29,7 +29,7 @@ export function resolveAnalyticsConfig(
   return { provider: "none" };
 }
 
-/** CSP helpers for build-time next.config — only when analytics enabled. */
+/** CSP helpers for middleware nonce CSP — only when analytics enabled. */
 export function analyticsCspExtras(config: AnalyticsConfig): {
   scriptSrcExtra: string[];
   connectSrcExtra: string[];

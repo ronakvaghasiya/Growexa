@@ -7,6 +7,8 @@ const analyticsCsp = analyticsCspExtras(analytics);
 
 const securityHeaders = nextSecurityHeaderEntries({
   app: "website",
+  // CSP with per-request nonce is set in middleware (Batch O).
+  omitCsp: true,
   connectSrcExtra: ["https://*.supabase.co", ...analyticsCsp.connectSrcExtra].filter(Boolean),
   scriptSrcExtra: analyticsCsp.scriptSrcExtra,
 });

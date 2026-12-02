@@ -20,6 +20,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Batch L (2026-12-02):** Agency tasks write path — security-definer create/status RPCs + server actions + `/app/agency/tasks` UI + session-scoped API; activity log; cancel/complete via transitions; cross-tenant fail-closed; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Batch M (2026-12-02):** Agency reports write path — security-definer create/publish/archive RPCs + server actions + `/app/agency/reports` UI + session-scoped API; draft→published→archived; empty-honest metrics (no fabricated GMV); cross-tenant fail-closed; unit + seeded E2E; Harbor Forge kill-switch retained.
 - **Batch N (2026-12-02):** Agency branding write path — security-definer upsert RPC + server action + `/app/agency/branding` UI + session-scoped API; display name / logo path / colors / disclosure / white-label; remote logos rejected; Growexa disclosure required; tenant-only (does not flip Harbor Forge / product brand); unit + seeded E2E; Harbor Forge kill-switch retained.
+- **Batch O (2026-12-02):** CSP nonce pipeline — middleware + root layouts for website/dashboard/admin; `script-src 'nonce-…' 'strict-dynamic'` (no script `unsafe-inline`); E2E strip-CSP gated behind `E2E_STRIP_CSP=1`; Harbor Forge kill-switch retained.
 - **Paused / waiting:** Provider approvals (Meta, Razorpay), cloud secrets/DNS, **founder brand lock** (Volt Lattice provisional; Harbor Forge = documented kill-switch — no invented approval), GST/n8n/IP human gates, paid pilots (SCRUM-300/304).
 - **Recently Done (board):** Website / dashboard / admin shells and many scaffolding epics marked Done historically — treat Done as provisional until Batch A+ audits prove production readiness (no mocks/placeholders).
 
@@ -55,6 +56,6 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- Batch O / follow-ups: Next CSP nonce pipeline (script-src 'self' blanks App Router flight scripts under headless/`next start` — E2E strips CSP in-browser only); founder brand lock (confirm Volt Lattice or flip Harbor Forge); invite accept/redeem once SMTP ready; agency workspace settings write (timezone/notes); do not flip live Meta/Razorpay/marketplace without owner + provider approval
+- Batch P / follow-ups: founder brand lock (confirm Volt Lattice or flip Harbor Forge); invite accept/redeem once SMTP ready; agency workspace settings write (timezone/notes); production CSP header probe after deploy; do not flip live Meta/Razorpay/marketplace without owner + provider approval
 - Harbor Forge kill-switch stays documented until explicit brand decision
 - Optional: deeper motion polish, OG image set, and authenticated dashboard/admin visual spot-checks after brand lock

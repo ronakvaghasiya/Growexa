@@ -21,13 +21,13 @@
 | --- | --- | --- | --- |
 | A-01 | High | Webhook/crypto helpers duplicated; risk of divergent compare | **Fixed** — centralized in `@growexa/security` |
 | A-02 | High | Rate limits lacked Retry-After / tenant+IP key composition on some paths | **Fixed** — shared limiter + ingest/webhook/contact wiring |
-| A-03 | Medium | Next apps lacked CSP / frame / nosniff headers | **Fixed** — `nextSecurityHeaderEntries` on all apps |
+| A-03 | Medium | Next apps lacked CSP / frame / nosniff headers | **Fixed** — static headers + Batch O middleware CSP nonce on all apps |
 | A-04 | Medium | No shared account deletion / privacy preference model | **Fixed** — package + migration `20261201220000_security_privacy_deletion.sql` |
 | A-05 | Medium | Credential rotation/recovery undocumented | **Fixed** — seal/rotate + recovery notes |
 | A-06 | Low | GST / licensing / employer IP pending human | **Documented blockers** — not invented |
 | A-07 | High (env) | Empty Supabase keys / no Docker → RLS not live-tested | **Local mitigated** (SCRUM-8) — keys + RLS verified locally; cloud/staging still human |
 | A-08 | Medium | In-process rate limiter not multi-node | **Accepted for MVP**; document upgrade path |
-| A-09 | Low | Style-src `unsafe-inline` for Tailwind | **Accepted MVP**; avoid script unsafe-inline/eval |
+| A-09 | Low | Style-src `unsafe-inline` for Tailwind | **Accepted MVP**; script nonce pipeline (Batch O) — no script unsafe-inline/eval |
 | A-10 | Info | Payments/marketplace not live — attack surface gated | **OK** |
 
 ## Retest evidence

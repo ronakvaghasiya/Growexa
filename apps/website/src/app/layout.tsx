@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { headers } from "next/headers";
 import { PageShell } from "@growexa/ui";
+import { readCspNonce } from "@growexa/security/headers";
 import { Analytics } from "../components/analytics";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
@@ -33,7 +35,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = readCspNonce(await headers());
+
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
@@ -50,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           <SiteFooter />
         </PageShell>
-        <Analytics />
+        <Analytics nonce={nonce} />
       </body>
     </html>
   );

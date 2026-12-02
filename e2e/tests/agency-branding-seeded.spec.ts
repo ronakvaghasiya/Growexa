@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { stripCspHeaders } from "./helpers/strip-csp";
+import { maybeStripCspHeaders } from "./helpers/strip-csp";
 
 /**
  * Batch N — seeded agency branding upsert.
@@ -51,7 +51,8 @@ test.describe.configure({ mode: "serial" });
 
 test.describe("seeded agency branding", () => {
   test.beforeEach(async ({ context }) => {
-    await stripCspHeaders(context);
+    // Batch O: nonce CSP is default; strip only with E2E_STRIP_CSP=1 fallback.
+    await maybeStripCspHeaders(context);
   });
 
   test("save branding → reload persists", async ({ page, baseURL }) => {
