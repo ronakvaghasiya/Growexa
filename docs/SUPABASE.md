@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Updated | 2026-12-01 |
+| Updated | 2026-12-02 |
 | Ticket | SCRUM-59 (T-035) |
 | Status | Local config + migrations ready; **live start still blocked** |
 
@@ -13,17 +13,16 @@
 - `supabase/seed.sql` — empty seed placeholder
 - App env templates with optional Supabase URL/anon key; service role **server-only**
 
-## Re-verified blockers (2026-12-01 agent machine)
+## Re-verified blockers (2026-12-02 agent machine)
 
 | Check | Result |
 | --- | --- |
 | `docker info` | **permission denied** on `unix:///var/run/docker.sock` (`root:docker`, mode `660`) |
-| User groups | `cp` **not** in `docker` (group gid 126 is empty) |
+| User groups | `cp` **not** in `docker` (group exists gid 126, empty) |
 | Passwordless sudo | **no** (`sudo -n` requires password) |
-| Rootless Docker | **not viable** here — `newuidmap`/`newgidmap` not installed system-wide; user-extracted setuid bits are ineffective without root-owned install |
-| Local Postgres 16 | daemon up on `127.0.0.1:5432`, but role `cp` does not exist and peer/sudo access denied — **cannot** apply migrations as a safe workaround |
-| App `.env.local` | present but `NEXT_PUBLIC_SUPABASE_*` / `SUPABASE_SERVICE_ROLE_KEY` **empty** |
-| `npx supabase start` | fails: `DockerLifecycleInspectError` / permission denied |
+| App `.env.local` (all 3 apps) | present; only `GROWEXA_ENV` / `NEXT_PUBLIC_APP_*` set — **no** `NEXT_PUBLIC_SUPABASE_URL` / anon / `SUPABASE_SERVICE_ROLE_KEY` |
+| Root `.env.local` / `supabase/.env` | absent |
+| `npx supabase start` | not attempted this retry — Docker socket still denied |
 
 **Do not invent** cloud project IDs, anon keys, or service-role keys.
 
