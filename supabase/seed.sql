@@ -1,0 +1,4 @@
+-- Growexa local SQL seed placeholder.
+-- Auth users + empty tenant are provisioned by Auth Admin API:
+--   pnpm seed:local  (reads gitignored supabase/.env.seed — see .env.seed.example)
+-- Do not invent customer/pilot leads, GMV, or marketplace rows here.

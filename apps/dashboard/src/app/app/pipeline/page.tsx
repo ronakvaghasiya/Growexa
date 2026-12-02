@@ -72,7 +72,7 @@ export default async function PipelinePage({
                     >
                       <Link
                         href={`/app/leads/${lead.id}`}
-                        className="block text-sm font-medium underline-offset-2 hover:underline"
+                        className="block text-sm font-medium underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         {lead.full_name || lead.email || "Untitled"}
                       </Link>
@@ -89,7 +89,7 @@ export default async function PipelinePage({
                           id={`status-${lead.id}`}
                           name="status"
                           defaultValue={lead.status}
-                          className="h-8 flex-1 rounded-md border border-border bg-bg-elevated px-2 text-xs"
+                          className="h-8 flex-1 rounded-md border border-border bg-bg-elevated px-2 text-xs text-ink focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           {PIPELINE_STATUSES.map((s) => (
                             <option key={s} value={s}>

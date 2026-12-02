@@ -40,7 +40,7 @@ Source of truth: `packages/ui/src/globals.css` / `docs/DESIGN_SYSTEM.md`.
 | `--color-bg-elevated` | `#ffffff` | Panels |
 | `--color-bg-muted` | `#e6eaef` | Subtle fill |
 | `--color-ink` | `#0f1720` | Text |
-| `--color-ink-muted` | `#5a6675` | Secondary |
+| `--color-ink-muted` | `#4a5563` | Secondary |
 | `--color-border` | `#cfd6de` | Rules |
 | `--color-brand` | `#0b6e6a` | Primary CTA / teal |
 | `--color-accent` | `#3d5a80` | Steel accent |

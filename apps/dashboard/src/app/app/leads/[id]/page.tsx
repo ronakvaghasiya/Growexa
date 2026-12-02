@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Button, Input } from "@growexa/ui";
+import { selectControlClassName, textareaControlClassName } from "@/components/crm/form-control";
 import { LeadStatusChip } from "@/components/crm/lead-status-chip";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { SectionPanel } from "@/components/crm/section-panel";
@@ -93,7 +94,7 @@ export default async function LeadDetailPage({
                     id="status"
                     name="status"
                     defaultValue={lead.status}
-                    className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
+                    className={selectControlClassName}
                   >
                     {allowedStatuses.map((s) => (
                       <option key={s} value={s}>
@@ -128,7 +129,7 @@ export default async function LeadDetailPage({
                   rows={4}
                   maxLength={4000}
                   defaultValue={lead.notes ?? ""}
-                  className="rounded-md border border-border bg-bg px-3 py-2 text-sm"
+                  className={textareaControlClassName}
                 />
               </label>
               <div className="flex flex-wrap gap-4">
@@ -155,7 +156,7 @@ export default async function LeadDetailPage({
                 required
                 maxLength={4000}
                 rows={3}
-                className="rounded-md border border-border bg-bg px-3 py-2 text-sm"
+                className={textareaControlClassName}
                 placeholder="Authorized note"
                 aria-label="Note body"
               />
@@ -191,7 +192,7 @@ export default async function LeadDetailPage({
               <select
                 name="owner_user_id"
                 defaultValue={lead.owner_user_id ?? ""}
-                className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
+                className={selectControlClassName}
                 aria-label="Assign owner"
               >
                 <option value="">Unassigned</option>
@@ -261,7 +262,7 @@ export default async function LeadDetailPage({
               <select
                 name="override"
                 defaultValue={lead.ai_qualification_override ?? ""}
-                className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
+                className={selectControlClassName}
                 aria-label="Human AI override"
               >
                 <option value="">No override</option>
@@ -287,8 +288,9 @@ export default async function LeadDetailPage({
                 <input type="hidden" name="lead_id" value={lead.id} />
                 <select
                   name="template_key"
-                  className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
+                  className={selectControlClassName}
                   defaultValue="reminder"
+                  aria-label="Email template"
                 >
                   <option value="reminder">Reminder</option>
                   <option value="intro">Intro</option>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, Input } from "@growexa/ui";
+import { selectControlClassName, textareaControlClassName } from "@/components/crm/form-control";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { SectionPanel } from "@/components/crm/section-panel";
 import { createLeadAction } from "@/lib/crm/leads-actions";
@@ -57,7 +58,7 @@ export default async function NewLeadPage({
             <select
               id="owner_user_id"
               name="owner_user_id"
-              className="h-10 rounded-md border border-border bg-bg px-3 text-sm"
+              className={selectControlClassName}
               defaultValue={workspace.userId}
             >
               {members.map((m) => (
@@ -82,7 +83,7 @@ export default async function NewLeadPage({
               name="notes"
               maxLength={4000}
               rows={4}
-              className="rounded-md border border-border bg-bg px-3 py-2 text-sm"
+              className={textareaControlClassName}
             />
           </label>
           <label className="flex items-start gap-2 text-sm">

@@ -59,6 +59,10 @@ Prereq: Docker via `sg docker` / re-login; `npx supabase start`; keys from `stat
 | Google provider | **enabled** in `config.jsonc` with env refs; needs Client ID/Secret in `supabase/.env` then `supabase stop && start` (no db reset) |
 | Email verify (prod path) | Local `mailer_autoconfirm=true` auto-confirms; Mailpit present for templates. **Cloud SMTP + templates still required** when autoconfirm is off |
 
+## Local seed users (Batch E)
+
+See `docs/SUPABASE.md` → **Local Auth seed**. `pnpm seed:local` provisions a platform operator + one empty tenant via Auth Admin API (gitignored `supabase/.env.seed`). Not for production. No fabricated leads/GMV.
+
 ## Remaining human (cloud / prod)
 
 | Need | Action |

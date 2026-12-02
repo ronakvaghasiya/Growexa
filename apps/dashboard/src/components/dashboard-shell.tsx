@@ -78,12 +78,19 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-bg text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-bg-elevated focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:outline focus:outline-3 focus:outline-offset-2 focus:outline-focus"
+      >
+        Skip to main content
+      </a>
       <div className="flex min-h-screen">
         <aside
           className={cn(
             "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-bg-muted/90 p-3 lg:flex",
             collapsed ? "w-[72px]" : "w-60",
           )}
+          aria-label="Primary"
         >
           <div className="mb-4 flex items-center justify-between gap-2 px-1">
             <Link
@@ -124,7 +131,13 @@ export function DashboardShell({
             >
               <div className="mb-4 flex items-center justify-between">
                 <p className="font-display text-lg font-semibold">Growexa</p>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setMobileOpen(false)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Close navigation"
+                  onClick={() => setMobileOpen(false)}
+                >
                   Close
                 </Button>
               </div>
@@ -144,7 +157,7 @@ export function DashboardShell({
             breadcrumbs={breadcrumbs}
             onOpenNav={() => setMobileOpen(true)}
           />
-          <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 p-4 sm:p-6">
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 p-4 sm:p-6">
             {children}
           </main>
         </div>

@@ -4,10 +4,12 @@ export function DataTable({
   columns,
   rows,
   empty,
+  caption = "Results",
 }: {
   columns: { key: string; label: string; className?: string }[];
   rows: Record<string, React.ReactNode>[];
   empty?: string;
+  caption?: string;
 }) {
   if (rows.length === 0) {
     return <p className="text-sm text-ink-muted">{empty ?? "No rows."}</p>;
@@ -16,11 +18,13 @@ export function DataTable({
   return (
     <div className="w-full overflow-x-auto rounded-md border border-border bg-bg-elevated">
       <table className="min-w-full text-left text-sm">
+        <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-[1] border-b border-border bg-bg-muted text-ink-muted">
           <tr>
             {columns.map((col) => (
               <th
                 key={col.key}
+                scope="col"
                 className={cn(
                   "px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide",
                   col.className,
@@ -78,24 +82,31 @@ export function Pagination({
     return `${basePath}?${params.toString()}`;
   }
 
+  const linkClass =
+    "text-ink underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
   return (
     <nav className="mt-4 flex items-center gap-3 text-sm" aria-label="Pagination">
       {page > 1 ? (
-        <a className="text-ink underline-offset-2 hover:underline" href={href(page - 1)}>
+        <a className={linkClass} href={href(page - 1)}>
           Previous
         </a>
       ) : (
-        <span className="text-ink-muted">Previous</span>
+        <span className="text-ink-muted" aria-disabled="true">
+          Previous
+        </span>
       )}
-      <span className="text-ink-muted">
+      <span className="text-ink-muted" aria-live="polite">
         Page {page} of {pages} · {total} total
       </span>
       {page < pages ? (
-        <a className="text-ink underline-offset-2 hover:underline" href={href(page + 1)}>
+        <a className={linkClass} href={href(page + 1)}>
           Next
         </a>
       ) : (
-        <span className="text-ink-muted">Next</span>
+        <span className="text-ink-muted" aria-disabled="true">
+          Next
+        </span>
       )}
     </nav>
   );

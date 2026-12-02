@@ -101,7 +101,7 @@ Avoid: purple-on-white, cream+terracotta, broadsheet hairlines, excessive gradie
 | `--color-bg-elevated` | `#FFFFFF` | Panels / sheets |
 | `--color-bg-muted` | `#E6EAEF` | Zebra, sidebar |
 | `--color-ink` | `#0F1720` | Primary text |
-| `--color-ink-muted` | `#5A6675` | Secondary text |
+| `--color-ink-muted` | `#4A5563` | Secondary text (AA+ on light surfaces) |
 | `--color-border` | `#CFD6DE` | Dividers |
 | `--color-brand` | `#0B6E6A` | Primary actions, links |
 | `--color-brand-hover` | `#085652` | Hover |
@@ -227,3 +227,4 @@ Shared primitives live in `@growexa/ui`. Cards only when they contain interactio
 | 2026-12-02 | Compared A/B; selected Graphite Signal; commercial product language; UI copy rule |
 | 2026-12-02 | Batch C: Harbor Forge documented as founder brand-lock kill-switch (no invented approval) |
 | 2026-12-02 | Batch D: BRAND_IDENTITY synced to Graphite Signal; Harbor Forge kill-switch retained (no invented approval) |
+| 2026-12-02 | Batch E: ink-muted light `#4A5563` for AA+; Harbor Forge kill-switch retained; local Auth seed docs |

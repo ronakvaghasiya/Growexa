@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button, EmptyState, Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/crm/data-table";
 import { FilterField, FilterToolbar } from "@/components/crm/filter-toolbar";
+import { selectControlClassName } from "@/components/crm/form-control";
 import { LeadStatusChip } from "@/components/crm/lead-status-chip";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { LEAD_STATUSES } from "@/lib/crm/lead-status";
@@ -81,7 +82,7 @@ export default async function LeadsPage({
           <select
             name="status"
             defaultValue={status ?? ""}
-            className="h-10 rounded-md border border-border bg-bg-elevated px-3 text-sm"
+            className={selectControlClassName}
             aria-label="Filter by stage"
           >
             <option value="">All</option>
@@ -118,6 +119,7 @@ export default async function LeadsPage({
       ) : (
         <>
           <DataTable
+            caption="Leads"
             columns={[
               { key: "name", label: "Name" },
               { key: "contact", label: "Contact", className: "hidden md:table-cell" },
@@ -128,7 +130,10 @@ export default async function LeadsPage({
             ]}
             rows={rows.map((row) => ({
               name: (
-                <Link className="font-medium underline-offset-2 hover:underline" href={`/app/leads/${row.id}`}>
+                <Link
+                  className="font-medium underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  href={`/app/leads/${row.id}`}
+                >
                   {row.full_name || row.email || "Untitled lead"}
                 </Link>
               ),

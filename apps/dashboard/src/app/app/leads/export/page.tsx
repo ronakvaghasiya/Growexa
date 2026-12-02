@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, Input } from "@growexa/ui";
 import { FilterField, FilterToolbar } from "@/components/crm/filter-toolbar";
+import { selectControlClassName } from "@/components/crm/form-control";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { SectionPanel } from "@/components/crm/section-panel";
 import { LEAD_STATUSES } from "@/lib/crm/lead-status";
@@ -54,7 +55,7 @@ export default async function ExportLeadsPage({
             <select
               name="status"
               defaultValue={status ?? ""}
-              className="h-10 rounded-md border border-border bg-bg-elevated px-3 text-sm"
+              className={selectControlClassName}
               aria-label="Export stage filter"
             >
               <option value="">All</option>

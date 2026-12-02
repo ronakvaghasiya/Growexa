@@ -11,7 +11,9 @@
 - `supabase/config.jsonc` — local CLI project (`project_id: Growexa`; JSONC is the CLI 3.x format — there is no `config.toml`)
 - `supabase/.env.example` — Google OAuth env var names; copy to gitignored `supabase/.env`
 - `supabase/migrations/*` — reproducible schema + RLS (ordered SQL files)
-- `supabase/seed.sql` — empty seed placeholder
+- `supabase/seed.sql` — SQL placeholder (no auth users / no fake leads)
+- `supabase/.env.seed.example` → gitignored `supabase/.env.seed` for Auth Admin local seed
+- `pnpm seed:local` — operator + one empty agency|business tenant (no leads/GMV)
 - App env templates with optional Supabase URL/anon key; service role **server-only**
 
 ## Verified (2026-12-02 agent machine)
@@ -27,6 +29,33 @@
 | Key naming | App schemas use legacy `ANON_KEY` / `SERVICE_ROLE_KEY` (CLI also emits publishable/secret aliases; apps map legacy) |
 
 Never invent cloud project IDs. Local keys come only from `npx supabase status -o env`.
+
+## Local Auth seed (Batch E — CRM / admin E2E)
+
+Authorized **dev-only** fixtures via Auth Admin API. Not customers, not pilots. No leads, clients, GMV, or marketplace rows.
+
+```bash
+npx supabase start
+# ensure apps/dashboard/.env.local has local URL + service role
+cp supabase/.env.seed.example supabase/.env.seed   # gitignored
+# fill passwords + emails in supabase/.env.seed (never commit)
+pnpm seed:local
+```
+
+Var names only (values stay in gitignored `supabase/.env.seed`):
+
+| Var | Purpose |
+| --- | --- |
+| `SEED_SUPABASE_URL` | Local API (`http://127.0.0.1:54321`); falls back to `NEXT_PUBLIC_SUPABASE_URL` |
+| `SEED_SUPABASE_SERVICE_ROLE_KEY` | Service role; falls back to `SUPABASE_SERVICE_ROLE_KEY` |
+| `SEED_OPERATOR_EMAIL` / `SEED_OPERATOR_PASSWORD` | Platform operator → `platform_admins` |
+| `SEED_OPERATOR_DISPLAY_NAME` | Optional display name |
+| `SEED_TENANT_EMAIL` / `SEED_TENANT_PASSWORD` | Empty tenant owner (CRM E2E) |
+| `SEED_TENANT_DISPLAY_NAME` | Optional |
+| `SEED_TENANT_ORG_NAME` | Org label (script appends `(local seed)`) |
+| `SEED_TENANT_ORG_TYPE` | `agency` or `business` |
+
+Script refuses non-localhost URLs. Passwords are never printed. Admin UI still needs MFA AAL2 after operator login.
 
 ## Human notes
 
