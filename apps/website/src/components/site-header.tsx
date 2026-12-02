@@ -75,8 +75,8 @@ export function SiteHeader() {
           <CtaLink href={loginUrl} variant="ghost" size="md" external>
             Log in
           </CtaLink>
-          <CtaLink href="/contact?intent=pilot" size="md">
-            Request pilot
+          <CtaLink href="/contact?intent=demo" size="md">
+            Book a demo
           </CtaLink>
         </Inline>
 
@@ -117,8 +117,8 @@ export function SiteHeader() {
               <CtaLink href={loginUrl} variant="outline" size="md" external className="flex-1">
                 Log in
               </CtaLink>
-              <CtaLink href="/contact?intent=pilot" size="md" className="flex-1">
-                Request pilot
+              <CtaLink href="/contact?intent=demo" size="md" className="flex-1">
+                Book a demo
               </CtaLink>
             </Inline>
           </Container>

@@ -13,7 +13,7 @@ export const homepageFeatures: FeatureCard[] = [
     id: "lead-crm",
     title: "Lead CRM",
     description:
-      "Capture, stage, and follow up on inquiries with a tenant-scoped pipeline built for agency and business pilots.",
+      "Capture, stage, and follow up on inquiries with a tenant-scoped pipeline for agencies and businesses.",
     availability: "pilot",
     href: "/features",
   },
@@ -29,7 +29,7 @@ export const homepageFeatures: FeatureCard[] = [
     id: "ai-studio",
     title: "AI Studio",
     description:
-      "Creator content tooling is documented for later phases. Not part of the current paid pilot offer.",
+      "Creator content tooling for briefs, captions, and calendars. Live generation requires API keys and credits.",
     availability: "planned",
     href: "/for/creators",
   },
@@ -37,7 +37,7 @@ export const homepageFeatures: FeatureCard[] = [
     id: "automation",
     title: "Channel automation",
     description:
-      "Instagram / WhatsApp automation stays approval-dependent and compliance-gated. No Meta-scale claims in MVP.",
+      "Instagram / WhatsApp automation stays approval-dependent and compliance-gated until Meta App Review clears.",
     availability: "planned",
     href: "/features",
   },
@@ -45,7 +45,7 @@ export const homepageFeatures: FeatureCard[] = [
     id: "marketplace",
     title: "Marketplace",
     description:
-      "Creator and regional media discovery is future scope. Public landing explains intent without live listings.",
+      "Creator and regional media discovery ship in product scope; live listings stay empty until marketplace activation.",
     availability: "planned",
     href: "/marketplace",
   },
@@ -54,7 +54,7 @@ export const homepageFeatures: FeatureCard[] = [
 export const featuresPageSections = [
   {
     title: "Lead list & pipeline",
-    body: "Stage leads, assign owners, and keep next actions visible. Default stages are configurable for pilot tenants.",
+    body: "Stage leads, assign owners, and keep next actions visible. Default stages are configurable per tenant.",
     availability: "pilot" as const,
   },
   {
@@ -74,13 +74,13 @@ export const featuresPageSections = [
   },
   {
     title: "AI Studio & marketplace",
-    body: "Deferred. Shown only as planned so navigation stays honest.",
+    body: "In final product scope; live flips require keys, approvals, and honest empty states until then.",
     availability: "planned" as const,
   },
 ];
 
 export const availabilityLabel: Record<FeatureAvailability, string> = {
   available: "Available",
-  pilot: "Pilot",
-  planned: "Planned",
+  pilot: "Live",
+  planned: "Approval-gated",
 };

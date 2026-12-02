@@ -66,7 +66,7 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
       },
       {
         title: "AI assistants",
-        body: "Assisted drafting may appear later. Not sold as a live MVP capability.",
+        body: "Assisted drafting activates when AI Studio is enabled with keys and credits.",
         availability: "planned",
       },
       {
@@ -100,7 +100,7 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
       },
       {
         title: "AI content",
-        body: "AI Studio is out of MVP and cost-gated pending pilot learning.",
+        body: "AI Studio is cost-gated and requires configured keys and credits.",
         availability: "planned",
       },
       {
@@ -111,7 +111,7 @@ export const audiences: Record<AudiencePage["slug"], AudiencePage> = {
     ],
     ctaLabel: "Join creator interest list",
     ctaHref: "/contact?intent=waitlist&segment=creator",
-    gatedNote: "Creator product surfaces remain feature-gated until post-MVP approval.",
+    gatedNote: "Creator product surfaces remain feature-gated until marketplace activation.",
   },
   brands: {
     slug: "brands",

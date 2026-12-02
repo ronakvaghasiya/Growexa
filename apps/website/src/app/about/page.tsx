@@ -5,7 +5,7 @@ import { pageMetadata } from "../../lib/seo";
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "Growexa mission: agency services and Lead CRM pilot first, with hybrid SaaS and marketplace later.",
+    "Growexa mission: agency services plus commercial SaaS for CRM, automation, marketplaces, and growth ops.",
   path: "/about",
 });
 

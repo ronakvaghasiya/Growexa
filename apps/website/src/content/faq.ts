@@ -9,7 +9,7 @@ export const faqItems: FaqItem[] = [
     id: "plans",
     question: "What plans are available today?",
     answer:
-      "The current offer is an agency / business Lead CRM pilot and related services. Creator and brand SaaS plans are future scope. Exact plan names and meters await founder approval—see Pricing for inquiry CTAs.",
+      "Growexa sells agency services and SaaS seats across CRM, automation, and marketplace modules. Exact plan names and meters await founder approval—see Pricing for inquiry CTAs. Some channels stay gated until provider approval.",
   },
   {
     id: "pricing",
@@ -27,7 +27,7 @@ export const faqItems: FaqItem[] = [
     id: "integrations",
     question: "Do you integrate with Instagram or WhatsApp?",
     answer:
-      "Messaging and Meta-channel automation are approval-dependent and compliance-gated. They are not advertised as live MVP features. Status: pending product and compliance clearance.",
+      "Messaging and Meta-channel automation are approval-dependent and compliance-gated. They are not advertised as live until App Review and credentials clear.",
   },
   {
     id: "marketplace",

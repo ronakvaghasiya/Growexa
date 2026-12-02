@@ -39,9 +39,9 @@ export default function HomePage() {
 
       <Section
         className="bg-bg-muted/50"
-        eyebrow="How the pilot works"
+        eyebrow="How engagements start"
         title="Three steps. No vanity metrics."
-        description="A short engagement to prove Lead CRM value before broader SaaS or marketplace scope."
+        description="A short engagement to prove Lead CRM value while the full commercial product continues shipping."
       >
         <ol className="grid gap-8 md:grid-cols-3">
           {[
@@ -73,15 +73,15 @@ export default function HomePage() {
       <FeaturesSection />
 
       <Section
-        eyebrow="What’s deferred"
-        title="Marketplace and Meta-scale automation stay labeled planned"
+        eyebrow="Activation gates"
+        title="Marketplace and Meta automation activate after approvals"
         description="We document future direction without inventing listings, reach, or live channel claims."
       >
         <Inline>
           <CtaLink href="/marketplace" variant="outline">
             Marketplace intro
           </CtaLink>
-          <CtaLink href="/contact?intent=pilot">Request pilot</CtaLink>
+          <CtaLink href="/contact?intent=pilot">Book a demo</CtaLink>
         </Inline>
       </Section>
     </>

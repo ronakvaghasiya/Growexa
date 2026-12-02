@@ -29,12 +29,12 @@ export function SiteFooter() {
         <div className="lg:col-span-1">
           <p className="font-display text-2xl font-semibold text-ink">{SITE_NAME}</p>
           <p className="mt-3 max-w-xs text-sm text-ink-muted">
-            Agency services and Lead CRM pilot. Marketplace and broader SaaS remain future scope.
+            Agency services and commercial SaaS for CRM, automation, and creator-economy workflows. Live modules activate with approvals.
           </p>
           <p className="mt-4 text-sm text-ink-muted">
             Contact:{" "}
             <Link href="/contact" className="text-brand underline-offset-2 hover:underline">
-              Request a pilot
+              Book a demo
             </Link>
           </p>
         </div>
