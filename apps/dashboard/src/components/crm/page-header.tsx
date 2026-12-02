@@ -47,6 +47,14 @@ const ERROR_COPY: Record<string, string> = {
   already_revoked: "That client link is already revoked.",
   not_agency_workspace: "Client links are only available on agency workspaces.",
   agency_clients_gated: "Client management is unavailable in this environment.",
+  agency_team_gated: "Team management is unavailable in this environment.",
+  invalid_email: "Enter a valid email address.",
+  invalid_expiry: "Invitation expiry must be in the future.",
+  invalid_role: "Choose a valid team role.",
+  duplicate_invite: "A pending invitation already exists for that email.",
+  seat_limit: "Seat limit reached for this plan.",
+  privilege_escalation: "You cannot invite someone at a higher role than your own.",
+  invitation_not_pending: "That invitation is no longer pending.",
 };
 
 export function ErrorBanner({ code }: { code: string | null | undefined }) {

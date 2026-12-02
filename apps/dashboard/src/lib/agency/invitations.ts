@@ -1,3 +1,6 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { OrgMemberRole, SelfServeRole } from "@growexa/auth";
+import { assertNoPrivilegeEscalation } from "./permissions";
 import type { AgencyInvitationStatus, AgencyTeamInvitation, AgencyTeamRole } from "./types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,6 +24,88 @@ export function validateInvitationCreate(input: {
     return { ok: false, error: "invalid_expiry" };
   }
   return { ok: true };
+}
+
+/** Server-side gate — agency workspace + owner/admin only. */
+export function authorizeTeamInviteMutation(input: {
+  orgType: SelfServeRole | string;
+  orgRole: OrgMemberRole | string;
+  canManageOrg: boolean;
+}): { ok: true } | { ok: false; error: "forbidden" | "not_agency_workspace" } {
+  if (input.orgType !== "agency") {
+    return { ok: false, error: "not_agency_workspace" };
+  }
+  if (!input.canManageOrg) {
+    return { ok: false, error: "forbidden" };
+  }
+  if (input.orgRole !== "owner" && input.orgRole !== "admin") {
+    return { ok: false, error: "forbidden" };
+  }
+  return { ok: true };
+}
+
+/** Org admin maps to agency manager for grant rank; org owner → agency owner. */
+export function actorTeamRoleForOrgRole(
+  orgRole: OrgMemberRole | string,
+): AgencyTeamRole {
+  return orgRole === "owner" ? "owner" : "manager";
+}
+
+export function assertCanInviteRole(input: {
+  orgRole: OrgMemberRole | string;
+  teamRole: AgencyTeamRole;
+}): { ok: true } | { ok: false; error: "privilege_escalation" } {
+  return assertNoPrivilegeEscalation(
+    actorTeamRoleForOrgRole(input.orgRole),
+    input.teamRole,
+  );
+}
+
+/** Cross-tenant denial — never mutate another agency's invite from client payload alone. */
+export function assertInviteBelongsToAgency(
+  invite: Pick<AgencyTeamInvitation, "agencyOrganizationId">,
+  agencyOrganizationId: string,
+): { ok: true } | { ok: false; error: "forbidden" } {
+  if (invite.agencyOrganizationId !== agencyOrganizationId) {
+    return { ok: false, error: "forbidden" };
+  }
+  return { ok: true };
+}
+
+export function revokeInvitation(invite: AgencyTeamInvitation): AgencyTeamInvitation {
+  return {
+    ...invite,
+    status: "revoked",
+  };
+}
+
+export function detectDuplicatePendingInvite(
+  invites: AgencyTeamInvitation[],
+  agencyOrganizationId: string,
+  email: string,
+  now: string,
+): boolean {
+  const normalized = email.trim().toLowerCase();
+  const nowMs = Date.parse(now);
+  return invites.some(
+    (i) =>
+      i.agencyOrganizationId === agencyOrganizationId &&
+      i.email.trim().toLowerCase() === normalized &&
+      i.status === "pending" &&
+      !i.acceptedAt &&
+      Date.parse(i.expiresAt) > nowMs,
+  );
+}
+
+/** Single-use invite token — store only the SHA-256 hex hash (64 chars). */
+export function createInvitationToken(): { token: string; tokenHash: string } {
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  return { token, tokenHash };
+}
+
+export function hashInvitationToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 export function invitationUsable(

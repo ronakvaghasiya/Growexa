@@ -16,12 +16,13 @@
 
 ## Schema
 
-Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql`:
+Migration `20261202150000_agency_management.sql` + write RPCs `20261202160000_agency_client_link_write.sql` + `20261202170000_agency_team_invite_write.sql`:
 
 - `agency_workspace_settings` — agency workspace context
 - `agency_client_links` — explicit agency↔client; revoke sets `revoked_at` immediately
 - `agency_create_client_link` / `agency_revoke_client_link` — security-definer create/revoke (owner/admin only; fail-closed cross-tenant)
-- `agency_team_invitations` — expiring, single-use (`token_hash`)
+- `agency_team_invitations` — expiring, single-use (`token_hash` only; plaintext never stored)
+- `agency_create_team_invitation` / `agency_revoke_team_invitation` — security-definer create/revoke (owner/admin; seat quota; no privilege escalation to team owner for org admin)
 - `agency_membership_audit` — append-only membership changes
 - `agency_client_permissions` — client-scoped owner/manager/staff (default deny)
 - `agency_approval_requests` + `agency_approval_decisions` — versioned decisions
@@ -38,7 +39,7 @@ Helpers: `is_agency_client_linked`, `has_agency_client_access` (RLS).
 | --- | --- |
 | `/app/clients` | Create / list / revoke authorized client links |
 | `/app/agency/settings` | Workspace settings |
-| `/app/agency/team` | Invites + membership |
+| `/app/agency/team` | Create / list / revoke pending invites (email delivery pending SMTP) |
 | `/app/agency/dashboard` | Multi-client aggregate (authorized only) |
 | `/app/agency/approvals` | Client approval workflow |
 | `/app/agency/tasks` | Client-scoped tasks |
@@ -46,12 +47,14 @@ Helpers: `is_agency_client_linked`, `has_agency_client_access` (RLS).
 | `/app/agency/branding` | White-label branding |
 | `/app/agency/billing` | Quota / usage display |
 | `/api/agency/clients` | GET/POST/DELETE fail-closed (session-scoped) |
+| `/api/agency/invitations` | GET/POST/DELETE fail-closed (session-scoped; no fake email success) |
 
 ## Domain
 
-`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write path: `client-link-actions.ts` + RPCs.
+`apps/dashboard/src/lib/agency/` — gates, permission matrix, clients, team, invitations, approvals, tasks, reports, branding, quotas + unit tests. Write paths: `client-link-actions.ts`, `invitation-actions.ts` + RPCs.
 
 ## Blockers
 
 - Cloud Supabase + keys (SCRUM-8) for staging/production
 - Docker socket for local `supabase start`
+- Cloud SMTP for invite email delivery (invites persist with `email_delivery: pending_smtp`)

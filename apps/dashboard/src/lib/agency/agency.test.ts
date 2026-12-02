@@ -20,14 +20,26 @@ import {
   authorizeClientLinkMutation,
   assertLinkBelongsToAgency,
 } from "./clients";
-import { createClientLink, revokeAuthorizedClientLink } from "./service";
+import {
+  createClientLink,
+  revokeAuthorizedClientLink,
+  inviteTeamMember,
+} from "./service";
 import { mapRpcError } from "./client-link-errors";
 import {
   validateInvitationCreate,
   acceptInvitation,
   invitationUsable,
   defaultInvitationExpiry,
+  authorizeTeamInviteMutation,
+  assertCanInviteRole,
+  assertInviteBelongsToAgency,
+  detectDuplicatePendingInvite,
+  revokeInvitation,
+  createInvitationToken,
+  hashInvitationToken,
 } from "./invitations";
+import { mapInviteRpcError } from "./invitation-errors";
 import { canRemoveMember, buildMembershipAudit } from "./team";
 import {
   validateApprovalRequest,
@@ -271,6 +283,98 @@ test("invitations: single-use + expiry", () => {
     expiresAt: "2026-12-01T00:00:00.000Z",
   };
   assert.equal(invitationUsable(expired, now).ok, false);
+
+  const revoked = revokeInvitation(invite);
+  assert.equal(revoked.status, "revoked");
+});
+
+test("invitations: authz + privilege + duplicate + token hash", () => {
+  assert.equal(
+    authorizeTeamInviteMutation({
+      orgType: "agency",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    true,
+  );
+  assert.equal(
+    authorizeTeamInviteMutation({
+      orgType: "business",
+      orgRole: "owner",
+      canManageOrg: true,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    authorizeTeamInviteMutation({
+      orgType: "agency",
+      orgRole: "member",
+      canManageOrg: false,
+    }).ok,
+    false,
+  );
+
+  assert.equal(assertCanInviteRole({ orgRole: "admin", teamRole: "owner" }).ok, false);
+  assert.equal(assertCanInviteRole({ orgRole: "admin", teamRole: "staff" }).ok, true);
+  assert.equal(assertCanInviteRole({ orgRole: "owner", teamRole: "owner" }).ok, true);
+
+  const now = "2026-12-02T10:00:00.000Z";
+  const expires = defaultInvitationExpiry(new Date(now), 7);
+  const invite: AgencyTeamInvitation = {
+    id: "i1",
+    agencyOrganizationId: AGENCY,
+    email: "teammate@example.com",
+    teamRole: "staff",
+    status: "pending",
+    expiresAt: expires,
+    acceptedAt: null,
+  };
+  assert.equal(assertInviteBelongsToAgency(invite, AGENCY).ok, true);
+  assert.equal(assertInviteBelongsToAgency(invite, "other").ok, false);
+  assert.equal(
+    detectDuplicatePendingInvite([invite], AGENCY, "Teammate@Example.com", now),
+    true,
+  );
+
+  const { token, tokenHash } = createInvitationToken();
+  assert.equal(tokenHash.length, 64);
+  assert.equal(hashInvitationToken(token), tokenHash);
+
+  const quota = defaultQuotaSnapshot(AGENCY, "starter");
+  const gates = liveGates();
+  const invited = inviteTeamMember({
+    email: "new@example.com",
+    teamRole: "staff",
+    expiresAt: expires,
+    now,
+    quota,
+    existing: [invite],
+    agencyOrganizationId: AGENCY,
+    orgType: "agency",
+    orgRole: "owner",
+    canManageOrg: true,
+    gates,
+  });
+  assert.equal(invited.ok, true);
+
+  const denied = inviteTeamMember({
+    email: "teammate@example.com",
+    teamRole: "staff",
+    expiresAt: expires,
+    now,
+    quota,
+    existing: [invite],
+    agencyOrganizationId: AGENCY,
+    orgType: "agency",
+    orgRole: "owner",
+    canManageOrg: true,
+    gates,
+  });
+  assert.equal(denied.ok, false);
+
+  assert.equal(mapInviteRpcError("duplicate_invite"), "duplicate_invite");
+  assert.equal(mapInviteRpcError("seat_limit"), "seat_limit");
+  assert.equal(mapInviteRpcError("privilege_escalation"), "privilege_escalation");
 });
 
 test("team: audit + no privilege escalation", () => {

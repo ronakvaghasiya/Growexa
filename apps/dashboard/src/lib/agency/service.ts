@@ -18,7 +18,13 @@ import {
   assertLinkBelongsToAgency,
   revokeClientLink,
 } from "./clients";
-import { validateInvitationCreate, acceptInvitation } from "./invitations";
+import {
+  assertCanInviteRole,
+  authorizeTeamInviteMutation,
+  detectDuplicatePendingInvite,
+  validateInvitationCreate,
+  acceptInvitation,
+} from "./invitations";
 import { validateApprovalRequest, canDecideApproval, decideApproval } from "./approvals";
 import { validateTaskCreate, canAssignTask, transitionTask } from "./tasks";
 import { validateReportCreate, filterReportsForClients } from "./reports";
@@ -161,7 +167,12 @@ export function inviteTeamMember(input: {
   expiresAt: string;
   now: string;
   quota: AgencyQuotaSnapshot;
+  existing?: AgencyTeamInvitation[];
+  agencyOrganizationId?: string;
   gates?: AgencyGateStatus;
+  orgType?: string;
+  orgRole?: string;
+  canManageOrg?: boolean;
 }):
   | { ok: true; quota: AgencyQuotaSnapshot }
   | { ok: false; error: string } {
@@ -172,8 +183,36 @@ export function inviteTeamMember(input: {
     return { ok: false, error: e instanceof Error ? e.message : "agency_team_gated" };
   }
 
+  if (input.orgType != null || input.orgRole != null || input.canManageOrg != null) {
+    const authz = authorizeTeamInviteMutation({
+      orgType: input.orgType ?? "agency",
+      orgRole: input.orgRole ?? "owner",
+      canManageOrg: input.canManageOrg ?? true,
+    });
+    if (!authz.ok) return authz;
+
+    const grant = assertCanInviteRole({
+      orgRole: input.orgRole ?? "owner",
+      teamRole: input.teamRole,
+    });
+    if (!grant.ok) return grant;
+  }
+
   const valid = validateInvitationCreate(input);
   if (!valid.ok) return valid;
+
+  if (
+    input.existing &&
+    input.agencyOrganizationId &&
+    detectDuplicatePendingInvite(
+      input.existing,
+      input.agencyOrganizationId,
+      input.email,
+      input.now,
+    )
+  ) {
+    return { ok: false, error: "duplicate_invite" };
+  }
 
   const reserved = reserveSeatSlot(input.quota);
   if (!reserved.allowed) return { ok: false, error: reserved.error };
