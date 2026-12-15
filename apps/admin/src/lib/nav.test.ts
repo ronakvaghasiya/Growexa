@@ -53,6 +53,20 @@ test("support + verification queues unlocked; marketplaceLive still gates creato
   assert.ok(commissions?.locked);
 });
 
+test("Batch D cms/coupons/expenses unlocked without billingLive or financeLive", () => {
+  const nav = filterAdminNav("super_admin");
+  const cms = nav.find((n) => n.id === "cms");
+  const coupons = nav.find((n) => n.id === "coupons");
+  const expenses = nav.find((n) => n.id === "expenses");
+  const billing = nav.find((n) => n.id === "billing");
+  const pnl = nav.find((n) => n.id === "finance");
+  assert.ok(cms && !cms.locked);
+  assert.ok(coupons && !coupons.locked);
+  assert.ok(expenses && !expenses.locked);
+  assert.ok(billing?.locked);
+  assert.ok(pnl?.locked);
+});
+
 test("path access respects permissions", () => {
   assert.equal(canAccessAdminPath("/admin/users", "finance"), false);
   assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);

@@ -11,6 +11,8 @@ const SUCCESS = new Set([
   "approved",
   "live",
   "verified",
+  "published",
+  "recorded",
 ]);
 const WARNING = new Set([
   "paused",
@@ -25,6 +27,7 @@ const WARNING = new Set([
   "unavailable",
   "estimated",
   "skipped",
+  "inactive",
 ]);
 const DANGER = new Set([
   "disabled",
@@ -33,8 +36,10 @@ const DANGER = new Set([
   "canceled",
   "cancelled",
   "void",
+  "voided",
   "rejected",
   "denied",
+  "archived",
 ]);
 
 /** Dense status chip for admin tables — maps known statuses to Badge variants. */

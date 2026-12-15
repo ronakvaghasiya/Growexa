@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Container } from "@growexa/ui";
 import { MarketingPageHero } from "../../components/marketing-page-hero";
 import { PageCtaBand } from "../../components/page-cta-band";
-import { blogArticles } from "../../content/blog";
+import { listPublishedBlogArticles } from "../../lib/cms-blog";
 import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
@@ -11,23 +11,27 @@ export const metadata = pageMetadata({
   path: "/blog",
 });
 
-export default function BlogIndexPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BlogIndexPage() {
+  const articles = await listPublishedBlogArticles();
+
   return (
     <>
       <MarketingPageHero
         eyebrow="Blog"
         title="Notes and updates"
-        description="Content-driven routes are ready. We do not fabricate articles—this index lists only entries in the content module."
+        description="Published CMS posts appear here. Drafts stay private — we do not fabricate articles."
       />
       <section className="py-16 sm:py-20">
         <Container className="max-w-3xl">
-          {blogArticles.length === 0 ? (
+          {articles.length === 0 ? (
             <p className="rounded-md border border-dashed border-border bg-bg-muted/40 px-4 py-5 text-sm text-ink-muted">
               No published articles yet. Check back after editorial content is approved.
             </p>
           ) : (
             <ul className="divide-y divide-border border-y border-border">
-              {blogArticles.map((article) => (
+              {articles.map((article) => (
                 <li key={article.slug} className="py-5">
                   <Link
                     href={`/blog/${article.slug}`}

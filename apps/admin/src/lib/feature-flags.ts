@@ -7,7 +7,8 @@ export const ADMIN_FEATURE_FLAGS = {
   billingLive: false,
   financeLive: false,
   paymentsProvider: false,
-  cmsLive: false,
+  /** Batch D — admin draft/publish + public published-only reads */
+  cmsLive: true,
   /** Batch A shipped — keep honest with live Help/admin queue */
   supportTicketsLive: true,
   automationWorkflowsLive: false,
@@ -17,6 +18,10 @@ export const ADMIN_FEATURE_FLAGS = {
   campaignModerationLive: false,
   apiUsageLive: false,
   aiCreditsLive: false,
+  /** Batch D — coupon catalog CRUD (checkout still billingLive-gated) */
+  couponsLive: true,
+  /** Batch D — platform expense ledger (P&L still financeLive-gated) */
+  expensesLive: true,
 } as const;
 
 export type AdminFeatureFlag = keyof typeof ADMIN_FEATURE_FLAGS;

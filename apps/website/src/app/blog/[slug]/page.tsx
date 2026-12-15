@@ -1,17 +1,20 @@
 import { notFound } from "next/navigation";
 import { Container } from "@growexa/ui";
-import { blogArticles, getArticle } from "../../../content/blog";
+import { getPublishedBlogArticle, listPublishedBlogArticles } from "../../../lib/cms-blog";
 import { pageMetadata } from "../../../lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
-  return blogArticles.map((article) => ({ slug: article.slug }));
+  const articles = await listPublishedBlogArticles();
+  return articles.map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getPublishedBlogArticle(slug);
   if (!article) {
     return pageMetadata({
       title: "Article not found",
@@ -29,7 +32,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BlogArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getPublishedBlogArticle(slug);
   if (!article) notFound();
 
   return (

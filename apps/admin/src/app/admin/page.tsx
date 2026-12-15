@@ -62,7 +62,19 @@ export default async function AdminOverviewPage() {
       id: "cms",
       label: "CMS",
       available: ADMIN_FEATURE_FLAGS.cmsLive,
-      detail: "No content schema — not live",
+      detail: "Draft/publish + version history; public published-only",
+    },
+    {
+      id: "coupons",
+      label: "Coupons",
+      available: ADMIN_FEATURE_FLAGS.couponsLive,
+      detail: "Catalog + redeem RPC; checkout still billing-gated",
+    },
+    {
+      id: "expenses",
+      label: "Expenses",
+      available: ADMIN_FEATURE_FLAGS.expensesLive,
+      detail: "Platform ledger; P&L still financeLive-gated",
     },
     {
       id: "marketplace",

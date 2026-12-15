@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch C) |
-| HEAD | post–Batch C (after Batch B `08433e6`) |
+| Audit date | 2026-12-15 (Batch D) |
+| HEAD | post–Batch D (after Batch C `a54bf8c`) |
 | Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
@@ -15,7 +15,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation + local DR** | Batch 8 + A/B/C |
+| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses + local DR** | Batch 8 + A/B/C/D |
 | Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
@@ -54,6 +54,9 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Support tickets | SCRUM-129 | migration `20261215180000`, Help + `/admin/support`; `supportTicketsLive=true` | local | `locally_verified` (Batch A/C) | Cloud push |
 | Notifications | SCRUM-102 | `app_notifications` + mark-read | local | `locally_verified` (Batch A) | Cloud push |
 | Verification / moderation queues | SCRUM-107+ | `20261215190000` RPCs; `/admin/verification` + `/admin/moderation` | local | `locally_verified` (Batch C) | Cloud push; not marketplaceLive |
+| CMS draft/publish | SCRUM-130 | `20261215200000`; `/admin/cms`; public published-only blog | local | `locally_verified` (Batch D) | Cloud push; editorial |
+| Coupons catalog | SCRUM-118 | `billing_coupons` + redeem RPC; `/admin/coupons`; `couponsLive` | local | `locally_verified` (Batch D) | Checkout needs billingLive |
+| Expenses ledger | SCRUM-126 | `platform_expenses`; `/admin/expenses`; `expensesLive` | local | `locally_verified` (Batch D) | P&L still financeLive |
 | Razorpay sandbox smoke | SCRUM-191 | `pnpm smoke:razorpay-sandbox` | local | `externally_blocked` | Test keys absent (exit 2) |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |
 | Performance | SCRUM-283 | docs + local builds | local | `partial` | Prod RUM/Lighthouse |
@@ -65,7 +68,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Local Supabase (`sg docker` / `npx supabase`) | Available | `pnpm seed:local`; migrations through `20261215190000`; `pnpm dr:local` |
+| Local Supabase (`sg docker` / `npx supabase`) | Available | `pnpm seed:local`; migrations through `20261215200000`; `pnpm dr:local` |
 | Cloud Supabase link/push | Blocked | Human |
 | DNS / custom domains | Blocked | `docs/DOMAINS.md` |
 | SSL/TLS | Blocked | Host termination expected |

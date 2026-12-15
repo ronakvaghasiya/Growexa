@@ -15,6 +15,9 @@ const serverSchema = clientSchema.extend({
   NODE_ENV: z.enum(["development", "test", "production"]).optional(),
   CONTACT_WEBHOOK_URL: z.string().url().optional(),
   CONTACT_STORAGE_PATH: z.string().min(1).optional(),
+  /** Optional — when set, public blog can list published CMS documents. */
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
 });
 
 export function websiteClientEnv(source?: Record<string, string | undefined>) {

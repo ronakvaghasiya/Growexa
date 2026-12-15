@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { blogArticles } from "../content/blog";
+import { listPublishedBlogArticles } from "../lib/cms-blog";
 import { absoluteUrl } from "../lib/seo";
 import { publicRoutes } from "../lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const routes: MetadataRoute.Sitemap = publicRoutes.map((path) => ({
     url: absoluteUrl(path),
@@ -12,7 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: path === "/" ? 1 : 0.7,
   }));
 
-  for (const article of blogArticles) {
+  const articles = await listPublishedBlogArticles();
+  for (const article of articles) {
     routes.push({
       url: absoluteUrl(`/blog/${article.slug}`),
       lastModified: new Date(article.publishedAt),
