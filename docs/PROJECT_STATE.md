@@ -4,7 +4,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Product adoption batch (2026-12-15):** Role-aware welcome, multi-step onboarding wizard, Driver.js spotlight tours (dashboard + admin), Getting Started checklist from real actions, Help Centre (search/docs/tutorials/What’s New/templates/AI help/feedback), honest support Unavailable, Super Admin activation tracking. Package `@growexa/adoption`; migration `20261215170000_product_adoption.sql`. Library note: `docs/ADOPTION_TOUR_LIBRARY.md` (Driver.js over Joyride). No Meta/Razorpay/marketplace/`billingLive` flips.
+- **Final-product audits (2026-12-15):** `docs/PRODUCT_GAP_AUDIT.md` + `docs/PRODUCTION_READINESS_AUDIT.md` refreshed against SCRUM-5…24 / 280 tasks / SCRUM-32 / SCRUM-56. Local verified ACs **~41%**; code-complete incl. gated shells **~62%**; production verified **~0%**. **NOT production-ready.** Board Done ≠ implemented (notably SCRUM-102 notifications, SCRUM-129 support, SCRUM-227 Gujarat). Next: Batch A — real support tickets + notification center.
+- **Product adoption batch (2026-12-15):** Role-aware welcome, multi-step onboarding wizard, Driver.js spotlight tours (dashboard + admin), Getting Started checklist from real actions, Help Centre (search/docs/tutorials/What’s New/templates/AI help/feedback), honest support Unavailable (pre–Batch A), Super Admin activation tracking. Package `@growexa/adoption`; migration `20261215170000_product_adoption.sql`. Library note: `docs/ADOPTION_TOUR_LIBRARY.md` (Driver.js over Joyride). No Meta/Razorpay/marketplace/`billingLive` flips.
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
 - **Homepage interactive deep pass (2026-12-02):** Full conversion homepage (18 sections) — signature hero with IG/WA/CRM play·pause·replay demos, integrations, pain/outcome, product demos, marketplace, campaigns, audience tabs, onboarding, verified proof only, pricing preview, FAQ, final CTA + dark footer. Screenshots: `docs/assets/homepage-interactive/{before,after}/`. **Pending owner visual approval** (not declared complete).
@@ -67,12 +68,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Owner visual review of homepage** (`docs/assets/homepage-interactive/after/`) + Batch 2–5 commercial shots before design signoff; then founder brand lock (Volt Lattice vs Harbor Forge)
-- **Batch 8 done (local):** `docs/RELEASE_VALIDATION.md` — 0 fails; Razorpay sandbox / staging / lasting AAL2 / cloud push still blocked
-- Founder price lock → `GROWEXA_PRICES_APPROVED`; Razorpay **test** keys in staging secrets; sandbox smoke then; cloud SMTP for invite email
-- Staging CRM/agency `db push` + auth’d Playwright against staging URLs; production CSP/SEO probe after domain
+- **Batch A (in progress):** Implement real `support_tickets` + `app_notifications` (SCRUM-129 / SCRUM-102) — FE/BE/DB + tests; wire Help Centre support tab; enable `notificationsBackend` when schema live
+- Owner visual review of homepage + commercial shots; founder brand lock (Volt Lattice vs Harbor Forge)
+- Staging secrets + cloud `db push` (adoption + Batch A migrations); Razorpay test keys then sandbox only
 - Still no Meta/marketplace/campaign/`billingLive` flips without founder+provider evidence
-- Optional OPENAI/Resend; notificationsBackend
-- Harbor Forge kill-switch stays documented until explicit brand decision
-- CSP: production keeps nonce + strict-dynamic without `unsafe-eval`; Next.js **dev** allows `unsafe-eval` via `prepareCspMiddlewareHeaders` so client hydration works locally
-- Remaining website gaps: real blog CMS/editorial; approved INR list prices; prod SEO probe after domain; owner brand lock
+- B-BACKUP-1 / B-GST-1 / B-IP-1 / B-N8N-1 human gates
+- Harbor Forge kill-switch retained until explicit brand decision
+- CSP: prod nonce + strict-dynamic; Next.js **dev** may allow `unsafe-eval` via `prepareCspMiddlewareHeaders`
