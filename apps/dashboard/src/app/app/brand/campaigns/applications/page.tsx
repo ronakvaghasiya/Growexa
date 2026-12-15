@@ -22,7 +22,7 @@ export default async function BrandCampaignApplicationsPage() {
         <GatedPanel
           title="Application review gated"
           description="Application review stays unavailable until campaign activation is approved."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : null}
       <EmptyState

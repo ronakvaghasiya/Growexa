@@ -18,7 +18,7 @@ export default async function BrandMediaPage() {
       <GatedPanel
         title={live ? "Use regional media directory" : "Regional media marketplace deferred"}
         description="Regional media booking lives under /app/brand/regional-media. Live bookings stay off until regional media is enabled."
-        badge={live ? "Redirect" : "Unavailable"}
+        badge={live ? "Redirect" : "Not live — pending provider approval"}
       />
       <Link href="/app/brand/regional-media">
         <Button variant="outline" size="sm">

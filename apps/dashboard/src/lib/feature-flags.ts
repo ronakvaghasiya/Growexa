@@ -41,19 +41,34 @@ export const FEATURE_FLAGS = {
   analyticsLive: true,
   /**
    * Creator marketplace live actions.
-   * Schema + gated UI scaffolding ship; discovery/listings/payouts stay fail-closed (Unavailable).
+   * Schema + gated UI scaffolding ship; create/apply/pay stay fail-closed until live.
    */
   marketplaceLive: false,
   /**
+   * Batch I — marketplace directory / profile / earnings **reads** (honest empties).
+   * Create / apply / settle stay on marketplaceLive.
+   */
+  marketplaceReadsLive: true,
+  /**
    * Regional media marketplace.
-   * Schema + gated UI scaffolding ship; directory/bookings/import stay fail-closed (Unavailable).
+   * Schema + gated UI scaffolding ship; bookings/import stay fail-closed until live.
    */
   regionalMediaLive: false,
   /**
+   * Batch I — regional media directory / pages **reads** (honest empties).
+   * Register / book / import stay on regionalMediaLive.
+   */
+  regionalMediaReadsLive: true,
+  /**
    * Campaign management.
-   * Schema + gated UI scaffolding ship; wizard/applications/settlements stay fail-closed (Unavailable).
+   * Schema + gated UI scaffolding ship; wizard/applications/settlements stay fail-closed until live.
    */
   campaignsLive: false,
+  /**
+   * Batch I — campaign list / timeline **reads** (honest empties).
+   * Create / invite / settle stay on campaignsLive.
+   */
+  campaignsReadsLive: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

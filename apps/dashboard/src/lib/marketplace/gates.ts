@@ -8,12 +8,16 @@ export type MarketplaceEnv = Record<string, string | undefined>;
 export type MarketplaceGateStatus = {
   /** App FEATURE_FLAGS.marketplaceLive (or env override) */
   marketplaceLiveFlag: boolean;
+  /** Batch I — directory/profile reads without claiming live marketplace */
+  marketplaceReadsFlag: boolean;
   /** Settlement / payout provider approved */
   settlementLiveAllowed: boolean;
   /** Campaign applications may mutate */
   applicationsAllowed: boolean;
-  /** Directory returns real opted-in profiles */
+  /** Live marketplace actions (publish / apply / settle claims) */
   discoveryLiveAllowed: boolean;
+  /** Schema-backed directory reads / honest empties (not create/pay) */
+  directoryReadAllowed: boolean;
   reasons: string[];
 };
 
@@ -24,10 +28,13 @@ function truthy(value: string | undefined): boolean {
 
 export function evaluateMarketplaceGates(input: {
   marketplaceLive: boolean;
+  marketplaceReads?: boolean;
   env?: MarketplaceEnv;
 }): MarketplaceGateStatus {
   const env = input.env ?? process.env;
   const marketplaceLiveFlag = input.marketplaceLive || truthy(env.GROWEXA_MARKETPLACE_LIVE);
+  const marketplaceReadsFlag =
+    Boolean(input.marketplaceReads) || truthy(env.GROWEXA_MARKETPLACE_READS_LIVE);
   const settlementLiveAllowed =
     marketplaceLiveFlag &&
     truthy(env.GROWEXA_MARKETPLACE_SETTLEMENT_LIVE) &&
@@ -35,10 +42,11 @@ export function evaluateMarketplaceGates(input: {
   const applicationsAllowed =
     marketplaceLiveFlag && truthy(env.GROWEXA_MARKETPLACE_APPLICATIONS_LIVE);
   const discoveryLiveAllowed = marketplaceLiveFlag;
+  const directoryReadAllowed = marketplaceLiveFlag || marketplaceReadsFlag;
 
   const reasons: string[] = [];
   if (!marketplaceLiveFlag) {
-    reasons.push("marketplaceLive flag off");
+    reasons.push("marketplaceLive flag off — Not live — pending provider approval");
   }
   if (!applicationsAllowed) {
     reasons.push("campaign applications gated until campaign backend + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE");
@@ -49,9 +57,11 @@ export function evaluateMarketplaceGates(input: {
 
   return {
     marketplaceLiveFlag,
+    marketplaceReadsFlag,
     settlementLiveAllowed,
     applicationsAllowed,
     discoveryLiveAllowed,
+    directoryReadAllowed,
     reasons,
   };
 }

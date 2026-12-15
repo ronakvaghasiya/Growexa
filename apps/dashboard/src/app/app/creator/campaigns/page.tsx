@@ -22,7 +22,7 @@ export default async function CreatorCampaignsPage() {
         <GatedPanel
           title="Campaign invites gated"
           description="Invitations stay unavailable until campaign activation is approved. No fabricated invites."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : null}
       <EmptyState

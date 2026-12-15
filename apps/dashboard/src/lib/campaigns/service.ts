@@ -45,6 +45,7 @@ import { validateWizardDraft, nextWizardStep } from "./wizard";
 export function getCampaignGates(): CampaignGateStatus {
   return evaluateCampaignGates({
     campaignsLive: isFeatureEnabled("campaignsLive"),
+    campaignsReads: isFeatureEnabled("campaignsReadsLive"),
   });
 }
 
@@ -53,7 +54,7 @@ function emptyList(page: number, pageSize: number, emptyReason: "gated" | "none"
 }
 
 /**
- * Campaign list — fail-closed when campaignsLive is off.
+ * Campaign list — reads when campaignsReadsLive; mutations stay on campaignsLive.
  * Empty store returns honest empty (no fabricated campaigns/metrics).
  */
 export function listCampaigns(input: {
@@ -66,7 +67,7 @@ export function listCampaigns(input: {
   const page = Math.max(1, input.page ?? 1);
   const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 20));
 
-  if (!gates.managementAllowed) {
+  if (!gates.listReadAllowed) {
     return emptyList(page, pageSize, "gated");
   }
 

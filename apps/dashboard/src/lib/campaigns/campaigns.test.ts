@@ -40,6 +40,7 @@ test("campaign gates fail closed by default", () => {
   const gates = evaluateCampaignGates({ campaignsLive: false, env: {} });
   assert.equal(gates.campaignsLiveFlag, false);
   assert.equal(gates.managementAllowed, false);
+  assert.equal(gates.listReadAllowed, false);
   assert.equal(gates.invitationsAllowed, false);
   assert.equal(gates.applicationsAllowed, false);
   assert.equal(gates.deliverablesAllowed, false);
@@ -48,14 +49,27 @@ test("campaign gates fail closed by default", () => {
   assert.ok(gates.reasons.length > 0);
 });
 
-test("listCampaigns returns gated empty without fabricating campaigns", () => {
+test("campaign reads unlock list without campaignsLive", () => {
+  const gates = evaluateCampaignGates({
+    campaignsLive: false,
+    campaignsReads: true,
+    env: {},
+  });
+  assert.equal(gates.campaignsLiveFlag, false);
+  assert.equal(gates.managementAllowed, false);
+  assert.equal(gates.listReadAllowed, true);
+});
+
+test("listCampaigns returns honest empty without fabricating campaigns", () => {
   const page = listCampaigns({
     organizationId: "22222222-2222-4222-8222-222222222222",
     campaigns: [],
   });
   assert.equal(page.total, 0);
-  assert.equal(page.emptyReason, "gated");
+  // Batch I — campaignsReadsLive unlocks reads → honest empty, not gated shell
+  assert.equal(page.emptyReason, "none");
   assert.equal(getCampaignGates().campaignsLiveFlag, false);
+  assert.equal(getCampaignGates().listReadAllowed, true);
 });
 
 test("wizard validates steps; publish requires required fields", () => {

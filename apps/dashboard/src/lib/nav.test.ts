@@ -47,52 +47,53 @@ test("creator nav excludes lead CRM", () => {
   assert.ok(ids.includes("creator-studio"));
   assert.ok(!ids.includes("leads"));
   assert.equal(nav.find((n) => n.id === "creator-studio")?.locked, false);
-  assert.equal(nav.find((n) => n.id === "creator-collabs")?.locked, true);
-  assert.equal(nav.find((n) => n.id === "creator-profile")?.locked, true);
-  assert.equal(nav.find((n) => n.id === "creator-earnings")?.locked, true);
+  // Batch I — reads unlock nav; marketplaceLive / campaignsLive still false
+  assert.equal(nav.find((n) => n.id === "creator-collabs")?.locked, false);
+  assert.equal(nav.find((n) => n.id === "creator-profile")?.locked, false);
+  assert.equal(nav.find((n) => n.id === "creator-earnings")?.locked, false);
 });
 
-test("brand marketplace nav stays locked while marketplaceLive is off", () => {
+test("brand marketplace nav unlocks via marketplaceReadsLive without marketplaceLive", () => {
   const nav = filterNavForWorkspace({
     orgType: "brand",
     orgRole: "owner",
     emailVerified: true,
   });
-  assert.equal(nav.find((n) => n.id === "brand-discover")?.locked, true);
-  assert.equal(nav.find((n) => n.id === "brand-shortlist")?.locked, true);
+  assert.equal(nav.find((n) => n.id === "brand-discover")?.locked, false);
+  assert.equal(nav.find((n) => n.id === "brand-shortlist")?.locked, false);
 });
 
-test("campaign nav stays locked while campaignsLive is off", () => {
+test("campaign nav unlocks via campaignsReadsLive without campaignsLive", () => {
   const brand = filterNavForWorkspace({
     orgType: "brand",
     orgRole: "owner",
     emailVerified: true,
   });
-  assert.equal(brand.find((n) => n.id === "brand-campaigns")?.locked, true);
+  assert.equal(brand.find((n) => n.id === "brand-campaigns")?.locked, false);
 
   const creator = filterNavForWorkspace({
     orgType: "creator",
     orgRole: "owner",
     emailVerified: true,
   });
-  assert.equal(creator.find((n) => n.id === "creator-campaigns")?.locked, true);
+  assert.equal(creator.find((n) => n.id === "creator-campaigns")?.locked, false);
 });
 
-test("regional media nav stays locked while regionalMediaLive is off", () => {
+test("regional media nav unlocks via regionalMediaReadsLive without regionalMediaLive", () => {
   const brand = filterNavForWorkspace({
     orgType: "brand",
     orgRole: "owner",
     emailVerified: true,
   });
-  assert.equal(brand.find((n) => n.id === "brand-regional-media")?.locked, true);
+  assert.equal(brand.find((n) => n.id === "brand-regional-media")?.locked, false);
 
   const agency = filterNavForWorkspace({
     orgType: "agency",
     orgRole: "admin",
     emailVerified: true,
   });
-  assert.equal(agency.find((n) => n.id === "agency-regional-media")?.locked, true);
-  assert.equal(agency.find((n) => n.id === "media-owner")?.locked, true);
+  assert.equal(agency.find((n) => n.id === "agency-regional-media")?.locked, false);
+  assert.equal(agency.find((n) => n.id === "media-owner")?.locked, false);
 });
 
 test("brand cannot access creator routes", () => {

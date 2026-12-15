@@ -24,7 +24,7 @@ export default async function BrandCampaignTimelinePage() {
         <GatedPanel
           title="Timeline gated"
           description="Event schema ships; live feed stays empty until campaign activation."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : null}
       <EmptyState

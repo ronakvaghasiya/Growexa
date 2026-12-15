@@ -23,7 +23,7 @@ export default async function CreatorMediaKitPage() {
         <GatedPanel
           title="Media kit gated"
           description="Share links and public kits stay off until marketplace activation. Self-reported metrics stay labeled — never shown as verified."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : (
         <EmptyState

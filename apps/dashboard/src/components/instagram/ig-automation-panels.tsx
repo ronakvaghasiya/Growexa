@@ -40,7 +40,7 @@ export function IgGateBanner({ gates }: { gates: MetaGateStatus }) {
     <div className="space-y-2 border-y border-border py-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={gates.liveSendAllowed ? "success" : "warning"}>
-          {gates.liveSendAllowed ? "Live send unlocked" : "Meta gated"}
+          {gates.liveSendAllowed ? "Live send unlocked" : "Not live — pending provider approval"}
         </Badge>
         <Badge variant="muted">
           App Review: {gates.reviewApproved ? "approved" : "pending"}

@@ -8,8 +8,12 @@ export type CampaignEnv = Record<string, string | undefined>;
 export type CampaignGateStatus = {
   /** App FEATURE_FLAGS.campaignsLive (or env override) */
   campaignsLiveFlag: boolean;
+  /** Batch I — list/timeline reads without claiming live campaigns */
+  campaignsReadsFlag: boolean;
   /** Draft / wizard / brief / list mutations */
   managementAllowed: boolean;
+  /** Schema-backed list reads / honest empties */
+  listReadAllowed: boolean;
   /** Creator invitations */
   invitationsAllowed: boolean;
   /** Application review mutations */
@@ -30,11 +34,15 @@ function truthy(value: string | undefined): boolean {
 
 export function evaluateCampaignGates(input: {
   campaignsLive: boolean;
+  campaignsReads?: boolean;
   env?: CampaignEnv;
 }): CampaignGateStatus {
   const env = input.env ?? process.env;
   const campaignsLiveFlag = input.campaignsLive || truthy(env.GROWEXA_CAMPAIGNS_LIVE);
+  const campaignsReadsFlag =
+    Boolean(input.campaignsReads) || truthy(env.GROWEXA_CAMPAIGNS_READS_LIVE);
   const managementAllowed = campaignsLiveFlag;
+  const listReadAllowed = campaignsLiveFlag || campaignsReadsFlag;
   const invitationsAllowed =
     campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_INVITATIONS_LIVE);
   const applicationsAllowed =
@@ -50,7 +58,7 @@ export function evaluateCampaignGates(input: {
 
   const reasons: string[] = [];
   if (!campaignsLiveFlag) {
-    reasons.push("campaignsLive flag off");
+    reasons.push("campaignsLive flag off — Not live — pending provider approval");
   }
   if (!invitationsAllowed) {
     reasons.push("invitations gated until GROWEXA_CAMPAIGN_INVITATIONS_LIVE");
@@ -70,7 +78,9 @@ export function evaluateCampaignGates(input: {
 
   return {
     campaignsLiveFlag,
+    campaignsReadsFlag,
     managementAllowed,
+    listReadAllowed,
     invitationsAllowed,
     applicationsAllowed,
     deliverablesAllowed,

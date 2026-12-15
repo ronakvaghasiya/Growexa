@@ -23,9 +23,9 @@ export default async function CreatorCollabsPage() {
 
       {!live || !gates.applicationsAllowed ? (
         <GatedPanel
-          title="Applications unavailable"
-          description="Collaborations stay unavailable until marketplace activation is approved. No fabricated opportunities."
-          badge="Marketplace unavailable"
+          title="Applications not live"
+          description="Collaborations stay gated until marketplaceLive + applications approval. No fabricated opportunities."
+          badge="Not live — pending provider approval"
         />
       ) : (
         <EmptyState

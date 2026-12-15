@@ -33,11 +33,12 @@ import type {
 export function getMarketplaceGates(): MarketplaceGateStatus {
   return evaluateMarketplaceGates({
     marketplaceLive: isFeatureEnabled("marketplaceLive"),
+    marketplaceReads: isFeatureEnabled("marketplaceReadsLive"),
   });
 }
 
 /**
- * Discovery directory — fail-closed when marketplaceLive is off.
+ * Discovery directory — reads when marketplaceReadsLive; mutations stay on marketplaceLive.
  * Empty store returns honest empty (no fabricated creators).
  */
 export function discoverCreators(input: {
@@ -48,7 +49,7 @@ export function discoverCreators(input: {
   const parsed = parseDiscoveryFilters(input.filters);
   if (!parsed.ok) return { error: parsed.error };
 
-  if (!gates.discoveryLiveAllowed) {
+  if (!gates.directoryReadAllowed) {
     return emptyDiscovery(parsed.filters, "gated");
   }
 

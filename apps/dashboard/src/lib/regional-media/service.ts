@@ -41,11 +41,12 @@ import type {
 export function getRegionalMediaGates(): RegionalMediaGateStatus {
   return evaluateRegionalMediaGates({
     regionalMediaLive: isFeatureEnabled("regionalMediaLive"),
+    regionalMediaReads: isFeatureEnabled("regionalMediaReadsLive"),
   });
 }
 
 /**
- * Directory — fail-closed when regionalMediaLive is off.
+ * Directory — reads when regionalMediaReadsLive; mutations stay on regionalMediaLive.
  * Empty store returns honest empty (no fabricated pages).
  */
 export function discoverMediaPages(input: {
@@ -56,7 +57,7 @@ export function discoverMediaPages(input: {
   const parsed = parseDirectoryFilters(input.filters);
   if (!parsed.ok) return { error: parsed.error };
 
-  if (!gates.directoryLiveAllowed) {
+  if (!gates.directoryReadAllowed) {
     return emptyDirectory(parsed.filters.page, parsed.filters.pageSize, "gated");
   }
 

@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch H) |
-| HEAD | post–Batch H (after Batch G `d92c51d`) |
+| Audit date | 2026-12-15 (Batch I) |
+| HEAD | post–Batch I (after Batch H `aa65b4d`) |
 | Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
@@ -15,7 +15,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses/P&L/tax-planning/AI-credits/API-usage/automation-logs/refunds/billing-catalog-subs-tx/commissions-payouts-reads + local DR** | Batch 8 + A–H |
+| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses/P&L/tax-planning/AI-credits/API-usage/automation-logs/refunds/billing-catalog-subs-tx/commissions-payouts-reads/creators-campaigns-regional-reads + local DR** | Batch 8 + A–I |
 | Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
@@ -67,6 +67,10 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Transactions reads | SCRUM-120 | `/admin/transactions`; `transactionsReadLive` | local | `locally_verified` (Batch G) | `paymentsProvider` |
 | Commissions reads | SCRUM-117 | `/admin/commissions`; `commissionsReadLive` | local | `locally_verified` (Batch H) | marketplaceLive writes |
 | Payouts reads | SCRUM-122 | `/admin/payouts`; `payoutsReadLive`; estimated notes | local | `locally_verified` (Batch H) | `paymentsProvider` Razorpay |
+| Creators / marketplace reads | SCRUM-204… | `/admin/creators` + dashboard shells; `creatorsReadLive` / `marketplaceReadsLive` | local | `locally_verified` (Batch I reads) | `marketplaceLive` writes |
+| Campaigns reads | SCRUM-230… | `/admin/campaigns` + dashboard shells; `campaignsReadLive` / `campaignsReadsLive` | local | `locally_verified` (Batch I reads) | `campaignsLive` mutations |
+| Regional media reads | SCRUM-220… | `/admin/media` schema list; `regionalMediaReadLive` | local | `locally_verified` (Batch I reads) | `regionalMediaLive` / Gujarat import |
+| IG / WA honesty | SCRUM-164…189 | Gate banners + WA inbox empty; Not live — pending provider approval | local | `locally_verified` (honesty) | Meta App Review live send |
 | Razorpay sandbox smoke | SCRUM-191 | `pnpm smoke:razorpay-sandbox` | local | `externally_blocked` | Test keys absent (exit 2) |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |
 | Performance | SCRUM-283 | docs + local builds | local | `partial` | Prod RUM/Lighthouse |
@@ -127,7 +131,7 @@ Documented conceptually in `DEPLOYMENT.md` (prior deployment + DB backup). **Unv
 
 1. Approve Volt Lattice (or invoke Harbor Forge kill-switch) + visual homepage sign-off  
 2. Provision staging host + Supabase project; set GitHub Environment secrets  
-3. Run cloud `db push` (incl. adoption + Batch A–G migrations)  
+3. Run cloud `db push` (incl. adoption + Batch A–I migrations)  
 4. Razorpay **test** keys → sandbox smoke (still no live flag)  
 5. Founder + CA price lock before any live charges  
 6. Meta App Review evidence before live send  

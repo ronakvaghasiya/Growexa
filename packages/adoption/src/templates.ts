@@ -1,6 +1,12 @@
-/** Recommended automation templates — gated ones labeled when integrations are not live. */
+/** Recommended automation templates — curated docs-backed catalog; gated ones marked simulated when integrations are not live. */
 
-export type TemplateGate = "available" | "gated_meta" | "gated_n8n" | "gated_billing" | "gated_marketplace";
+export type TemplateGate =
+  | "available"
+  | "gated_meta"
+  | "gated_n8n"
+  | "gated_billing"
+  | "gated_marketplace"
+  | "simulated";
 
 export type AutomationTemplate = {
   id: string;
@@ -11,6 +17,8 @@ export type AutomationTemplate = {
   gate: TemplateGate;
   gateLabel: string | null;
 };
+
+const SIMULATED = "Simulated — Not live — pending provider approval";
 
 export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
   {
@@ -37,8 +45,17 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     description: "Template replies for Instagram — live send requires Meta App Review.",
     href: "/app/automation",
     orgTypes: ["agency", "business"],
-    gate: "gated_meta",
-    gateLabel: "Meta not live",
+    gate: "simulated",
+    gateLabel: SIMULATED,
+  },
+  {
+    id: "ig-keyword-rule",
+    title: "Instagram keyword rule",
+    description: "Docs-backed rule builder pattern — simulated until Meta App Review.",
+    href: "/app/automation",
+    orgTypes: ["agency", "business"],
+    gate: "simulated",
+    gateLabel: SIMULATED,
   },
   {
     id: "wa-inbox",
@@ -46,8 +63,26 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     description: "Cloud API inbox scaffolding — WABA + App Review required for live messaging.",
     href: "/app/automation",
     orgTypes: ["agency", "business"],
-    gate: "gated_meta",
-    gateLabel: "WhatsApp not live",
+    gate: "simulated",
+    gateLabel: SIMULATED,
+  },
+  {
+    id: "wa-template-draft",
+    title: "WhatsApp template draft",
+    description: "Curated utility template draft — send stays gated until provider approval.",
+    href: "/app/automation",
+    orgTypes: ["agency", "business"],
+    gate: "simulated",
+    gateLabel: SIMULATED,
+  },
+  {
+    id: "unified-inbox",
+    title: "Unified IG + WA inbox",
+    description: "Cross-channel inbox catalog entry — simulated; Meta live send not enabled.",
+    href: "/app/automation",
+    orgTypes: ["agency", "business"],
+    gate: "simulated",
+    gateLabel: SIMULATED,
   },
   {
     id: "n8n-webhook",
@@ -73,8 +108,8 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     description: "Creator marketplace listing — gated until marketplace is live.",
     href: "/app/creator/profile",
     orgTypes: ["creator"],
-    gate: "gated_marketplace",
-    gateLabel: "Marketplace not live",
+    gate: "simulated",
+    gateLabel: SIMULATED,
   },
   {
     id: "brand-campaign",
@@ -82,8 +117,17 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     description: "Campaign wizard — Unavailable until campaigns are live.",
     href: "/app/brand/campaigns",
     orgTypes: ["brand"],
-    gate: "gated_marketplace",
-    gateLabel: "Campaigns not live",
+    gate: "simulated",
+    gateLabel: SIMULATED,
+  },
+  {
+    id: "regional-directory",
+    title: "Regional media directory browse",
+    description: "Directory browse pattern — simulated; Gujarat invent import stays off.",
+    href: "/app/brand/regional-media",
+    orgTypes: ["brand"],
+    gate: "simulated",
+    gateLabel: SIMULATED,
   },
 ];
 
@@ -103,7 +147,7 @@ export function templatesForOrg(
       };
     }
     if (
-      (t.id === "marketplace-profile" || t.id === "brand-campaign") &&
+      (t.id === "marketplace-profile" || t.id === "brand-campaign" || t.id === "regional-directory") &&
       opts?.marketplaceLive
     ) {
       return { ...t, gate: "available" as const, gateLabel: null };

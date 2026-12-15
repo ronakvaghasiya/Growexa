@@ -7,6 +7,8 @@ import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Discover creators" };
 
+const NOT_LIVE = "Not live — pending provider approval";
+
 export default async function BrandCreatorsPage({
   searchParams,
 }: {
@@ -15,6 +17,7 @@ export default async function BrandCreatorsPage({
   await requireDashboardWorkspace("/app/brand/creators");
   const params = await searchParams;
   const live = isFeatureEnabled("marketplaceLive");
+  const reads = isFeatureEnabled("marketplaceReadsLive");
 
   const pageResult = discoverCreators({
     filters: {
@@ -41,9 +44,9 @@ export default async function BrandCreatorsPage({
 
       {!live ? (
         <GatedPanel
-          title="Creator discovery gated"
-          description="Creator discovery is unavailable. Directory stays empty until marketplace is enabled."
-          badge="Unavailable"
+          title="Creator discovery not live"
+          description="Apply / shortlist mutations stay gated. Read shell shows honest empty until marketplaceLive — no invented inventory."
+          badge={NOT_LIVE}
         />
       ) : null}
 
@@ -54,7 +57,7 @@ export default async function BrandCreatorsPage({
           placeholder="Search"
           aria-label="Search creators"
           className="rounded-md border border-border bg-transparent px-3 py-2 text-sm"
-          disabled={!live}
+          disabled={!reads}
         />
         <input
           name="region"
@@ -62,7 +65,7 @@ export default async function BrandCreatorsPage({
           placeholder="Region"
           aria-label="Filter region"
           className="rounded-md border border-border bg-transparent px-3 py-2 text-sm"
-          disabled={!live}
+          disabled={!reads}
         />
         <input
           name="platform"
@@ -70,11 +73,11 @@ export default async function BrandCreatorsPage({
           placeholder="Platform"
           aria-label="Filter platform"
           className="rounded-md border border-border bg-transparent px-3 py-2 text-sm"
-          disabled={!live}
+          disabled={!reads}
         />
         <button
           type="submit"
-          disabled={!live}
+          disabled={!reads}
           className="rounded-md bg-brand px-3 py-2 text-sm text-[#F7F6F2] disabled:opacity-50"
         >
           Filter
@@ -85,10 +88,10 @@ export default async function BrandCreatorsPage({
         title={discovery?.emptyReason === "gated" ? "Directory gated" : "No published creators"}
         description={
           discovery?.emptyReason === "gated"
-            ? "Directory stays unavailable until marketplace activation is approved."
+            ? "Directory stays unavailable until marketplace reads are enabled."
             : "Honest empty — only approved, opted-in profiles will appear. Zero results ≠ fabricated inventory."
         }
-        action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
+        action={<Badge variant="warning">{live ? "Empty" : NOT_LIVE}</Badge>}
       />
     </Stack>
   );

@@ -8,8 +8,12 @@ export type RegionalMediaEnv = Record<string, string | undefined>;
 export type RegionalMediaGateStatus = {
   /** App FEATURE_FLAGS.regionalMediaLive (or env override) */
   regionalMediaLiveFlag: boolean;
-  /** Directory returns real opted-in verified pages */
+  /** Batch I — directory/page reads without claiming live regional media */
+  regionalMediaReadsFlag: boolean;
+  /** Live directory / booking / import claims */
   directoryLiveAllowed: boolean;
+  /** Schema-backed directory reads / honest empties */
+  directoryReadAllowed: boolean;
   /** Owner registration / service mutations */
   registrationAllowed: boolean;
   /** Booking mutations */
@@ -28,12 +32,16 @@ function truthy(value: string | undefined): boolean {
 
 export function evaluateRegionalMediaGates(input: {
   regionalMediaLive: boolean;
+  regionalMediaReads?: boolean;
   env?: RegionalMediaEnv;
 }): RegionalMediaGateStatus {
   const env = input.env ?? process.env;
   const regionalMediaLiveFlag =
     input.regionalMediaLive || truthy(env.GROWEXA_REGIONAL_MEDIA_LIVE);
+  const regionalMediaReadsFlag =
+    Boolean(input.regionalMediaReads) || truthy(env.GROWEXA_REGIONAL_MEDIA_READS_LIVE);
   const directoryLiveAllowed = regionalMediaLiveFlag;
+  const directoryReadAllowed = regionalMediaLiveFlag || regionalMediaReadsFlag;
   const registrationAllowed = regionalMediaLiveFlag;
   const bookingsAllowed =
     regionalMediaLiveFlag && truthy(env.GROWEXA_REGIONAL_MEDIA_BOOKINGS_LIVE);
@@ -47,7 +55,7 @@ export function evaluateRegionalMediaGates(input: {
 
   const reasons: string[] = [];
   if (!regionalMediaLiveFlag) {
-    reasons.push("regionalMediaLive flag off");
+    reasons.push("regionalMediaLive flag off — Not live — pending provider approval");
   }
   if (!bookingsAllowed) {
     reasons.push("bookings gated until GROWEXA_REGIONAL_MEDIA_BOOKINGS_LIVE");
@@ -61,7 +69,9 @@ export function evaluateRegionalMediaGates(input: {
 
   return {
     regionalMediaLiveFlag,
+    regionalMediaReadsFlag,
     directoryLiveAllowed,
+    directoryReadAllowed,
     registrationAllowed,
     bookingsAllowed,
     importAllowed,

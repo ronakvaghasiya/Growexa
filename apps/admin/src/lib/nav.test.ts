@@ -43,7 +43,7 @@ test("commercial metrics nav is unlocked without inventing financeLive", () => {
   assert.equal(canAccessAdminPath("/admin/commercial", "finance"), true);
 });
 
-test("support + verification queues unlocked; marketplaceLive still gates creators", () => {
+test("support + verification queues unlocked; creators unlock via creatorsReadLive", () => {
   const nav = filterAdminNav("super_admin");
   const support = nav.find((n) => n.id === "support");
   const verification = nav.find((n) => n.id === "verification");
@@ -52,7 +52,7 @@ test("support + verification queues unlocked; marketplaceLive still gates creato
   assert.ok(support && !support.locked);
   assert.ok(verification && !verification.locked);
   assert.ok(moderation && !moderation.locked);
-  assert.ok(creators?.locked);
+  assert.ok(creators && !creators.locked);
 });
 
 test("Batch D cms/coupons/expenses unlocked without billingLive or financeLive", () => {
@@ -110,12 +110,23 @@ test("Batch H commissions/payouts unlocked without marketplaceLive or paymentsPr
   const nav = filterAdminNav("super_admin");
   const commissions = nav.find((n) => n.id === "commissions");
   const payouts = nav.find((n) => n.id === "payouts");
-  const creators = nav.find((n) => n.id === "creators");
   assert.ok(commissions && !commissions.locked);
   assert.ok(payouts && !payouts.locked);
-  assert.ok(creators?.locked);
   assert.equal(canAccessAdminPath("/admin/commissions", "super_admin"), true);
   assert.equal(canAccessAdminPath("/admin/payouts", "finance"), true);
+});
+
+test("Batch I creators/campaigns/regional reads unlocked without live flags", () => {
+  const nav = filterAdminNav("super_admin");
+  const creators = nav.find((n) => n.id === "creators");
+  const campaigns = nav.find((n) => n.id === "campaigns");
+  const media = nav.find((n) => n.id === "media");
+  assert.ok(creators && !creators.locked);
+  assert.ok(campaigns && !campaigns.locked);
+  assert.ok(media && !media.locked);
+  assert.equal(canAccessAdminPath("/admin/creators", "super_admin"), true);
+  assert.equal(canAccessAdminPath("/admin/campaigns", "super_admin"), true);
+  assert.equal(canAccessAdminPath("/admin/media", "super_admin"), true);
 });
 
 test("path access respects permissions", () => {

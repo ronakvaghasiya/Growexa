@@ -23,7 +23,7 @@ export default async function MediaVerificationPage() {
             ? "Evidence paths stay private — never exposed on directory DTOs."
             : "Verification submit stays off until regional media is enabled."
         }
-        badge={live ? "Empty" : "Unavailable"}
+        badge={live ? "Empty" : "Not live — pending provider approval"}
       />
     </div>
   );

@@ -54,10 +54,23 @@ test("regional media gates fail closed by default", () => {
   const gates = evaluateRegionalMediaGates({ regionalMediaLive: false, env: {} });
   assert.equal(gates.regionalMediaLiveFlag, false);
   assert.equal(gates.directoryLiveAllowed, false);
+  assert.equal(gates.directoryReadAllowed, false);
   assert.equal(gates.bookingsAllowed, false);
   assert.equal(gates.importAllowed, false);
   assert.equal(gates.paymentsAllowed, false);
   assert.ok(gates.reasons.length > 0);
+});
+
+test("regional media reads unlock directory without regionalMediaLive", () => {
+  const gates = evaluateRegionalMediaGates({
+    regionalMediaLive: false,
+    regionalMediaReads: true,
+    env: {},
+  });
+  assert.equal(gates.regionalMediaLiveFlag, false);
+  assert.equal(gates.directoryLiveAllowed, false);
+  assert.equal(gates.directoryReadAllowed, true);
+  assert.equal(gates.registrationAllowed, false);
 });
 
 test("Gujarat taxonomy: canonical IDs only; rejects invented regions", () => {

@@ -5,25 +5,30 @@ import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Media page registration" };
 
+const NOT_LIVE = "Not live — pending provider approval";
+
 export default async function MediaOwnerHomePage() {
   await requireDashboardWorkspace("/app/media");
   const live = isFeatureEnabled("regionalMediaLive");
+  const reads = isFeatureEnabled("regionalMediaReadsLive");
 
   return (
     <div className="space-y-4">
       <h1 className="font-display text-2xl font-semibold">Media pages</h1>
       <p className="text-sm text-ink-muted">
         Register regional media pages with validated handles/URLs. Unpublished until ownership
-        review; duplicates blocked.
+        review; duplicates blocked. Gujarat invent import stays off.
       </p>
       <GatedPanel
-        title={live ? "No pages registered" : "Registration gated"}
+        title={live ? "No pages registered" : "Registration not live"}
         description={
           live
             ? "Submit via /api/regional-media/register. Pages stay draft/pending_review until admin verification."
-            : "Owner registration submits stay off until regional media is enabled."
+            : reads
+              ? "Owner registration submits stay gated. Read shell shows honest empty — zero pages ≠ invented directory."
+              : "Owner registration submits stay off until regional media is enabled."
         }
-        badge={live ? "Empty" : "Unavailable"}
+        badge={live ? "Empty" : NOT_LIVE}
       />
     </div>
   );

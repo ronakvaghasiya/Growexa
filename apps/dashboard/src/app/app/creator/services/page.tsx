@@ -23,7 +23,7 @@ export default async function CreatorServicesPage() {
         <GatedPanel
           title="Service listings gated"
           description="Publish flows stay off until marketplace activation. Schema validates positive INR minor units and owner-only edits."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : (
         <EmptyState

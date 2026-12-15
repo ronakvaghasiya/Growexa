@@ -47,7 +47,7 @@ export default async function BrandRegionalMediaPage({
         <GatedPanel
           title="Regional media directory gated"
           description="Directory taxonomy and filters ship; live listings stay empty until regional media activation."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : null}
 

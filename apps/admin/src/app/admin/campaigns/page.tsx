@@ -1,12 +1,13 @@
 import { Input } from "@growexa/ui";
 import { DataTable, Pagination } from "@/components/data-table";
 import { FilterBar } from "@/components/filter-bar";
-import { InlineNotice, PageHeader } from "@/components/gated-panel";
+import { InlineNotice, GatedPanel, PageHeader } from "@/components/gated-panel";
 import { StatusChip } from "@/components/status-chip";
 import { listCampaigns, pageSize } from "@/lib/admin-data";
 import { formatIso, shortId } from "@/lib/admin-format";
 import { isAdminFeatureEnabled } from "@/lib/feature-flags";
 import { requireAdminSession } from "@/lib/session";
+import { adminSupabaseReady } from "@/lib/supabase";
 
 export default async function AdminCampaignsPage({
   searchParams,
@@ -18,8 +19,35 @@ export default async function AdminCampaignsPage({
   const q = typeof params.q === "string" ? params.q : undefined;
   const status = typeof params.status === "string" ? params.status : undefined;
   const page = Number(typeof params.page === "string" ? params.page : "1") || 1;
+  const moderationLive = isAdminFeatureEnabled("campaignModerationLive");
+  const reads = isAdminFeatureEnabled("campaignsReadLive");
+
+  if (!reads) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Campaigns" description="Campaign listing from schema." />
+        <GatedPanel
+          title="Campaigns unavailable"
+          description="Campaigns read flag is off. No invented campaigns or GMV."
+          badge="Unavailable"
+        />
+      </div>
+    );
+  }
+
+  if (!adminSupabaseReady()) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Campaigns"
+          description="Campaign listing is read-only until moderation is enabled."
+        />
+        <p className="text-sm text-ink-muted">Database unconfigured — cannot load campaigns.</p>
+      </div>
+    );
+  }
+
   const { rows, total } = await listCampaigns({ page, q, status });
-  const live = isAdminFeatureEnabled("campaignModerationLive");
 
   return (
     <div className="space-y-6">
@@ -28,9 +56,9 @@ export default async function AdminCampaignsPage({
         description="Campaign listing is read-only until moderation is enabled. Status transitions require a reason and are audited."
       />
       <InlineNotice
-        badge={live ? "Live" : "Read-only"}
-        title={live ? "Moderation enabled" : "Live moderation disabled"}
-        description="Listing campaigns from schema. Queue actions stay off until campaignModerationLive."
+        badge={moderationLive ? "Live" : "Not live — pending provider approval"}
+        title={moderationLive ? "Moderation enabled" : "Reads only — live moderation gated"}
+        description="Listing campaigns from schema. Queue actions stay off until campaignModerationLive. Empty = 0 campaigns — never invent spend."
       />
       <FilterBar
         submitLabel="Search"
@@ -65,7 +93,7 @@ export default async function AdminCampaignsPage({
           org: <span className="font-mono text-xs">{shortId(row.organization_id)}</span>,
           created: formatIso(row.created_at),
         }))}
-        empty="No campaigns (or database unconfigured)."
+        empty="No campaigns (honest empty — or database unconfigured)."
       />
       <Pagination
         page={page}

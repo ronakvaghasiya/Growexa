@@ -107,10 +107,37 @@ export default async function AdminOverviewPage() {
       detail: "Platform ledger; feeds P&L opex lines",
     },
     {
+      id: "creators",
+      label: "Creators reads",
+      available: ADMIN_FEATURE_FLAGS.creatorsReadLive,
+      statusLabel: ADMIN_FEATURE_FLAGS.marketplaceLive
+        ? "Ready"
+        : "Reads only — Not live — pending provider approval",
+      detail: "creators table reads; marketplaceLive still off",
+    },
+    {
+      id: "campaigns",
+      label: "Campaigns reads",
+      available: ADMIN_FEATURE_FLAGS.campaignsReadLive,
+      statusLabel: ADMIN_FEATURE_FLAGS.campaignModerationLive
+        ? "Ready"
+        : "Reads only — Not live — pending provider approval",
+      detail: "campaigns table reads; moderation/live still off",
+    },
+    {
+      id: "regional",
+      label: "Regional media reads",
+      available: ADMIN_FEATURE_FLAGS.regionalMediaReadLive,
+      statusLabel: ADMIN_FEATURE_FLAGS.regionalMediaLive
+        ? "Ready"
+        : "Reads only — Not live — pending provider approval",
+      detail: "regional_media_pages reads; import/live still off",
+    },
+    {
       id: "marketplace",
-      label: "Marketplace",
+      label: "Marketplace live",
       available: ADMIN_FEATURE_FLAGS.marketplaceLive,
-      detail: "Gated until founder approval",
+      detail: "Live marketplace stays Not live — pending provider approval",
     },
   ];
 

@@ -50,7 +50,7 @@ export function WaGateBanner({ gates }: { gates: WaGateStatus }) {
     <div className="space-y-2 border-y border-border py-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={gates.liveSendAllowed ? "success" : "warning"}>
-          {gates.liveSendAllowed ? "Live send unlocked" : "WhatsApp gated"}
+          {gates.liveSendAllowed ? "Live send unlocked" : "Not live — pending provider approval"}
         </Badge>
         <Badge variant="muted">
           App Review: {gates.reviewApproved ? "approved" : "pending"}
@@ -123,7 +123,8 @@ export function WaInboxPanel({ conversations }: { conversations: ConversationRow
     return (
       <EmptyState
         title="No WhatsApp conversations"
-        description="Inbound webhooks populate tenant-scoped inbox rows after signature verification."
+        description="Unified IG+WA inbox stays Not live — pending provider approval. Inbound webhooks populate tenant-scoped rows after signature verification — honest empty ≠ fabricated threads."
+        action={<Badge variant="warning">Not live — pending provider approval</Badge>}
       />
     );
   }

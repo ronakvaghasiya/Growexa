@@ -12,8 +12,11 @@ test("commercial live flags stay off except Lead CRM, agency clients, AI Studio,
   assert.equal(isFeatureEnabled("whatsappAutomationLive"), true);
   assert.equal(isFeatureEnabled("analyticsLive"), true);
   assert.equal(isFeatureEnabled("marketplaceLive"), false);
+  assert.equal(isFeatureEnabled("marketplaceReadsLive"), true);
   assert.equal(isFeatureEnabled("regionalMediaLive"), false);
+  assert.equal(isFeatureEnabled("regionalMediaReadsLive"), true);
   assert.equal(isFeatureEnabled("campaignsLive"), false);
+  assert.equal(isFeatureEnabled("campaignsReadsLive"), true);
   assert.equal(isFeatureEnabled("notificationsBackend"), true);
   assert.equal(isFeatureEnabled("leadCrmLive"), true);
   assert.equal(isFeatureEnabled("agencyClientsLive"), true);

@@ -22,7 +22,7 @@ export default async function BrandCampaignDeliverablesPage() {
         <GatedPanel
           title="Deliverables gated"
           description="Deliverable tracking stays unavailable until campaign activation is approved."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : null}
       <EmptyState

@@ -19,7 +19,7 @@ export default async function BrandRegionalMediaSelectionPage() {
         <GatedPanel
           title="Selection drafts gated"
           description="Bulk selection mutations stay off until regional media is enabled."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : (
         <GatedPanel

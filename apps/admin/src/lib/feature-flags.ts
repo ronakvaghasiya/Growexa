@@ -4,6 +4,21 @@
  */
 export const ADMIN_FEATURE_FLAGS = {
   marketplaceLive: false,
+  /**
+   * Batch I — creators table reads (directory list).
+   * Moderation writes / marketplace live stay on marketplaceLive.
+   */
+  creatorsReadLive: true,
+  /**
+   * Batch I — campaigns table reads (listing + filters).
+   * Status transitions stay on campaignModerationLive.
+   */
+  campaignsReadLive: true,
+  /**
+   * Batch I — regional_media_pages reads.
+   * Import / ownership mutations stay on regionalMediaLive.
+   */
+  regionalMediaReadLive: true,
   billingLive: false,
   /**
    * Batch G — plans/pricing/subscription table reads (draft vs prices_approved).

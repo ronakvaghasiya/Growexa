@@ -350,6 +350,45 @@ export async function listCampaigns(opts: {
   };
 }
 
+export type RegionalMediaPageRow = {
+  id: string;
+  organization_id: string;
+  display_name: string;
+  handle: string;
+  platform: string;
+  status: string;
+  ownership_verified: boolean;
+  created_at: string;
+};
+
+/** Batch I — schema reads for regional_media_pages (not import / invent). */
+export async function listRegionalMediaPages(opts: {
+  page?: number;
+  q?: string;
+  status?: string;
+}): Promise<{ rows: RegionalMediaPageRow[]; total: number }> {
+  if (!adminSupabaseReady()) return { rows: [], total: 0 };
+  const supabase = await createAdminSupabase();
+  const page = Math.max(1, opts.page ?? 1);
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+  let query = supabase
+    .from("regional_media_pages")
+    .select(
+      "id, organization_id, display_name, handle, platform, status, ownership_verified, created_at",
+      { count: "exact" },
+    )
+    .order("created_at", { ascending: false })
+    .range(from, to);
+  if (opts.q) {
+    query = query.or(`display_name.ilike.%${opts.q}%,handle.ilike.%${opts.q}%`);
+  }
+  if (opts.status) query = query.eq("status", opts.status);
+  const { data, count, error } = await query;
+  if (error) return { rows: [], total: 0 };
+  return { rows: (data ?? []) as RegionalMediaPageRow[], total: count ?? 0 };
+}
+
 export type AiCreditAccountRow = {
   organization_id: string;
   balance: number;

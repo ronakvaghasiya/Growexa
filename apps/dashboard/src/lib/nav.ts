@@ -205,7 +205,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     section: "growth",
     permission: "org:manage",
     orgTypes: AGENCY_BUSINESS,
-    feature: "regionalMediaLive",
+    feature: "regionalMediaReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -214,7 +214,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/media",
     section: "growth",
     orgTypes: AGENCY_BUSINESS,
-    feature: "regionalMediaLive",
+    feature: "regionalMediaReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -240,7 +240,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/creator/profile",
     section: "creator",
     orgTypes: ["creator"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -249,7 +249,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/creator/services",
     section: "creator",
     orgTypes: ["creator"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -258,7 +258,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/creator/media-kit",
     section: "creator",
     orgTypes: ["creator"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -267,7 +267,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/creator/earnings",
     section: "creator",
     orgTypes: ["creator"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -276,7 +276,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/creator/collabs",
     section: "creator",
     orgTypes: ["creator"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -285,7 +285,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/creator/campaigns",
     section: "creator",
     orgTypes: ["creator"],
-    feature: "campaignsLive",
+    feature: "campaignsReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -319,7 +319,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/brand/campaigns",
     section: "brand",
     orgTypes: ["brand"],
-    feature: "campaignsLive",
+    feature: "campaignsReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -328,7 +328,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/brand/creators",
     section: "brand",
     orgTypes: ["brand"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -337,7 +337,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/brand/shortlist",
     section: "brand",
     orgTypes: ["brand"],
-    feature: "marketplaceLive",
+    feature: "marketplaceReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -346,7 +346,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/brand/regional-media",
     section: "brand",
     orgTypes: ["brand"],
-    feature: "regionalMediaLive",
+    feature: "regionalMediaReadsLive",
     gatedWhenDisabled: true,
   },
   {
@@ -355,7 +355,7 @@ export const DASHBOARD_NAV: NavItem[] = [
     href: "/app/brand/media",
     section: "brand",
     orgTypes: ["brand"],
-    feature: "regionalMediaLive",
+    feature: "regionalMediaReadsLive",
     gatedWhenDisabled: true,
   },
   {

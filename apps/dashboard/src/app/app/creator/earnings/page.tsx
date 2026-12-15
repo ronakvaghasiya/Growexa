@@ -21,9 +21,9 @@ export default async function CreatorEarningsPage() {
 
       {snapshot.gated ? (
         <GatedPanel
-          title="Payouts gated"
-          description="Settlements stay unavailable until marketplace and payment provider activation. Ledger is empty by design."
-          badge="Settlement gated"
+          title="Payouts not live"
+          description="Settlements stay gated until marketplaceLive + payment provider. Ledger is empty by design — ₹0 honest."
+          badge="Not live — pending provider approval"
         />
       ) : null}
 

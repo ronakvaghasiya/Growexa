@@ -32,7 +32,7 @@ export default async function BrandCampaignWizardPage() {
         <GatedPanel
           title="Wizard gated"
           description="Draft steps are scaffolded; mutations stay off until campaign activation."
-          badge="Unavailable"
+          badge="Not live — pending provider approval"
         />
       ) : null}
 
