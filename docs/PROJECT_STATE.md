@@ -4,8 +4,9 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Batch A (2026-12-15):** Real support tickets + in-app notifications — migration `20261215180000_support_and_notifications.sql`; Help Centre submit/thread; admin `/admin/support` queue + detail (assign/status/customer reply/internal notes); `notificationsBackend=true` with `app_notifications` RLS + mark-read RPC. Audits: `PRODUCT_GAP_AUDIT.md` / `PRODUCTION_READINESS_AUDIT.md`. No Meta/Razorpay/marketplace/`billingLive` flips.
-- **Final-product audits (2026-12-15):** Local verified ACs **~41%** (pre–Batch A); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked.
+- **Batch B (2026-12-15):** Local DR dump→scratch restore (`pnpm dr:local` / `scripts/dr-local-dump-restore.mjs`); evidence docs `DISASTER_RECOVERY.md` + `BACKUP_RECOVERY.md` drill row; CI/release checklist hardened in `RELEASE_VALIDATION.md`. Local verified **~43%**; production **~0%**. **NOT production-ready.** Cloud B-BACKUP-1 still open. No Meta/Razorpay/marketplace/`billingLive` flips; dumps never committed (`.local/` gitignored).
+- **Batch A (2026-12-15):** Real support tickets + in-app notifications — migration `20261215180000_support_and_notifications.sql`; Help Centre submit/thread; admin `/admin/support` queue + detail; `notificationsBackend=true`. Audits updated.
+- **Final-product audits (2026-12-15):** Local verified ACs **~43%** (post–Batch B); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked.
 - **Product adoption batch (2026-12-15):** Welcome/tours/checklist/Help Centre/`@growexa/adoption`; migration `20261215170000`. Library: `docs/ADOPTION_TOUR_LIBRARY.md`.
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
@@ -69,10 +70,11 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Batch A shipped (local):** support tickets + notifications — verify migration + seeded E2E; Jira evidence comments for SCRUM-102/129
+- **Batch B shipped (local):** SCRUM-266 local schema DR drill + CI/docs checklist — cloud B-BACKUP-1 still owner-gated
+- **Batch C:** Staging smoke after secrets; Razorpay sandbox after test keys; optional schema-ready admin writes (no provider key flips)
 - Owner visual review of homepage + commercial shots; founder brand lock (Volt Lattice vs Harbor Forge)
 - Staging secrets + cloud `db push` (adoption + Batch A migrations); Razorpay test keys then sandbox only
 - Still no Meta/marketplace/campaign/`billingLive` flips without founder+provider evidence
-- B-BACKUP-1 / B-GST-1 / B-IP-1 / B-N8N-1 human gates
+- B-BACKUP-1 **cloud** / B-GST-1 / B-IP-1 / B-N8N-1 human gates
 - Harbor Forge kill-switch retained until explicit brand decision
 - CSP: prod nonce + strict-dynamic; Next.js **dev** may allow `unsafe-eval` via `prepareCspMiddlewareHeaders`

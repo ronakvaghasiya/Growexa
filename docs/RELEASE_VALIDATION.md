@@ -205,3 +205,56 @@ None — no release-blocking defects found this run.
 - Local Docker Supabase + Playwright (2026-12-02)
 - `docs/INTEGRATION_VERIFICATION.md`, `docs/PROVIDER_APPROVALS.md`, `docs/PROJECT_STATE.md`
 - HEAD baseline `35239af`
+
+---
+
+## Batch B addendum (2026-12-15) — CI / DR / release checklist
+
+**NOT production-ready.** Prod verified remains ~0% until staging/prod smoke.
+
+### CI quality paths (`.github/workflows/ci.yml`)
+
+| Gate | Command / job | Notes |
+| --- | --- | --- |
+| Install | `pnpm install --frozen-lockfile` | pnpm 9.15 · Node 20 |
+| Lint | `pnpm lint` | turbo |
+| Typecheck | `pnpm typecheck` | turbo |
+| Unit / package tests | `pnpm test` | turbo |
+| Build | `pnpm build` | all workspace packages/apps |
+| Website E2E | `e2e-website` job → Playwright `website-chromium` | after quality |
+| Staging deploy | `deploy-staging` | fail-closed unless `STAGING_DEPLOY_ENABLED=true` + secrets |
+| Production deploy | `deploy-production` | fail-closed + Environment approval |
+
+Local mirrors (run before claiming a green local release):
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test
+pnpm --filter @growexa/website build
+pnpm --filter @growexa/dashboard build
+pnpm --filter @growexa/admin build
+pnpm test:smoke          # or: pnpm --filter @growexa/e2e exec playwright test --grep @smoke …
+E2E_SUPABASE_READY=1 pnpm test:e2e   # seeded suites need local Supabase
+pnpm dr:local            # SCRUM-266 local schema dump→restore (see docs/DISASTER_RECOVERY.md)
+```
+
+### Release checklist (harden before staging claim)
+
+| # | Check | Owner | Status |
+| --- | --- | --- | --- |
+| 1 | CI green on `main` (quality + website e2e) | Eng | Confirm on push |
+| 2 | Local Batch 8 matrix still green after schema changes | Eng | Batch 8 baseline |
+| 3 | Local DR `pnpm dr:local` pass; dumps **not** in git | Eng | **Batch B pass** |
+| 4 | Cloud `db push` (adoption + support/notifications migrations) | Owner | blocked |
+| 5 | Staging smoke `SMOKE_BASE_URL` / `pnpm test:smoke` | Owner | blocked |
+| 6 | No Meta/Razorpay/marketplace/`billingLive` flips without evidence | Eng/Owner | enforced |
+| 7 | B-BACKUP-1 cloud scratch restore | Owner | blocked |
+| 8 | Founder brand + price lock | Owner | blocked |
+
+### Batch B DR evidence summary
+
+| Field | Value |
+| --- | --- |
+| Command | `pnpm dr:local` |
+| Result | **pass** — 113 public tables restored; 113 RLS; sample tables incl. support/notifications |
+| Evidence file | `.local/dr-dumps/LAST_DRILL.json` (gitignored) |
+| Docs | `docs/DISASTER_RECOVERY.md`, `docs/BACKUP_RECOVERY.md` |

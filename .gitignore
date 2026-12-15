@@ -172,6 +172,11 @@ infra/n8n/.env
 supabase/.branches
 supabase/.temp
 
+# Local DR dumps / drill evidence (may contain PII if misconfigured — never commit)
+.local/
+*.sql.dump
+dr-dumps/
+
 # Local enquiry store (website contact form)
 apps/website/.data/
 

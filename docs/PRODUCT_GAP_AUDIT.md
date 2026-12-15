@@ -4,7 +4,7 @@
 | --- | --- |
 | Audit date | 2026-12-15 |
 | Jira | growexa.atlassian.net · project `SCRUM` · cloudId `3fcc6dfd-104f-47d3-b8b6-27999dfb87e1` |
-| Source HEAD | Batch A support/notifications (post-`5954fdd` adoption) · audits at `4046190` |
+| Source HEAD | Batch B local DR + CI/docs (post–Batch A `03213b1` · audits `4046190`) |
 | Coverage | **20/20 epics** (SCRUM-5…24) · **280 tasks** (SCRUM-25…304) |
 | Method | JQL of epics + non-Done tasks; SCRUM-32 / SCRUM-56 release-gate text; source comparison across `apps/*`, `packages/*`, `supabase/migrations`, `e2e/`, `docs/` |
 | Rule | **Jira Done ≠ production-ready.** Evidence only. No duplicate tickets/sprints. |
@@ -23,8 +23,8 @@ Board shows **265/280 Done**, **15 In Progress** — many Done tickets are **gat
 
 | Scope | Formula | Result |
 | --- | --- | --- |
-| **Local verified** | Tasks with FE/BE/DB (or docs-only ACs met) + tests/evidence for the *intended local path*, including honest fail-closed gates | **~42%** (~117/280) after Batch A (SCRUM-102/129) |
-| **Local code-complete incl. gated shells** | Local verified + scaffold/UI/schema with fail-closed honesty (live provider ACs still unmet) | **~63%** (~176/280) |
+| **Local verified** | Tasks with FE/BE/DB (or docs-only ACs met) + tests/evidence for the *intended local path*, including honest fail-closed gates | **~43%** (~118/280) after Batch B (SCRUM-266 local drill + Batch A 102/129) |
+| **Local code-complete incl. gated shells** | Local verified + scaffold/UI/schema with fail-closed honesty (live provider ACs still unmet) | **~63%** (~177/280) |
 | **Production verified** | Staging/prod deploy + live provider + DNS/SSL + monitored smoke with evidence | **~0%** (0/280) |
 
 Methodology: numerator counts only criteria with repo evidence. Live Meta/Razorpay/marketplace/campaigns/Gujarat import/CMS publish/pilots do **not** count as verified. Fail-closed “Unavailable” panels count toward *gate* ACs only, not *live module* ACs.
@@ -68,7 +68,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | EP-04 DB & Auth | SCRUM-8 | Done | Supabase schemas, RLS, MFA admin; Google OAuth stub | `partial` / `locally_verified` core |
 | EP-05 Public Website | SCRUM-9 | Done | Full IA + interactive homepage; inquiry pricing | `partial` / `ui-provisional` |
 | EP-06 Customer Dashboard | SCRUM-10 | Done | Role shells + **adoption** (welcome/tour/checklist/help); CRM/agency strongest | `partial` → adoption `locally_verified` |
-| EP-07 Super Admin | SCRUM-11 | Done | Dense nav + MFA + activation; many finance pages gated; **support Unavailable** | `partial` |
+| EP-07 Super Admin | SCRUM-11 | Done | Dense nav + MFA + activation; many finance pages gated; **support queue shipped (Batch A)** | `partial` |
 | EP-08 AI Lead CRM | SCRUM-12 | Done | Schema + write paths + seeded E2E | `implemented` / `locally_verified` |
 | EP-09 AI Studio | SCRUM-13 | Done | Tools/credits/history; needs OPENAI | `partial` |
 | EP-10 Instagram Automation | SCRUM-14 | Done | OAuth/webhooks/rules; Meta live send blocked | `gated-shell` |
@@ -79,7 +79,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | EP-15 Campaign Management | SCRUM-19 | Done | Schema + APIs; `campaignsLive=false` | `gated-shell` |
 | EP-16 Agency Management | SCRUM-20 | Done | Clients/team/approvals/tasks/reports/branding/settings writes | `partial` → strong `locally_verified` |
 | EP-17 Analytics & Reporting | SCRUM-21 | Done | Event schema + dashboards; GA4/Meta gated | `partial` |
-| EP-18 Security & Compliance | SCRUM-22 | In Progress | CSP nonces; backup/IP/GST human gates open | `partial` |
+| EP-18 Security & Compliance | SCRUM-22 | In Progress | CSP nonces; **local DR drill pass**; IP/GST/cloud backup human gates open | `partial` |
 | EP-19 Testing & Deployment | SCRUM-23 | In Progress | Unit/E2E strong local; staging/prod open | `partial` / deploy `externally_blocked` |
 | EP-20 Marketing & Acquisition | SCRUM-24 | In Progress | Docs kit; brand lock + pilots open | `partial` / `externally_blocked` |
 
@@ -132,7 +132,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | SCRUM-92…99 | shells, ModuleStatusStrip | `partial` / `ui-provisional` | Live creator/brand modules |
 | **Adoption (SCRUM-10 mandate)** | `@growexa/adoption`, migration `20261215170000`, `/app/help`, tours, checklist | `locally_verified` | Support tickets were Unavailable at adoption ship |
 | SCRUM-100…101,104…106 | profile, switcher, theme | `partial`→`implemented` | — |
-| **SCRUM-102 Notifications** | `app_notifications` + list/mark-read; `notificationsBackend=true` (Batch A) | `locally_verified` (pending E2E this batch) | Staging push |
+| **SCRUM-102 Notifications** | `app_notifications` + list/mark-read; `notificationsBackend=true` (Batch A) | `locally_verified` | Staging/cloud push |
 | SCRUM-103 Subscription | gated billing UI | `gated-shell` | Razorpay + prices |
 
 ### EP-07 Admin — SCRUM-107…133
@@ -141,7 +141,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | --- | --- | --- | --- |
 | SCRUM-107…118,131…133 | layout, MFA, orgs/users, plans read | `partial` | Price approval; coupon schema |
 | SCRUM-119…128 finance/CMS | honest Unavailable / reads | `partial` + `gated-shell` | Ledgers, CMS publish |
-| **SCRUM-129 Support tickets** | Schema + Help submit + admin queue/detail (Batch A) | `locally_verified` (pending E2E this batch) | Staging push; lasting AAL2 for admin shots |
+| **SCRUM-129 Support tickets** | Schema + Help submit + admin queue/detail (Batch A) | `locally_verified` | Staging/cloud push; lasting AAL2 for admin shots |
 | SCRUM-130 CMS | Unavailable | `gated-shell` | Publish workflow |
 
 ### EP-08 Lead CRM — SCRUM-134…149
@@ -182,7 +182,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | IDs | Paths | Status | Missing |
 | --- | --- | --- | --- |
 | SCRUM-261…265,267…268,270,272 | `packages/security`, CSP Batch O | `partial` / CSP `locally_verified` | Style nonce; prod CSP probe |
-| **SCRUM-266 Backup** | `docs/BACKUP_RECOVERY.md` | `externally_blocked` (In Progress) | B-BACKUP-1 drill |
+| **SCRUM-266 Backup** | `docs/DISASTER_RECOVERY.md`, `pnpm dr:local` | `locally_verified` (schema) · cloud `externally_blocked` | B-BACKUP-1 cloud scratch |
 | SCRUM-269 GST | docs | `externally_blocked` | B-GST-1 CA |
 | **SCRUM-271 Employer IP** | docs | `externally_blocked` (In Progress) | B-IP-1 |
 
@@ -208,8 +208,8 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | Board claim | Source truth |
 | --- | --- |
 | EP-05…17 mostly **Done** | Scaffold + gates; live Meta/Razorpay/marketplace/campaigns **off** |
-| **SCRUM-102** Notifications **Done** | Empty stub; `notificationsBackend=false` |
-| **SCRUM-129** Support **Done** | Admin/Help **Unavailable**; no `support_tickets` table |
+| **SCRUM-102** Notifications **Done** | Batch A: real `app_notifications` + mark-read — **local verified**; cloud push open |
+| **SCRUM-129** Support **Done** | Batch A: `support_tickets` + Help/admin queue — **local verified**; cloud push open |
 | SCRUM-191 Razorpay **Done** | Code yes; live charges **blocked** |
 | SCRUM-227 Gujarat import **Done** | Authorized data source **missing** |
 | SCRUM-66 Google OAuth **Done** | Credential stub only |
@@ -223,9 +223,9 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | Batch | Focus | Notes |
 | --- | --- | --- |
 | **Audit (this)** | Gap + readiness + project state | Mandatory before heavy impl |
-| **A** | Support tickets + notification center (SCRUM-129/102) | **Shipped 2026-12-15** — migration + FE/BE; verify E2E |
-| **B** | Local DR drill script evidence; CI/docs hardening | No cloud credentials required for local drill |
-| **C+** | Staging smoke after secrets; Razorpay sandbox after keys | Externally gated |
+| **A** | Support tickets + notification center (SCRUM-129/102) | **Shipped** |
+| **B** | Local DR drill + CI/docs hardening (SCRUM-266 local) | **Shipped 2026-12-15** — cloud B-BACKUP-1 still open |
+| **C** | Staging smoke after secrets; Razorpay sandbox after keys; optional honesty/CMS if schema-ready | Externally gated |
 | **Never without approval** | Meta live, `billingLive`, marketplace/campaigns live, Gujarat scrape | Document only |
 
 ---
@@ -240,7 +240,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 6. Cloud Supabase `db push`, DNS/SSL, staging/prod secrets  
 7. Google OAuth, cloud SMTP, optional OPENAI/GA4/n8n  
 8. Authorized Gujarat media directory (SCRUM-227)  
-9. Human reviews — B-GST-1, B-N8N-1, B-IP-1, B-BACKUP-1  
+9. Human reviews — B-GST-1, B-N8N-1, B-IP-1, B-BACKUP-1 **cloud** (local DR done)  
 10. Paid pilots SCRUM-300/304 — revenue still ₹0  
 
 ---

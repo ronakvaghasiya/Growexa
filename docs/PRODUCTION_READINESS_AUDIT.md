@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 |
-| HEAD | `5954fdd` |
-| Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md` |
+| Audit date | 2026-12-15 (Batch B) |
+| HEAD | post–Batch B (after `03213b1` / audits `4046190`) |
+| Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
 Maintained per **SCRUM-56** final-product release gate: ticket/criterion → paths → test evidence → environment → status → blocker.
@@ -15,7 +15,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption** | Batch 8 local matrix green; adoption shipped |
+| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications + local DR** | Batch 8 + Batch A + Batch B `pnpm dr:local` |
 | Staging | **Not deployed** | `externally_blocked` — secrets/host |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
@@ -28,15 +28,15 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Criterion | Ticket(s) | Paths / evidence | Env | Status | Blocker |
 | --- | --- | --- | --- | --- | --- |
 | Monorepo builds (3 apps) | SCRUM-47…57, 283 | `pnpm build` sequential; Batch 8 pass | local | `locally_verified` | — |
-| CI quality gate | SCRUM-57 | `.github/workflows/ci.yml` lint/typecheck/test/build + website e2e | CI | `implemented` | Confirm green on `main` pushes |
+| CI quality gate | SCRUM-57 | `.github/workflows/ci.yml` lint/typecheck/test/build + website e2e; paths in `RELEASE_VALIDATION.md` Batch B | CI | `implemented` | Confirm green on `main` pushes |
 | Staging deploy | SCRUM-285 | CI `deploy-staging` fail-closed; `docs/DEPLOYMENT.md` | staging | `externally_blocked` | `STAGING_DEPLOY_ENABLED` + host secrets |
 | Domains & SSL | SCRUM-286 | `docs/DOMAINS.md` | prod | `externally_blocked` | Owner DNS + TLS host |
 | Production deploy | SCRUM-287 | CI `deploy-production` Environment approval | prod | `externally_blocked` | `PRODUCTION_DEPLOY_ENABLED` + written approval |
 | Production smoke | SCRUM-288 | `pnpm test:smoke` against prod URL | prod | `externally_blocked` | Prod URL |
-| Local release validation | Batch 8 | `docs/RELEASE_VALIDATION.md` — 0 fails | local | `locally_verified` | — |
+| Local release validation | Batch 8 + B | `docs/RELEASE_VALIDATION.md` — 0 fails; CI/DR checklist | local | `locally_verified` | — |
 | Health endpoints | — | `/api/health` website/dashboard/admin | local | `locally_verified` | Staging/prod URLs |
 | Monitoring & alerts | SCRUM-284 | `packages/observability`, `docs/MONITORING.md` | — | `partial` | Hosted APM/alerting wiring |
-| Backups & DR | SCRUM-266 | `docs/BACKUP_RECOVERY.md` | — | `externally_blocked` | B-BACKUP-1 restore drill |
+| Backups & DR | SCRUM-266 | `docs/DISASTER_RECOVERY.md`, `BACKUP_RECOVERY.md`, `pnpm dr:local` | local | `locally_verified` (schema) · cloud `externally_blocked` | B-BACKUP-1 cloud scratch |
 | Rollback plan | SCRUM-287 | Documented in DEPLOYMENT | — | `docs-complete` | Untested on real host |
 | CSP / security headers | SCRUM-265 | Batch O nonces; Batch 8 `next start` probe | local | `locally_verified` | Prod CSP probe after domain |
 | Secrets hygiene | SCRUM-263 | No secrets in git; env examples | all | `implemented` | Human secret store |
@@ -63,14 +63,14 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Local Supabase (`sg docker` / `npx supabase`) | Available | `pnpm seed:local`; migrations through `20261215170000` |
+| Local Supabase (`sg docker` / `npx supabase`) | Available | `pnpm seed:local`; migrations through `20261215180000`; `pnpm dr:local` |
 | Cloud Supabase link/push | Blocked | Human |
 | DNS / custom domains | Blocked | `docs/DOMAINS.md` |
 | SSL/TLS | Blocked | Host termination expected |
 | Staging environment | Scaffold CI only | No invented deploy |
 | Production environment | Scaffold CI only | Approval gate |
 | Monitoring / on-call | Docs only | No live alert channel evidenced |
-| Backups | Docs only | No drill row filled |
+| Backups | Local schema drill pass | Cloud B-BACKUP-1 still open; dumps gitignored |
 | CDN / edge | Not configured | Host TBD |
 | Log aggregation | Partial (observability pkg) | No hosted sink evidenced |
 
@@ -81,7 +81,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | ID | Severity | Item | Mitigation |
 | --- | --- | --- | --- |
 | S1 | Critical (if claiming live) | Live Meta/Razorpay without approvals | Keep fail-closed — **do not flip** |
-| S2 | High | No production backup drill | Run B-BACKUP-1 before prod data |
+| S2 | High | No **cloud/prod** backup drill | Local `pnpm dr:local` pass; still run B-BACKUP-1 cloud before prod data |
 | S3 | High | No staging auth’d E2E | Provision staging + smoke |
 | S4 | Medium | Style CSP still allows `unsafe-inline` styles | Track; script nonce OK |
 | S5 | Medium | Google OAuth stub | Honest error until client IDs |
@@ -116,7 +116,7 @@ Documented conceptually in `DEPLOYMENT.md` (prior deployment + DB backup). **Unv
 4. Razorpay **test** keys → sandbox smoke (still no live flag)  
 5. Founder + CA price lock before any live charges  
 6. Meta App Review evidence before live send  
-7. B-BACKUP-1, B-GST-1, B-IP-1, B-N8N-1  
+7. B-BACKUP-1 **cloud** scratch restore (local schema drill done), B-GST-1, B-IP-1, B-N8N-1  
 8. Authorized Gujarat dataset or keep import blocked  
 9. Paid pilot acquisition (Sprint 17 interim) — no fabricated metrics  
 
