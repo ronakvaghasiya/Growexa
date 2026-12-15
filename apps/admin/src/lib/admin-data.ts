@@ -438,6 +438,18 @@ export type CommissionRuleRow = {
   effective_from: string;
 };
 
+export type CommissionSnapshotRow = {
+  id: string;
+  campaign_id: string;
+  organization_id: string;
+  rule_version: number;
+  fee_bps: number;
+  base_amount_minor: number;
+  fee_minor: number;
+  currency: string;
+  created_at: string;
+};
+
 export type SettlementRow = {
   id: string;
   campaign_id: string;
@@ -445,6 +457,8 @@ export type SettlementRow = {
   amount_minor: number;
   currency: string;
   status: string;
+  provider_ref: string | null;
+  confirmed_at: string | null;
   created_at: string;
 };
 
@@ -455,6 +469,20 @@ export type EarningsLedgerRow = {
   fee_minor: number;
   currency: string;
   status: string;
+  provider_ref: string | null;
+  settled_at: string | null;
+  created_at: string;
+};
+
+export type SettlementNoteRow = {
+  id: string;
+  organization_id: string | null;
+  earnings_ledger_id: string | null;
+  campaign_settlement_id: string | null;
+  kind: string;
+  note: string;
+  amount_minor: number | null;
+  currency: string;
   created_at: string;
 };
 
@@ -634,37 +662,83 @@ export function listBillingRefunds(
   );
 }
 
-export function listCommissionRules(opts: { page?: number } = {}) {
+export function listCommissionRules(
+  opts: { page?: number; organizationId?: string; active?: string; name?: string } = {},
+) {
   return pagedSelect<CommissionRuleRow>(
     "campaign_commission_rules",
     "id, organization_id, name, fee_bps, version, active, effective_from",
     {
       page: opts.page,
       order: { column: "version", ascending: false },
+      eq: {
+        organization_id: opts.organizationId,
+        active: parseOptionalBool(opts.active),
+      },
+      ilike: { column: "name", value: opts.name },
     },
   );
 }
 
-export function listCampaignSettlements(opts: { page?: number; status?: string } = {}) {
+export function listCommissionSnapshots(
+  opts: { page?: number; organizationId?: string; campaignId?: string } = {},
+) {
+  return pagedSelect<CommissionSnapshotRow>(
+    "campaign_commission_snapshots",
+    "id, campaign_id, organization_id, rule_version, fee_bps, base_amount_minor, fee_minor, currency, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: {
+        organization_id: opts.organizationId,
+        campaign_id: opts.campaignId,
+      },
+    },
+  );
+}
+
+export function listCampaignSettlements(
+  opts: { page?: number; status?: string; organizationId?: string; campaignId?: string } = {},
+) {
   return pagedSelect<SettlementRow>(
     "campaign_settlements",
-    "id, campaign_id, organization_id, amount_minor, currency, status, created_at",
+    "id, campaign_id, organization_id, amount_minor, currency, status, provider_ref, confirmed_at, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { status: opts.status },
+      eq: {
+        status: opts.status,
+        organization_id: opts.organizationId,
+        campaign_id: opts.campaignId,
+      },
     },
   );
 }
 
-export function listMarketplaceEarnings(opts: { page?: number; status?: string } = {}) {
+export function listMarketplaceEarnings(
+  opts: { page?: number; status?: string; organizationId?: string } = {},
+) {
   return pagedSelect<EarningsLedgerRow>(
     "marketplace_earnings_ledger",
-    "id, organization_id, amount_minor, fee_minor, currency, status, created_at",
+    "id, organization_id, amount_minor, fee_minor, currency, status, provider_ref, settled_at, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { status: opts.status },
+      eq: { status: opts.status, organization_id: opts.organizationId },
+    },
+  );
+}
+
+export function listSettlementNotes(
+  opts: { page?: number; organizationId?: string; kind?: string } = {},
+) {
+  return pagedSelect<SettlementNoteRow>(
+    "platform_settlement_notes",
+    "id, organization_id, earnings_ledger_id, campaign_settlement_id, kind, note, amount_minor, currency, created_at",
+    {
+      page: opts.page,
+      order: { column: "created_at", ascending: false },
+      eq: { organization_id: opts.organizationId, kind: opts.kind },
     },
   );
 }

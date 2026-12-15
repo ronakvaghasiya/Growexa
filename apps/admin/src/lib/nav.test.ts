@@ -28,12 +28,12 @@ test("support cannot manage roles/settings", () => {
   assert.ok(nav.some((n) => n.id === "users"));
 });
 
-test("payouts stay locked without paymentsProvider; catalog reads unlocked", () => {
+test("payouts/commissions unlock via read flags without paymentsProvider/marketplaceLive", () => {
   const nav = filterAdminNav("super_admin");
   const payouts = nav.find((n) => n.id === "payouts");
   const commissions = nav.find((n) => n.id === "commissions");
-  assert.ok(payouts?.locked);
-  assert.ok(commissions?.locked);
+  assert.ok(payouts && !payouts.locked);
+  assert.ok(commissions && !commissions.locked);
 });
 
 test("commercial metrics nav is unlocked without inventing financeLive", () => {
@@ -43,16 +43,16 @@ test("commercial metrics nav is unlocked without inventing financeLive", () => {
   assert.equal(canAccessAdminPath("/admin/commercial", "finance"), true);
 });
 
-test("support + verification queues unlocked; marketplaceLive still gates creators commerce", () => {
+test("support + verification queues unlocked; marketplaceLive still gates creators", () => {
   const nav = filterAdminNav("super_admin");
   const support = nav.find((n) => n.id === "support");
   const verification = nav.find((n) => n.id === "verification");
   const moderation = nav.find((n) => n.id === "moderation");
-  const commissions = nav.find((n) => n.id === "commissions");
+  const creators = nav.find((n) => n.id === "creators");
   assert.ok(support && !support.locked);
   assert.ok(verification && !verification.locked);
   assert.ok(moderation && !moderation.locked);
-  assert.ok(commissions?.locked);
+  assert.ok(creators?.locked);
 });
 
 test("Batch D cms/coupons/expenses unlocked without billingLive or financeLive", () => {
@@ -96,16 +96,26 @@ test("Batch G catalog/subscriptions/transactions unlocked without billingLive", 
   const pricing = nav.find((n) => n.id === "pricing");
   const billing = nav.find((n) => n.id === "billing");
   const transactions = nav.find((n) => n.id === "transactions");
-  const payouts = nav.find((n) => n.id === "payouts");
   assert.ok(plans && !plans.locked);
   assert.ok(pricing && !pricing.locked);
   assert.ok(billing && !billing.locked);
   assert.ok(transactions && !transactions.locked);
-  assert.ok(payouts?.locked);
   assert.equal(canAccessAdminPath("/admin/plans", "super_admin"), true);
   assert.equal(canAccessAdminPath("/admin/pricing", "super_admin"), true);
   assert.equal(canAccessAdminPath("/admin/billing", "super_admin"), true);
   assert.equal(canAccessAdminPath("/admin/transactions", "finance"), true);
+});
+
+test("Batch H commissions/payouts unlocked without marketplaceLive or paymentsProvider", () => {
+  const nav = filterAdminNav("super_admin");
+  const commissions = nav.find((n) => n.id === "commissions");
+  const payouts = nav.find((n) => n.id === "payouts");
+  const creators = nav.find((n) => n.id === "creators");
+  assert.ok(commissions && !commissions.locked);
+  assert.ok(payouts && !payouts.locked);
+  assert.ok(creators?.locked);
+  assert.equal(canAccessAdminPath("/admin/commissions", "super_admin"), true);
+  assert.equal(canAccessAdminPath("/admin/payouts", "finance"), true);
 });
 
 test("path access respects permissions", () => {

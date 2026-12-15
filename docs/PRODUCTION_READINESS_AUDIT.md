@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch G) |
-| HEAD | post–Batch G (after Batch F `fbf2f70`) |
+| Audit date | 2026-12-15 (Batch H) |
+| HEAD | post–Batch H (after Batch G `d92c51d`) |
 | Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
@@ -15,7 +15,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses/P&L/tax-planning/AI-credits/API-usage/automation-logs/refunds-reads/billing-catalog-subs-tx-reads + local DR** | Batch 8 + A–G |
+| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses/P&L/tax-planning/AI-credits/API-usage/automation-logs/refunds/billing-catalog-subs-tx/commissions-payouts-reads + local DR** | Batch 8 + A–H |
 | Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
@@ -65,7 +65,8 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Refunds reads | SCRUM-121 | `/admin/refunds`; `refundsReadLive` | local | `locally_verified` (Batch F reads) | `paymentsProvider` |
 | Plans / pricing / subs reads | SCRUM-115/116 | `/admin/plans` `/admin/pricing` `/admin/billing`; `billingCatalogLive` | local | `locally_verified` (Batch G) | `billingLive` charges |
 | Transactions reads | SCRUM-120 | `/admin/transactions`; `transactionsReadLive` | local | `locally_verified` (Batch G) | `paymentsProvider` |
-| Payouts | SCRUM-122 | nav locked | — | `gated-shell` | `paymentsProvider` |
+| Commissions reads | SCRUM-117 | `/admin/commissions`; `commissionsReadLive` | local | `locally_verified` (Batch H) | marketplaceLive writes |
+| Payouts reads | SCRUM-122 | `/admin/payouts`; `payoutsReadLive`; estimated notes | local | `locally_verified` (Batch H) | `paymentsProvider` Razorpay |
 | Razorpay sandbox smoke | SCRUM-191 | `pnpm smoke:razorpay-sandbox` | local | `externally_blocked` | Test keys absent (exit 2) |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |
 | Performance | SCRUM-283 | docs + local builds | local | `partial` | Prod RUM/Lighthouse |

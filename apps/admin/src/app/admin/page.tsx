@@ -71,6 +71,18 @@ export default async function AdminOverviewPage() {
       detail: "billing_refunds reads; provider execution off",
     },
     {
+      id: "commissions",
+      label: "Commissions",
+      available: ADMIN_FEATURE_FLAGS.commissionsReadLive,
+      detail: "Rules + snapshots reads; marketplace writes still gated",
+    },
+    {
+      id: "payouts",
+      label: "Payouts",
+      available: ADMIN_FEATURE_FLAGS.payoutsReadLive,
+      detail: "Earnings/settlements reads + estimated notes; Razorpay off",
+    },
+    {
       id: "finance",
       label: "P&L / tax",
       available: ADMIN_FEATURE_FLAGS.pnlLive && ADMIN_FEATURE_FLAGS.taxPlanningLive,
@@ -106,7 +118,7 @@ export default async function AdminOverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Overview"
-        description="Organization and profile counts only — no vanity metrics. Marketplace, payouts, and live charges stay gated until enabled."
+        description="Organization and profile counts only — no vanity metrics. Marketplace live, Razorpay payouts, and live charges stay gated until enabled."
       />
       <div className="flex flex-wrap items-center gap-2">
         <Badge>Commercial ops</Badge>

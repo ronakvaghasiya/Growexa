@@ -19,6 +19,16 @@ export const ADMIN_FEATURE_FLAGS = {
   /** Batch E — tax planning summaries + CSV; filings stay Unavailable. */
   taxPlanningLive: true,
   paymentsProvider: false,
+  /**
+   * Batch H — campaign_commission_rules + snapshots reads.
+   * Rule writes / marketplace live stay on marketplaceLive.
+   */
+  commissionsReadLive: true,
+  /**
+   * Batch H — earnings ledger + campaign settlements reads + estimated notes.
+   * Razorpay payout execution stays on paymentsProvider.
+   */
+  payoutsReadLive: true,
   /** Batch D — admin draft/publish + public published-only reads */
   cmsLive: true,
   /** Batch A shipped — keep honest with live Help/admin queue */
