@@ -27,15 +27,19 @@ export default async function BillingHistoryPage() {
 
       <SectionPanel title="Invoices">
         <EmptyState
-          title="No billing history yet"
+          title="No billing history yet (₹0)"
           description={
-            gates.webhookSecretConfigured
-              ? "Webhook verification is configured, but no reconciled invoices are available for this tenant."
-              : "History appears after verified payments. Provider reconciliation is not configured for live charges."
+            gates.liveChargesAllowed
+              ? "Live charges are allowed in this environment, but this tenant has no reconciled invoices yet."
+              : gates.webhookSecretConfigured
+                ? "Webhook verification is configured, but live charges are off — no Razorpay charge is claimed. History appears after verified paid invoices."
+                : "History appears after verified payments. Provider reconciliation and billingLive are not enabled — ₹0 honest empty."
           }
           action={
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="muted">Secure</Badge>
+              <Badge variant={gates.liveChargesAllowed ? "success" : "warning"}>
+                {gates.liveChargesAllowed ? "Live" : "Not live"}
+              </Badge>
               <Link className="text-sm underline text-ink" href="/app/settings/subscription">
                 Back to subscription
               </Link>

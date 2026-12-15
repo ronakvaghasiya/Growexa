@@ -79,7 +79,7 @@ export default async function SubscriptionPage() {
 
       <SectionPanel
         title="Plans"
-        description='Draft catalog for schema/tests only. Published amounts stay "On inquiry" until prices are approved.'
+        description='Draft catalog for schema/tests only. Published amounts stay "On inquiry" until prices_approved and billingLive.'
       >
         <ul className="space-y-0 text-sm">
           {plans.map((plan) => (
@@ -91,13 +91,18 @@ export default async function SubscriptionPage() {
                 {plan.name} · {plan.interval}
               </span>
               <span className="text-ink-muted">
-                {plan.pricesApproved ? "Approved price pending UI" : "Draft · On inquiry"}
+                {plan.pricesApproved
+                  ? gates.liveChargesAllowed
+                    ? "Approved"
+                    : "prices_approved · checkout not live"
+                  : "Draft · On inquiry"}
               </span>
             </li>
           ))}
         </ul>
         <p className="text-xs text-ink-muted">
-          Live charges stay unavailable until a payments provider and price approval are in place.
+          No Razorpay charge from this page. Live checkout stays unavailable until a payments
+          provider, price approval, and billingLive are in place.
         </p>
         <form action={recordSubscriptionIntentAction} className="mt-4">
           <input type="hidden" name="plan_code" value="inquiry" />
@@ -105,7 +110,8 @@ export default async function SubscriptionPage() {
             Record plan interest
           </Button>
           <p className="mt-2 text-xs text-ink-muted">
-            Logs a subscription-intent analytics event only — no charge, no live checkout.
+            Logs a subscription-intent analytics event only — no charge, no Razorpay checkout, no
+            billingLive flip.
           </p>
         </form>
       </SectionPanel>

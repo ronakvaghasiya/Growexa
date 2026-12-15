@@ -5,6 +5,13 @@
 export const ADMIN_FEATURE_FLAGS = {
   marketplaceLive: false,
   billingLive: false,
+  /**
+   * Batch G — plans/pricing/subscription table reads (draft vs prices_approved).
+   * Live charges + checkout stay on billingLive / paymentsProvider.
+   */
+  billingCatalogLive: true,
+  /** Batch G — billing_payment_events reads; Razorpay execution stays off. */
+  transactionsReadLive: true,
   /** CA-approved formal finance close — stays off until B-GST-1 / CA. */
   financeLive: false,
   /** Batch E — schema-derived P&L from invoices + expenses (not financeLive). */

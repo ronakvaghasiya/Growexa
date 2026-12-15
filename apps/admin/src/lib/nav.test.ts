@@ -28,10 +28,12 @@ test("support cannot manage roles/settings", () => {
   assert.ok(nav.some((n) => n.id === "users"));
 });
 
-test("gated commerce items appear locked for super_admin", () => {
+test("payouts stay locked without paymentsProvider; catalog reads unlocked", () => {
   const nav = filterAdminNav("super_admin");
-  const billing = nav.find((n) => n.id === "billing");
-  assert.ok(billing?.locked);
+  const payouts = nav.find((n) => n.id === "payouts");
+  const commissions = nav.find((n) => n.id === "commissions");
+  assert.ok(payouts?.locked);
+  assert.ok(commissions?.locked);
 });
 
 test("commercial metrics nav is unlocked without inventing financeLive", () => {
@@ -58,21 +60,17 @@ test("Batch D cms/coupons/expenses unlocked without billingLive or financeLive",
   const cms = nav.find((n) => n.id === "cms");
   const coupons = nav.find((n) => n.id === "coupons");
   const expenses = nav.find((n) => n.id === "expenses");
-  const billing = nav.find((n) => n.id === "billing");
   assert.ok(cms && !cms.locked);
   assert.ok(coupons && !coupons.locked);
   assert.ok(expenses && !expenses.locked);
-  assert.ok(billing?.locked);
 });
 
 test("Batch E P&L/tax unlocked without financeLive or billingLive", () => {
   const nav = filterAdminNav("super_admin");
   const pnl = nav.find((n) => n.id === "finance");
   const tax = nav.find((n) => n.id === "tax");
-  const billing = nav.find((n) => n.id === "billing");
   assert.ok(pnl && !pnl.locked);
   assert.ok(tax && !tax.locked);
-  assert.ok(billing?.locked);
   assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);
   assert.equal(canAccessAdminPath("/admin/tax", "finance"), true);
 });
@@ -83,17 +81,31 @@ test("Batch F credits/usage/automation logs/refunds unlocked without providers",
   const usage = nav.find((n) => n.id === "api-usage");
   const automation = nav.find((n) => n.id === "automation");
   const refunds = nav.find((n) => n.id === "refunds");
-  const transactions = nav.find((n) => n.id === "transactions");
-  const billing = nav.find((n) => n.id === "billing");
   assert.ok(credits && !credits.locked);
   assert.ok(usage && !usage.locked);
   assert.ok(automation && !automation.locked);
   assert.ok(refunds && !refunds.locked);
-  assert.ok(transactions?.locked);
-  assert.ok(billing?.locked);
   assert.equal(canAccessAdminPath("/admin/ai-credits", "finance"), true);
   assert.equal(canAccessAdminPath("/admin/api-usage", "finance"), true);
   assert.equal(canAccessAdminPath("/admin/refunds", "finance"), true);
+});
+
+test("Batch G catalog/subscriptions/transactions unlocked without billingLive", () => {
+  const nav = filterAdminNav("super_admin");
+  const plans = nav.find((n) => n.id === "plans");
+  const pricing = nav.find((n) => n.id === "pricing");
+  const billing = nav.find((n) => n.id === "billing");
+  const transactions = nav.find((n) => n.id === "transactions");
+  const payouts = nav.find((n) => n.id === "payouts");
+  assert.ok(plans && !plans.locked);
+  assert.ok(pricing && !pricing.locked);
+  assert.ok(billing && !billing.locked);
+  assert.ok(transactions && !transactions.locked);
+  assert.ok(payouts?.locked);
+  assert.equal(canAccessAdminPath("/admin/plans", "super_admin"), true);
+  assert.equal(canAccessAdminPath("/admin/pricing", "super_admin"), true);
+  assert.equal(canAccessAdminPath("/admin/billing", "super_admin"), true);
+  assert.equal(canAccessAdminPath("/admin/transactions", "finance"), true);
 });
 
 test("path access respects permissions", () => {

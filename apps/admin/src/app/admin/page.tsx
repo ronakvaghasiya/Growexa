@@ -42,9 +42,15 @@ export default async function AdminOverviewPage() {
     },
     {
       id: "billing",
-      label: "Billing reads",
-      available: true,
-      detail: "Catalog + subscription tables; live charges off",
+      label: "Billing catalog",
+      available: ADMIN_FEATURE_FLAGS.billingCatalogLive,
+      detail: "Plans/pricing/subs reads; billingLive charges still off",
+    },
+    {
+      id: "transactions",
+      label: "Transactions",
+      available: ADMIN_FEATURE_FLAGS.transactionsReadLive,
+      detail: "Payment event reads; provider execution off",
     },
     {
       id: "credits",
@@ -100,7 +106,7 @@ export default async function AdminOverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title="Overview"
-        description="Organization and profile counts only — no vanity metrics. Marketplace and finance surfaces stay gated until enabled."
+        description="Organization and profile counts only — no vanity metrics. Marketplace, payouts, and live charges stay gated until enabled."
       />
       <div className="flex flex-wrap items-center gap-2">
         <Badge>Commercial ops</Badge>

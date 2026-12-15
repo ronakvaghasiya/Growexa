@@ -464,7 +464,7 @@ async function pagedSelect<T>(
   opts: {
     page?: number;
     order?: { column: string; ascending?: boolean };
-    eq?: Record<string, string | undefined>;
+    eq?: Record<string, string | boolean | undefined>;
     ilike?: { column: string; value?: string };
   },
 ): Promise<{ rows: T[]; total: number }> {
@@ -478,7 +478,8 @@ async function pagedSelect<T>(
     query = query.order(opts.order.column, { ascending: opts.order.ascending ?? false });
   }
   for (const [col, val] of Object.entries(opts.eq ?? {})) {
-    if (val) query = query.eq(col, val);
+    if (val === undefined || val === "") continue;
+    query = query.eq(col, val);
   }
   if (opts.ilike?.value) {
     query = query.ilike(opts.ilike.column, `%${opts.ilike.value}%`);
@@ -486,6 +487,12 @@ async function pagedSelect<T>(
   const { data, count, error } = await query;
   if (error) return { rows: [], total: 0 };
   return { rows: (data ?? []) as unknown as T[], total: count ?? 0 };
+}
+
+function parseOptionalBool(raw: string | undefined): boolean | undefined {
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return undefined;
 }
 
 export function listAiCreditAccounts(opts: { page?: number; organizationId?: string } = {}) {
@@ -542,37 +549,73 @@ export function listAutomationDispatches(
   );
 }
 
-export function listBillingPlans(opts: { page?: number } = {}) {
+export function listBillingPlans(
+  opts: {
+    page?: number;
+    code?: string;
+    pricesApproved?: string;
+    active?: string;
+  } = {},
+) {
   return pagedSelect<BillingPlanRow>(
     "billing_plan_versions",
     "id, code, name, version, interval, amount_minor, currency, prices_approved, active",
     {
       page: opts.page,
       order: { column: "code", ascending: true },
+      eq: {
+        code: opts.code,
+        prices_approved: parseOptionalBool(opts.pricesApproved),
+        active: parseOptionalBool(opts.active),
+      },
     },
   );
 }
 
-export function listBillingSubscriptions(opts: { page?: number; status?: string } = {}) {
+export function listBillingSubscriptions(
+  opts: {
+    page?: number;
+    status?: string;
+    provider?: string;
+    organizationId?: string;
+  } = {},
+) {
   return pagedSelect<BillingSubscriptionRow>(
     "billing_subscriptions",
     "id, organization_id, plan_version_id, status, provider, current_period_end, cancel_at_period_end, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { status: opts.status },
+      eq: {
+        status: opts.status,
+        provider: opts.provider,
+        organization_id: opts.organizationId,
+      },
     },
   );
 }
 
-export function listBillingPaymentEvents(opts: { page?: number; status?: string } = {}) {
+export function listBillingPaymentEvents(
+  opts: {
+    page?: number;
+    status?: string;
+    provider?: string;
+    eventType?: string;
+    organizationId?: string;
+  } = {},
+) {
   return pagedSelect<BillingPaymentEventRow>(
     "billing_payment_events",
     "id, organization_id, provider, event_type, status, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { status: opts.status },
+      eq: {
+        status: opts.status,
+        provider: opts.provider,
+        event_type: opts.eventType,
+        organization_id: opts.organizationId,
+      },
     },
   );
 }
