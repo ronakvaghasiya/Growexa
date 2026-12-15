@@ -53,19 +53,26 @@ export default async function AutomationPage({
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Unified social inbox</h2>
         <GatedPanel
-          title="Unified IG + WA inbox unavailable"
-          description="Cross-channel social inbox is not shipped as a live product surface. Channel-specific WhatsApp threads below stay empty until Meta App Review + WABA. No fabricated conversations."
+          title="Live Meta unified inbox unavailable"
+          description="Live cross-channel IG+WA product stays Unavailable until Meta App Review + WABA. Use the simulated inbox for local labeled threads only — never fabricated live conversations."
           badge="Unavailable — pending Meta approval"
-          href="/app/settings/integrations"
-          actionLabel="View integrations"
+          href="/app/automation/inbox"
+          actionLabel="Open simulated inbox"
         />
       </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Visual automation builder</h2>
         <GatedPanel
-          title="Embedded n8n / visual builder unavailable"
-          description="In-product workflow canvas powered by n8n requires commercial OEM rights (B-N8N-1). Outbound signed lead webhooks below are the only n8n path when configured — not a drag-and-drop builder."
+          title="Native Growexa workflow canvas"
+          description="Local drag-and-drop builder persists to workflow_definitions (simulation only). Embedded n8n OEM remains Unavailable (B-N8N-1) — outbound lead webhooks below are separate."
+          badge="Simulated — local only"
+          href="/app/automation/builder"
+          actionLabel="Open workflow builder"
+        />
+        <GatedPanel
+          title="Embedded n8n OEM unavailable"
+          description="Customer-embedded n8n requires commercial OEM rights (B-N8N-1). Native Growexa canvas above is not an n8n unlock."
           badge="Unavailable — pending n8n OEM approval"
           href="/app/settings/integrations"
           actionLabel="View integrations"

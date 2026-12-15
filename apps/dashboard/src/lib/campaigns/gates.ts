@@ -10,6 +10,8 @@ export type CampaignGateStatus = {
   campaignsLiveFlag: boolean;
   /** Batch I — list/timeline reads without claiming live campaigns */
   campaignsReadsFlag: boolean;
+  /** Batch K — local schema draft writes (not commercial live) */
+  localCatalogWritesFlag: boolean;
   /** Draft / wizard / brief / list mutations */
   managementAllowed: boolean;
   /** Schema-backed list reads / honest empties */
@@ -35,13 +37,16 @@ function truthy(value: string | undefined): boolean {
 export function evaluateCampaignGates(input: {
   campaignsLive: boolean;
   campaignsReads?: boolean;
+  localCatalogWrites?: boolean;
   env?: CampaignEnv;
 }): CampaignGateStatus {
   const env = input.env ?? process.env;
   const campaignsLiveFlag = input.campaignsLive || truthy(env.GROWEXA_CAMPAIGNS_LIVE);
   const campaignsReadsFlag =
     Boolean(input.campaignsReads) || truthy(env.GROWEXA_CAMPAIGNS_READS_LIVE);
-  const managementAllowed = campaignsLiveFlag;
+  const localCatalogWritesFlag =
+    Boolean(input.localCatalogWrites) || truthy(env.GROWEXA_LOCAL_CATALOG_WRITES);
+  const managementAllowed = campaignsLiveFlag || localCatalogWritesFlag;
   const listReadAllowed = campaignsLiveFlag || campaignsReadsFlag;
   const invitationsAllowed =
     campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_INVITATIONS_LIVE);
@@ -79,6 +84,7 @@ export function evaluateCampaignGates(input: {
   return {
     campaignsLiveFlag,
     campaignsReadsFlag,
+    localCatalogWritesFlag,
     managementAllowed,
     listReadAllowed,
     invitationsAllowed,
@@ -90,7 +96,13 @@ export function evaluateCampaignGates(input: {
   };
 }
 
+/** Draft / wizard persistence (localCatalogWrites or commercial live). */
 export function assertCampaignsLive(gates: CampaignGateStatus): void {
+  if (!gates.managementAllowed) throw new Error("campaigns_gated");
+}
+
+/** Publish / commercial campaign claims — requires campaignsLive. */
+export function assertCampaignsCommercialLive(gates: CampaignGateStatus): void {
   if (!gates.campaignsLiveFlag) throw new Error("campaigns_gated");
 }
 

@@ -1,29 +1,26 @@
 import { NextResponse } from "next/server";
-import { discoverMediaPages, getRegionalMediaGates } from "@/lib/regional-media";
+import { getRegionalMediaGates } from "@/lib/regional-media";
+import { fetchDirectoryPages } from "@/lib/regional-media/repo";
 
 export const runtime = "nodejs";
 
 /**
- * Paginated regional media directory — fail-closed when regionalMediaLive is off.
+ * Paginated regional media directory from regional_media_pages.
  * Never returns fabricated listings or reach.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const regionIds = url.searchParams.getAll("regionId");
-  const result = discoverMediaPages({
-    filters: {
-      category: url.searchParams.get("category") ?? undefined,
-      regionId: regionIds[0],
-      regionIds: regionIds.length > 1 ? regionIds : undefined,
-      platform: url.searchParams.get("platform") ?? undefined,
-      q: url.searchParams.get("q") ?? undefined,
-      page: url.searchParams.get("page") ? Number(url.searchParams.get("page")) : 1,
-      pageSize: url.searchParams.get("pageSize")
-        ? Number(url.searchParams.get("pageSize"))
-        : 20,
-    },
-    // Live DB wiring deferred until regionalMediaLive + Supabase keys — empty store
-    pages: [],
+  const result = await fetchDirectoryPages({
+    category: url.searchParams.get("category") ?? undefined,
+    regionId: regionIds[0],
+    regionIds: regionIds.length > 1 ? regionIds : undefined,
+    platform: url.searchParams.get("platform") ?? undefined,
+    q: url.searchParams.get("q") ?? undefined,
+    page: url.searchParams.get("page") ? Number(url.searchParams.get("page")) : 1,
+    pageSize: url.searchParams.get("pageSize")
+      ? Number(url.searchParams.get("pageSize"))
+      : 20,
   });
 
   if ("error" in result) {
@@ -35,6 +32,7 @@ export async function GET(request: Request) {
     ...result,
     gates: {
       regionalMediaLive: gates.regionalMediaLiveFlag,
+      importAllowed: gates.importAllowed,
       reasons: gates.reasons,
     },
   });

@@ -4,7 +4,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Batch J (2026-12-15):** Owner launch runbook `docs/OWNER_LAUNCH_CHECKLIST.md`; unified social inbox + visual/n8n builder **Unavailable** honesty; staging/Razorpay/OPENAI re-check still BLOCKED/ABSENT; local release rebuild + seeded E2E. Local **~55%**; prod **~0%**. **Diminishing returns** on further code batches without owner secrets. **NOT production-ready.**
+- **Batch K (2026-12-15):** Local catalog wiring — marketplace/campaigns/regional **Supabase repos** (no more empty-array discovery); `localCatalogWrites` for profile + campaign drafts (commercial `*Live` flags still false); native workflow canvas + `sim_*` inbox; admin regional CSV import + E2E fixture (SCRUM-227 production CSV still owner-gated); categories seed + `pnpm seed:catalog-fixtures`. Local **~62%**; prod **~0%**. **NOT production-ready.** Uncommitted pending owner approval.
+- **Batch J (2026-12-15):** Owner launch runbook `docs/OWNER_LAUNCH_CHECKLIST.md`; unified social inbox + visual/n8n builder **Unavailable** honesty; staging/Razorpay/OPENAI re-check still BLOCKED/ABSENT; local release rebuild + seeded E2E. Local **~55%**; prod **~0%**.
 - **Batch I (2026-12-15):** Creator marketplace / campaigns / regional media / IG+WA honesty — `creatorsReadLive` / `campaignsReadLive` / `regionalMediaReadLive` (admin) + `marketplaceReadsLive` / `campaignsReadsLive` / `regionalMediaReadsLive` (dashboard) unlock schema-backed reads + honest empties; create/send/pay stay gated; consistent **Not live — pending provider approval** labeling; simulated automation template catalog; never flipped `marketplaceLive`/`campaignsLive`/`regionalMediaLive`/`billingLive`. Staging + Razorpay smokes exit 2 BLOCKED; OPENAI absent. Local verified **~55%**; production **~0%**. **NOT production-ready.**
 - **Batch H (2026-12-15):** Commissions + payouts honesty — `commissionsReadLive` unlocks rules/snapshots reads; `payoutsReadLive` unlocks earnings/settlements + estimated settlement notes (`platform_settlement_notes`, migration `20261215210000`); never claims Razorpay paid-out; `marketplaceLive`/`paymentsProvider`/`billingLive` still off.
 - **Batch G (2026-12-15):** Billing catalog honesty — `billingCatalogLive` unlocks plans/pricing/subscription reads with draft vs `prices_approved` filters; `transactionsReadLive` unlocks payment-event reads; dashboard subscription intent stays non-live; payouts/`billingLive`/`paymentsProvider` still off.
@@ -14,7 +15,7 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 - **Batch C (2026-12-15):** Staging + Razorpay sandbox smokes fail-closed; admin verification + review moderation writes (migration `20261215190000`); `supportTicketsLive=true`.
 - **Batch B (2026-12-15):** Local DR dump→scratch restore (`pnpm dr:local`); CI/docs hardened. Cloud B-BACKUP-1 still open. No Meta/Razorpay/marketplace/`billingLive` flips.
 - **Batch A (2026-12-15):** Real support tickets + in-app notifications — migration `20261215180000`; Help Centre + admin queue; `notificationsBackend=true`.
-- **Final-product audits (2026-12-15):** Local verified ACs **~55%** (post–Batch J); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked. ~45%+ remaining ACs need owner gates (`OWNER_LAUNCH_CHECKLIST.md`).
+- **Final-product audits (2026-12-15):** Local verified ACs **~62%** (post–Batch K); production **~0%**. **NOT production-ready.** SCRUM-227 production Gujarat CSV still externally blocked (fixture path exists). Remaining ACs need owner gates (`OWNER_LAUNCH_CHECKLIST.md`).
 - **Product adoption batch (2026-12-15):** Welcome/tours/checklist/Help Centre/`@growexa/adoption`; migration `20261215170000`. Library: `docs/ADOPTION_TOUR_LIBRARY.md`.
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
@@ -50,8 +51,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Batch J shipped (local):** `OWNER_LAUNCH_CHECKLIST.md` + unified inbox / visual-n8n Unavailable honesty; smokes still BLOCKED; OPENAI absent
-- **Batch K+ (owner-gated):** Staging URL → `pnpm smoke:staging`; Razorpay test keys → sandbox smoke; OPENAI Studio if key present; cloud `db push` of Batch A–J migrations — **code batches alone will not reach 100%**
+- **Batch K implemented (uncommitted):** see `docs/LOCAL_READINESS_REPORT.md` — await owner commit approval; do not deploy
+- **Owner-gated next:** Staging URL → `pnpm smoke:staging`; Razorpay test keys → sandbox smoke; OPENAI Studio if key present; cloud `db push` of Batch A–K migrations; authorized Gujarat CSV; Meta App Review — **code batches alone will not reach 100%**
 - Owner visual review of homepage + commercial shots; founder brand lock (Volt Lattice vs Harbor Forge)
 - Still no Meta/marketplace/campaign/`billingLive`/`financeLive`/`paymentsProvider` flips without founder+provider evidence
 - B-BACKUP-1 **cloud** / B-GST-1 / B-IP-1 / B-N8N-1 human gates

@@ -17,6 +17,9 @@ test("commercial live flags stay off except Lead CRM, agency clients, AI Studio,
   assert.equal(isFeatureEnabled("regionalMediaReadsLive"), true);
   assert.equal(isFeatureEnabled("campaignsLive"), false);
   assert.equal(isFeatureEnabled("campaignsReadsLive"), true);
+  assert.equal(isFeatureEnabled("localCatalogWrites"), true);
+  assert.equal(isFeatureEnabled("nativeWorkflowBuilderLive"), true);
+  assert.equal(isFeatureEnabled("simulatedUnifiedInboxLive"), true);
   assert.equal(isFeatureEnabled("notificationsBackend"), true);
   assert.equal(isFeatureEnabled("leadCrmLive"), true);
   assert.equal(isFeatureEnabled("agencyClientsLive"), true);

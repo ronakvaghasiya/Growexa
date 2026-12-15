@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch J) |
-| HEAD | post–Batch J (after Batch I `9b1c33a`) |
+| Audit date | 2026-12-15 (Batch K) |
+| HEAD | Batch K uncommitted (base Batch J `0953b48`) |
 | Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/OWNER_LAUNCH_CHECKLIST.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
@@ -15,7 +15,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses/P&L/tax-planning/AI-credits/API-usage/automation-logs/refunds/billing-catalog-subs-tx/commissions-payouts-reads/creators-campaigns-regional-reads + automation honesty + local DR** | Batch 8 + A–J · **~55%** local / **~0%** prod |
+| Local (Docker Supabase) | **Operational for prior Batch A–J surfaces + Batch K catalog DB wiring, local catalog writes, native workflow builder, simulated inbox, regional CSV fixture import** | Batch 8 + A–K · **~62%** local / **~0%** prod |
 | Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
@@ -67,10 +67,10 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Transactions reads | SCRUM-120 | `/admin/transactions`; `transactionsReadLive` | local | `locally_verified` (Batch G) | `paymentsProvider` |
 | Commissions reads | SCRUM-117 | `/admin/commissions`; `commissionsReadLive` | local | `locally_verified` (Batch H) | marketplaceLive writes |
 | Payouts reads | SCRUM-122 | `/admin/payouts`; `payoutsReadLive`; estimated notes | local | `locally_verified` (Batch H) | `paymentsProvider` Razorpay |
-| Creators / marketplace reads | SCRUM-204… | `/admin/creators` + dashboard shells; `creatorsReadLive` / `marketplaceReadsLive` | local | `locally_verified` (Batch I reads) | `marketplaceLive` writes |
-| Campaigns reads | SCRUM-230… | `/admin/campaigns` + dashboard shells; `campaignsReadLive` / `campaignsReadsLive` | local | `locally_verified` (Batch I reads) | `campaignsLive` mutations |
-| Regional media reads | SCRUM-220… | `/admin/media` schema list; `regionalMediaReadLive` | local | `locally_verified` (Batch I reads) | `regionalMediaLive` / Gujarat import |
-| IG / WA honesty | SCRUM-164…189 | Gate banners + WA inbox empty; unified inbox + visual/n8n Unavailable (Batch J) | local | `locally_verified` (honesty) | Meta App Review live send |
+| Creators / marketplace reads+local writes | SCRUM-204… | repos + discovery + `localCatalogWrites` profile persist (Batch K); commercial live still off | local | `locally_verified` (reads/local writes) | `marketplaceLive` commercial |
+| Campaigns reads+drafts | SCRUM-230… | org list + draft insert (Batch K); publish/settle gated | local | `locally_verified` (list/draft) | `campaignsLive` publish |
+| Regional media + CSV fixture | SCRUM-220…227 | directory repo + `/admin/media/import` fixture path (Batch K) | local | `locally_verified` (fixture) · prod CSV `externally_blocked` | Authorized Gujarat source |
+| Native workflow + sim inbox | SCRUM-164…189 | `/app/automation/builder` + `/inbox`; n8n OEM still Unavailable | local | `locally_verified` (sim) | Meta live send; B-N8N-1 |
 | Owner launch runbook | SCRUM-32/56 | `docs/OWNER_LAUNCH_CHECKLIST.md` — every local→prod gate | — | `docs-complete` | Owner clears gates for Batch K+ |
 | Razorpay sandbox smoke | SCRUM-191 | `pnpm smoke:razorpay-sandbox` | local | `externally_blocked` | Test keys absent (exit 2) |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |

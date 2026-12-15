@@ -1,16 +1,44 @@
 import { NextResponse } from "next/server";
+import { can } from "@growexa/auth";
 import { getMarketplaceGates, prepareProfileUpdate } from "@/lib/marketplace";
+import { fetchOwnerProfile, upsertOwnerProfile } from "@/lib/marketplace/repo";
+import { buildPrincipal } from "@/lib/nav";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
-/** Profile mutations stay fail-closed until marketplaceLive. */
-export async function POST(request: Request) {
+/** Owner profile read — org-scoped. */
+export async function GET() {
+  const workspace = await requireDashboardWorkspace("/app/creator");
   const gates = getMarketplaceGates();
-  if (!gates.marketplaceLiveFlag) {
+  if (!gates.directoryReadAllowed && !gates.catalogWriteAllowed) {
     return NextResponse.json(
       { error: "marketplace_gated", reasons: gates.reasons },
       { status: 503 },
     );
+  }
+  const profile = await fetchOwnerProfile(workspace.active.organizationId);
+  return NextResponse.json({ profile, gates: { catalogWriteAllowed: gates.catalogWriteAllowed } });
+}
+
+/** Profile mutations — localCatalogWrites or marketplaceLive; persists to Supabase. */
+export async function POST(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/creator");
+  const gates = getMarketplaceGates();
+  if (!gates.catalogWriteAllowed) {
+    return NextResponse.json(
+      { error: "marketplace_gated", reasons: gates.reasons },
+      { status: 503 },
+    );
+  }
+
+  const principal = buildPrincipal({
+    orgRole: workspace.active.role,
+    selfServeRole: workspace.active.organization.orgType,
+    emailVerified: workspace.emailVerified,
+  });
+  if (!can(principal, "org:manage")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
   let body: unknown;
@@ -21,16 +49,12 @@ export async function POST(request: Request) {
   }
 
   const draft = (body ?? {}) as Record<string, unknown>;
-  const actorUserId = typeof draft.actorUserId === "string" ? draft.actorUserId : "";
-  const ownerUserId = typeof draft.ownerUserId === "string" ? draft.ownerUserId : "";
-  const orgRole = draft.orgRole === "owner" || draft.orgRole === "admin" || draft.orgRole === "member"
-    ? draft.orgRole
-    : "member";
-
   const prepared = prepareProfileUpdate({
-    actorUserId,
-    ownerUserId,
-    orgRole,
+    actorUserId: workspace.userId,
+    ownerUserId: workspace.userId,
+    orgRole: workspace.active.role === "owner" || workspace.active.role === "admin"
+      ? workspace.active.role
+      : "member",
     draft: {
       displayName: typeof draft.displayName === "string" ? draft.displayName : "",
       headline: draft.headline as string | null | undefined,
@@ -45,7 +69,13 @@ export async function POST(request: Request) {
       privatePhone: draft.privatePhone as string | null | undefined,
       visibility: draft.visibility as "private" | "org" | "directory" | "public" | undefined,
       directoryOptIn: Boolean(draft.directoryOptIn),
-      status: draft.status as "draft" | "pending_review" | "published" | "rejected" | "suspended" | undefined,
+      status: draft.status as
+        | "draft"
+        | "pending_review"
+        | "published"
+        | "rejected"
+        | "suspended"
+        | undefined,
     },
   });
 
@@ -54,6 +84,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: prepared.error }, { status });
   }
 
-  // Persistence deferred until live marketplace + Supabase session wiring
-  return NextResponse.json({ ok: true, gatedPersist: true, value: prepared.value });
+  const existing = await fetchOwnerProfile(workspace.active.organizationId);
+  const persisted = await upsertOwnerProfile({
+    organizationId: workspace.active.organizationId,
+    ownerUserId: workspace.userId,
+    draft: prepared.value,
+    existingId: existing?.id ?? null,
+  });
+
+  if (!persisted.ok) {
+    return NextResponse.json({ error: persisted.error }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    id: persisted.id,
+    commercialLive: gates.marketplaceLiveFlag,
+    localCatalogWrites: gates.localCatalogWritesFlag,
+  });
 }

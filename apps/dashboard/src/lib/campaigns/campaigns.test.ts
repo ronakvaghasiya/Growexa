@@ -103,9 +103,9 @@ test("wizard validates steps; publish requires required fields", () => {
     true,
   );
 
-  const gated = prepareWizardDraft({ draft: { name: "X" } });
-  assert.equal(gated.ok, false);
-  if (!gated.ok) assert.equal(gated.error, "campaigns_gated");
+  // Batch K — localCatalogWrites unlocks draft prepare; commercial publish stays gated
+  const drafted = prepareWizardDraft({ draft: { name: "Local draft" } });
+  assert.equal(drafted.ok, true);
 
   const pub = preparePublish({
     fromStatus: "draft",
@@ -121,6 +121,18 @@ test("wizard validates steps; publish requires required fields", () => {
     },
   });
   assert.equal(pub.ok, false);
+});
+
+test("localCatalogWrites unlocks management without commercial campaignsLive", () => {
+  const gates = evaluateCampaignGates({
+    campaignsLive: false,
+    campaignsReads: true,
+    localCatalogWrites: true,
+    env: {},
+  });
+  assert.equal(gates.managementAllowed, true);
+  assert.equal(gates.campaignsLiveFlag, false);
+  assert.equal(gates.settlementsAllowed, false);
 });
 
 test("brief versioning visibility + edit ACL", () => {

@@ -42,6 +42,7 @@ export function getRegionalMediaGates(): RegionalMediaGateStatus {
   return evaluateRegionalMediaGates({
     regionalMediaLive: isFeatureEnabled("regionalMediaLive"),
     regionalMediaReads: isFeatureEnabled("regionalMediaReadsLive"),
+    localCatalogWrites: isFeatureEnabled("localCatalogWrites"),
   });
 }
 

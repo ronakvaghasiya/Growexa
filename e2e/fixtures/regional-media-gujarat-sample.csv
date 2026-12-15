@@ -1,0 +1,4 @@
+platform,handle,display_name,page_url,region_id,category
+instagram,local_dev_ahmedabad_news,Local Dev Ahmedabad News,https://example.com/local-dev/ahmedabad,in-gj-ahmedabad,news
+instagram,local_dev_surat_city,Local Dev Surat City,https://example.com/local-dev/surat,in-gj-surat,city
+instagram,local_dev_vadodara_events,Local Dev Vadodara Events,https://example.com/local-dev/vadodara,in-gj-vadodara,event

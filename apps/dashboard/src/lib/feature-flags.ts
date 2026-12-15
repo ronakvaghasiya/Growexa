@@ -69,6 +69,21 @@ export const FEATURE_FLAGS = {
    * Create / invite / settle stay on campaignsLive.
    */
   campaignsReadsLive: true,
+  /**
+   * Batch K — local schema writes for catalog modules (profiles, campaign drafts,
+   * regional registration, shortlist). Not a commercial live claim:
+   * settlements / Meta send / Razorpay stay on their separate gates.
+   */
+  localCatalogWrites: true,
+  /**
+   * Batch K — native Growexa workflow canvas + simulation runs (not n8n OEM).
+   * Live Meta send stays fail-closed.
+   */
+  nativeWorkflowBuilderLive: true,
+  /**
+   * Batch K — simulated unified inbox (sim_* tables only; never claims Meta live).
+   */
+  simulatedUnifiedInboxLive: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

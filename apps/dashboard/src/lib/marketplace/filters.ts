@@ -1,7 +1,18 @@
-import type { CreatorMetric, DiscoveryFilters, PublicCreatorProfile } from "./types";
+import type {
+  CreatorMetric,
+  DiscoveryFilters,
+  DiscoverySort,
+  PublicCreatorProfile,
+} from "./types";
 
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_PAGE_SIZE = 20;
+const ALLOWED_SORT = new Set<DiscoverySort>([
+  "id",
+  "updated_desc",
+  "name_asc",
+  "published_desc",
+]);
 
 export type ParsedDiscoveryFilters = {
   categoryId: string | null;
@@ -14,6 +25,7 @@ export type ParsedDiscoveryFilters = {
   page: number;
   pageSize: number;
   q: string | null;
+  sort: DiscoverySort;
 };
 
 export type FilterParseResult =
@@ -100,6 +112,14 @@ export function parseDiscoveryFilters(input: DiscoveryFilters): FilterParseResul
     q = qRaw.trim().toLowerCase();
   }
 
+  let sort: DiscoverySort = "id";
+  if (input.sort !== undefined && input.sort !== null) {
+    if (typeof input.sort !== "string" || !ALLOWED_SORT.has(input.sort as DiscoverySort)) {
+      return { ok: false, error: "invalid_sort" };
+    }
+    sort = input.sort as DiscoverySort;
+  }
+
   return {
     ok: true,
     filters: {
@@ -113,6 +133,7 @@ export function parseDiscoveryFilters(input: DiscoveryFilters): FilterParseResul
       page,
       pageSize,
       q,
+      sort,
     },
   };
 }
@@ -183,8 +204,19 @@ export function filterDirectoryProfiles(input: {
     });
   }
 
-  // Stable sort for pagination
-  rows = [...rows].sort((a, b) => a.id.localeCompare(b.id));
+  rows = [...rows].sort((a, b) => {
+    switch (filters.sort) {
+      case "name_asc":
+        return a.displayName.localeCompare(b.displayName) || a.id.localeCompare(b.id);
+      case "updated_desc":
+      case "published_desc":
+        // In-memory store lacks timestamps — fall back to stable id desc
+        return b.id.localeCompare(a.id);
+      case "id":
+      default:
+        return a.id.localeCompare(b.id);
+    }
+  });
   const total = rows.length;
   const start = discoveryOffset(filters);
   const items = rows.slice(start, start + filters.pageSize);

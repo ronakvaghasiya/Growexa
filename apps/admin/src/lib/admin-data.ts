@@ -284,17 +284,44 @@ export async function listCreators(opts: { page?: number; q?: string }): Promise
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
+  // Prefer marketplace profiles (SCRUM-17); fall back to org roster creators table.
   let query = supabase
-    .from("creators")
-    .select("id, organization_id, display_name, handle, platform, created_at", { count: "exact" })
+    .from("marketplace_creator_profiles")
+    .select("id, organization_id, display_name, platforms, niche, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, to);
 
   if (opts.q) query = query.ilike("display_name", `%${opts.q}%`);
 
   const { data, count, error } = await query;
-  if (error) return { rows: [], total: 0 };
-  return { rows: (data ?? []) as CreatorRow[], total: count ?? 0 };
+  if (!error && (count ?? 0) > 0) {
+    const rows = ((data ?? []) as Array<{
+      id: string;
+      organization_id: string;
+      display_name: string;
+      platforms: string[] | null;
+      niche: string | null;
+      created_at: string;
+    }>).map((row) => ({
+      id: row.id,
+      organization_id: row.organization_id,
+      display_name: row.display_name,
+      handle: row.niche,
+      platform: (row.platforms ?? [])[0] ?? null,
+      created_at: row.created_at,
+    }));
+    return { rows, total: count ?? 0 };
+  }
+
+  let roster = supabase
+    .from("creators")
+    .select("id, organization_id, display_name, handle, platform, created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to);
+  if (opts.q) roster = roster.ilike("display_name", `%${opts.q}%`);
+  const rosterResult = await roster;
+  if (rosterResult.error) return { rows: [], total: 0 };
+  return { rows: (rosterResult.data ?? []) as CreatorRow[], total: rosterResult.count ?? 0 };
 }
 
 export async function listFeatureFlags(): Promise<

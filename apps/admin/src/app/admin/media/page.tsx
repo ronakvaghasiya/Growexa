@@ -56,13 +56,18 @@ export default async function Page({
     <div className="space-y-6">
       <PageHeader
         title="Regional media"
-        description="Pages from regional_media_pages. Empty = 0 rows. Gujarat invent import stays off. Create/import/pay require regionalMediaLive + approvals."
+        description="Pages from regional_media_pages. Empty = 0 rows. Production Gujarat CSV needs an authorized source (SCRUM-227). Local fixture import is labeled and E2E-only."
       />
       <InlineNotice
         badge={live ? "Live" : "Not live — pending provider approval"}
-        title={live ? "Regional media mutations may be enabled" : "Reads only — import and bookings gated"}
-        description="Listing is schema-backed. Ownership approve/reject stays on verification queue. Never claim directory inventory without verified rows."
+        title={live ? "Regional media mutations may be enabled" : "Reads unlocked — commercial import still gated"}
+        description="Listing is schema-backed. Use Import CSV for authorized or local-dev fixture batches. Never claim directory inventory without verified rows."
       />
+      <p className="text-sm">
+        <a className="text-brand underline" href="/admin/media/import">
+          Import CSV (authorized / local fixture)
+        </a>
+      </p>
       <FilterBar
         submitLabel="Search"
         ariaLabel="Filter regional media pages"

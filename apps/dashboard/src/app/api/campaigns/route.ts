@@ -1,23 +1,24 @@
 import { NextResponse } from "next/server";
-import { getCampaignGates, listCampaigns, prepareWizardDraft } from "@/lib/campaigns";
+import { can } from "@growexa/auth";
+import { getCampaignGates, prepareWizardDraft } from "@/lib/campaigns";
+import { fetchOrgCampaigns, insertCampaignDraft } from "@/lib/campaigns/repo";
+import { buildPrincipal } from "@/lib/nav";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
 /**
- * Campaign list / draft create — fail-closed when campaignsLive is off.
- * Never returns fabricated campaigns, metrics, or GMV.
+ * Campaign list / draft create — schema-backed; settlements stay gated.
  */
 export async function GET(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/brand/campaigns");
   const url = new URL(request.url);
-  const organizationId =
-    url.searchParams.get("organizationId") ?? "00000000-0000-4000-8000-000000000000";
-  const result = listCampaigns({
-    organizationId,
+  const result = await fetchOrgCampaigns({
+    organizationId: workspace.active.organizationId,
     page: url.searchParams.get("page") ? Number(url.searchParams.get("page")) : 1,
     pageSize: url.searchParams.get("pageSize")
       ? Number(url.searchParams.get("pageSize"))
       : 20,
-    campaigns: [],
   });
 
   const gates = getCampaignGates();
@@ -25,12 +26,31 @@ export async function GET(request: Request) {
     ...result,
     gates: {
       campaignsLive: gates.campaignsLiveFlag,
+      managementAllowed: gates.managementAllowed,
       reasons: gates.reasons,
     },
   });
 }
 
 export async function POST(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/brand/campaigns");
+  const gates = getCampaignGates();
+  if (!gates.managementAllowed) {
+    return NextResponse.json(
+      { error: "campaigns_gated", reasons: gates.reasons },
+      { status: 403 },
+    );
+  }
+
+  const principal = buildPrincipal({
+    orgRole: workspace.active.role,
+    selfServeRole: workspace.active.organization.orgType,
+    emailVerified: workspace.emailVerified,
+  });
+  if (!can(principal, "org:manage")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -49,5 +69,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: prepared.error }, { status });
   }
 
-  return NextResponse.json({ ok: true, value: prepared.value, nextStep: prepared.nextStep });
+  const persisted = await insertCampaignDraft({
+    organizationId: workspace.active.organizationId,
+    createdBy: workspace.userId,
+    draft: prepared.value,
+  });
+  if (!persisted.ok) {
+    return NextResponse.json({ error: persisted.error }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    id: persisted.id,
+    value: prepared.value,
+    nextStep: prepared.nextStep,
+    commercialLive: gates.campaignsLiveFlag,
+  });
 }

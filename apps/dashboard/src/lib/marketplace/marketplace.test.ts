@@ -42,6 +42,7 @@ test("marketplace gates fail closed by default", () => {
   assert.equal(gates.marketplaceLiveFlag, false);
   assert.equal(gates.discoveryLiveAllowed, false);
   assert.equal(gates.directoryReadAllowed, false);
+  assert.equal(gates.catalogWriteAllowed, false);
   assert.equal(gates.applicationsAllowed, false);
   assert.equal(gates.settlementLiveAllowed, false);
   assert.ok(gates.reasons.length > 0);
@@ -57,6 +58,19 @@ test("marketplace reads unlock directory without marketplaceLive", () => {
   assert.equal(gates.discoveryLiveAllowed, false);
   assert.equal(gates.directoryReadAllowed, true);
   assert.equal(gates.applicationsAllowed, false);
+});
+
+test("localCatalogWrites unlocks profile writes without commercial marketplaceLive", () => {
+  const gates = evaluateMarketplaceGates({
+    marketplaceLive: false,
+    marketplaceReads: true,
+    localCatalogWrites: true,
+    env: {},
+  });
+  assert.equal(gates.catalogWriteAllowed, true);
+  assert.equal(gates.discoveryLiveAllowed, false);
+  assert.equal(gates.applicationsAllowed, false);
+  assert.equal(gates.settlementLiveAllowed, false);
 });
 
 test("profile validation rejects non-https portfolio and exposes no private fields publicly", () => {

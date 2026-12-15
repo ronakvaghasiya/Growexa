@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AUTOMATION_TEMPLATES, templatesForOrg } from "./templates.ts";
 
-test("unified inbox and visual n8n builder stay Unavailable labels", () => {
+test("unified inbox is simulated; visual n8n builder stays Unavailable", () => {
   const unified = AUTOMATION_TEMPLATES.find((t) => t.id === "unified-inbox");
+  const native = AUTOMATION_TEMPLATES.find((t) => t.id === "native-workflow-builder");
   const visual = AUTOMATION_TEMPLATES.find((t) => t.id === "visual-n8n-builder");
   assert.ok(unified);
+  assert.ok(native);
   assert.ok(visual);
-  assert.match(unified!.gateLabel ?? "", /Unavailable/i);
+  assert.match(unified!.gateLabel ?? "", /Simulated|Meta/i);
+  assert.match(native!.gateLabel ?? "", /Simulated/i);
   assert.match(visual!.gateLabel ?? "", /Unavailable/i);
 });
 

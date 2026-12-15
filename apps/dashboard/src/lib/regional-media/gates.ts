@@ -10,6 +10,8 @@ export type RegionalMediaGateStatus = {
   regionalMediaLiveFlag: boolean;
   /** Batch I — directory/page reads without claiming live regional media */
   regionalMediaReadsFlag: boolean;
+  /** Batch K — local schema registration / fixture import */
+  localCatalogWritesFlag: boolean;
   /** Live directory / booking / import claims */
   directoryLiveAllowed: boolean;
   /** Schema-backed directory reads / honest empties */
@@ -33,6 +35,7 @@ function truthy(value: string | undefined): boolean {
 export function evaluateRegionalMediaGates(input: {
   regionalMediaLive: boolean;
   regionalMediaReads?: boolean;
+  localCatalogWrites?: boolean;
   env?: RegionalMediaEnv;
 }): RegionalMediaGateStatus {
   const env = input.env ?? process.env;
@@ -40,13 +43,19 @@ export function evaluateRegionalMediaGates(input: {
     input.regionalMediaLive || truthy(env.GROWEXA_REGIONAL_MEDIA_LIVE);
   const regionalMediaReadsFlag =
     Boolean(input.regionalMediaReads) || truthy(env.GROWEXA_REGIONAL_MEDIA_READS_LIVE);
+  const localCatalogWritesFlag =
+    Boolean(input.localCatalogWrites) || truthy(env.GROWEXA_LOCAL_CATALOG_WRITES);
   const directoryLiveAllowed = regionalMediaLiveFlag;
   const directoryReadAllowed = regionalMediaLiveFlag || regionalMediaReadsFlag;
-  const registrationAllowed = regionalMediaLiveFlag;
+  const registrationAllowed = regionalMediaLiveFlag || localCatalogWritesFlag;
   const bookingsAllowed =
     regionalMediaLiveFlag && truthy(env.GROWEXA_REGIONAL_MEDIA_BOOKINGS_LIVE);
+  // Authorized production import OR local fixture path (E2E / owner-supplied CSV)
   const importAllowed =
-    regionalMediaLiveFlag && truthy(env.GROWEXA_REGIONAL_MEDIA_IMPORT_LIVE);
+    (regionalMediaLiveFlag && truthy(env.GROWEXA_REGIONAL_MEDIA_IMPORT_LIVE)) ||
+    (localCatalogWritesFlag &&
+      (truthy(env.GROWEXA_REGIONAL_MEDIA_IMPORT_LIVE) ||
+        truthy(env.GROWEXA_REGIONAL_MEDIA_IMPORT_FIXTURE)));
   // Payments stay off until settlement provider + GST review — never before owner accept
   const paymentsAllowed =
     bookingsAllowed &&
@@ -70,6 +79,7 @@ export function evaluateRegionalMediaGates(input: {
   return {
     regionalMediaLiveFlag,
     regionalMediaReadsFlag,
+    localCatalogWritesFlag,
     directoryLiveAllowed,
     directoryReadAllowed,
     registrationAllowed,
@@ -81,7 +91,7 @@ export function evaluateRegionalMediaGates(input: {
 }
 
 export function assertRegionalMediaLive(gates: RegionalMediaGateStatus): void {
-  if (!gates.regionalMediaLiveFlag) throw new Error("regional_media_gated");
+  if (!gates.registrationAllowed) throw new Error("regional_media_gated");
 }
 
 export function assertBookingsAllowed(gates: RegionalMediaGateStatus): void {

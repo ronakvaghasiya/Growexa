@@ -90,6 +90,8 @@ export type MarketplaceServiceListing = {
   status: MarketplaceServiceStatus;
 };
 
+export type DiscoverySort = "id" | "updated_desc" | "name_asc" | "published_desc";
+
 export type DiscoveryFilters = {
   categoryId?: string;
   region?: string;
@@ -102,6 +104,7 @@ export type DiscoveryFilters = {
   page?: number;
   pageSize?: number;
   q?: string;
+  sort?: DiscoverySort;
 };
 
 export type DiscoveryPage = {

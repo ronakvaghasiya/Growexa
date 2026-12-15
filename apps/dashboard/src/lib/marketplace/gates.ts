@@ -10,6 +10,8 @@ export type MarketplaceGateStatus = {
   marketplaceLiveFlag: boolean;
   /** Batch I — directory/profile reads without claiming live marketplace */
   marketplaceReadsFlag: boolean;
+  /** Batch K — local schema catalog writes (not commercial live) */
+  localCatalogWritesFlag: boolean;
   /** Settlement / payout provider approved */
   settlementLiveAllowed: boolean;
   /** Campaign applications may mutate */
@@ -18,6 +20,8 @@ export type MarketplaceGateStatus = {
   discoveryLiveAllowed: boolean;
   /** Schema-backed directory reads / honest empties (not create/pay) */
   directoryReadAllowed: boolean;
+  /** Profile / services / shortlist persistence (local or commercial live) */
+  catalogWriteAllowed: boolean;
   reasons: string[];
 };
 
@@ -29,12 +33,15 @@ function truthy(value: string | undefined): boolean {
 export function evaluateMarketplaceGates(input: {
   marketplaceLive: boolean;
   marketplaceReads?: boolean;
+  localCatalogWrites?: boolean;
   env?: MarketplaceEnv;
 }): MarketplaceGateStatus {
   const env = input.env ?? process.env;
   const marketplaceLiveFlag = input.marketplaceLive || truthy(env.GROWEXA_MARKETPLACE_LIVE);
   const marketplaceReadsFlag =
     Boolean(input.marketplaceReads) || truthy(env.GROWEXA_MARKETPLACE_READS_LIVE);
+  const localCatalogWritesFlag =
+    Boolean(input.localCatalogWrites) || truthy(env.GROWEXA_LOCAL_CATALOG_WRITES);
   const settlementLiveAllowed =
     marketplaceLiveFlag &&
     truthy(env.GROWEXA_MARKETPLACE_SETTLEMENT_LIVE) &&
@@ -43,10 +50,14 @@ export function evaluateMarketplaceGates(input: {
     marketplaceLiveFlag && truthy(env.GROWEXA_MARKETPLACE_APPLICATIONS_LIVE);
   const discoveryLiveAllowed = marketplaceLiveFlag;
   const directoryReadAllowed = marketplaceLiveFlag || marketplaceReadsFlag;
+  const catalogWriteAllowed = marketplaceLiveFlag || localCatalogWritesFlag;
 
   const reasons: string[] = [];
   if (!marketplaceLiveFlag) {
     reasons.push("marketplaceLive flag off — Not live — pending provider approval");
+  }
+  if (!catalogWriteAllowed) {
+    reasons.push("catalog writes gated until marketplaceLive or localCatalogWrites");
   }
   if (!applicationsAllowed) {
     reasons.push("campaign applications gated until campaign backend + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE");
@@ -58,16 +69,18 @@ export function evaluateMarketplaceGates(input: {
   return {
     marketplaceLiveFlag,
     marketplaceReadsFlag,
+    localCatalogWritesFlag,
     settlementLiveAllowed,
     applicationsAllowed,
     discoveryLiveAllowed,
     directoryReadAllowed,
+    catalogWriteAllowed,
     reasons,
   };
 }
 
 export function assertMarketplaceLive(gates: MarketplaceGateStatus): void {
-  if (!gates.marketplaceLiveFlag) throw new Error("marketplace_gated");
+  if (!gates.catalogWriteAllowed) throw new Error("marketplace_gated");
 }
 
 export function assertApplicationsAllowed(gates: MarketplaceGateStatus): void {

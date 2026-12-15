@@ -17,6 +17,7 @@ import {
 } from "./deliverables";
 import {
   assertApplicationsAllowed,
+  assertCampaignsCommercialLive,
   assertCampaignsLive,
   assertCommunicationAllowed,
   assertDeliverablesAllowed,
@@ -46,6 +47,7 @@ export function getCampaignGates(): CampaignGateStatus {
   return evaluateCampaignGates({
     campaignsLive: isFeatureEnabled("campaignsLive"),
     campaignsReads: isFeatureEnabled("campaignsReadsLive"),
+    localCatalogWrites: isFeatureEnabled("localCatalogWrites"),
   });
 }
 
@@ -110,7 +112,7 @@ export function preparePublish(input: {
 }) {
   const gates = getCampaignGates();
   try {
-    assertCampaignsLive(gates);
+    assertCampaignsCommercialLive(gates);
   } catch {
     return { ok: false as const, error: "campaigns_gated" };
   }

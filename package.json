@@ -17,6 +17,7 @@
     "smoke:staging": "node ./scripts/smoke-staging.mjs",
     "smoke:razorpay-sandbox": "node ./scripts/smoke-razorpay-sandbox.mjs",
     "seed:local": "node ./scripts/seed-local.mjs",
+    "seed:catalog-fixtures": "node ./scripts/seed-catalog-fixtures.mjs",
     "dr:local": "node ./scripts/dr-local-dump-restore.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,md,json,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json,css}\""

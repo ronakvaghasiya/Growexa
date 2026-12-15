@@ -17,7 +17,8 @@ export default async function MediaOwnerHomePage() {
       <h1 className="font-display text-2xl font-semibold">Media pages</h1>
       <p className="text-sm text-ink-muted">
         Register regional media pages with validated handles/URLs. Unpublished until ownership
-        review; duplicates blocked. Gujarat invent import stays off.
+        review; duplicates blocked. Production Gujarat CSV import requires an authorized source
+        (SCRUM-227); local fixture CSV is for E2E only.
       </p>
       <GatedPanel
         title={live ? "No pages registered" : "Registration not live"}

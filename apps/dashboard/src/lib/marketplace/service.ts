@@ -34,6 +34,7 @@ export function getMarketplaceGates(): MarketplaceGateStatus {
   return evaluateMarketplaceGates({
     marketplaceLive: isFeatureEnabled("marketplaceLive"),
     marketplaceReads: isFeatureEnabled("marketplaceReadsLive"),
+    localCatalogWrites: isFeatureEnabled("localCatalogWrites"),
   });
 }
 
