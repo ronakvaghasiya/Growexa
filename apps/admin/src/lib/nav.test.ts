@@ -77,6 +77,25 @@ test("Batch E P&L/tax unlocked without financeLive or billingLive", () => {
   assert.equal(canAccessAdminPath("/admin/tax", "finance"), true);
 });
 
+test("Batch F credits/usage/automation logs/refunds unlocked without providers", () => {
+  const nav = filterAdminNav("super_admin");
+  const credits = nav.find((n) => n.id === "ai-credits");
+  const usage = nav.find((n) => n.id === "api-usage");
+  const automation = nav.find((n) => n.id === "automation");
+  const refunds = nav.find((n) => n.id === "refunds");
+  const transactions = nav.find((n) => n.id === "transactions");
+  const billing = nav.find((n) => n.id === "billing");
+  assert.ok(credits && !credits.locked);
+  assert.ok(usage && !usage.locked);
+  assert.ok(automation && !automation.locked);
+  assert.ok(refunds && !refunds.locked);
+  assert.ok(transactions?.locked);
+  assert.ok(billing?.locked);
+  assert.equal(canAccessAdminPath("/admin/ai-credits", "finance"), true);
+  assert.equal(canAccessAdminPath("/admin/api-usage", "finance"), true);
+  assert.equal(canAccessAdminPath("/admin/refunds", "finance"), true);
+});
+
 test("path access respects permissions", () => {
   assert.equal(canAccessAdminPath("/admin/users", "finance"), false);
   assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);

@@ -488,45 +488,56 @@ async function pagedSelect<T>(
   return { rows: (data ?? []) as unknown as T[], total: count ?? 0 };
 }
 
-export function listAiCreditAccounts(opts: { page?: number } = {}) {
+export function listAiCreditAccounts(opts: { page?: number; organizationId?: string } = {}) {
   return pagedSelect<AiCreditAccountRow>("ai_credit_accounts", "organization_id, balance, reserved, updated_at", {
     page: opts.page,
     order: { column: "updated_at", ascending: false },
+    eq: { organization_id: opts.organizationId },
   });
 }
 
-export function listAiCreditLedger(opts: { page?: number; organizationId?: string } = {}) {
+export function listAiCreditLedger(
+  opts: { page?: number; organizationId?: string; txType?: string } = {},
+) {
   return pagedSelect<AiCreditLedgerRow>(
     "ai_credit_ledger",
     "id, organization_id, tx_type, amount, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { organization_id: opts.organizationId },
+      eq: { organization_id: opts.organizationId, tx_type: opts.txType },
     },
   );
 }
 
-export function listAiUsageEvents(opts: { page?: number; feature?: string } = {}) {
+export function listAiUsageEvents(
+  opts: { page?: number; feature?: string; organizationId?: string; status?: string } = {},
+) {
   return pagedSelect<AiUsageEventRow>(
     "ai_usage_events",
     "id, organization_id, feature, model, input_tokens, output_tokens, status, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { feature: opts.feature },
+      eq: {
+        feature: opts.feature,
+        organization_id: opts.organizationId,
+        status: opts.status,
+      },
     },
   );
 }
 
-export function listAutomationDispatches(opts: { page?: number; status?: string } = {}) {
+export function listAutomationDispatches(
+  opts: { page?: number; status?: string; workflowKey?: string } = {},
+) {
   return pagedSelect<AutomationDispatchRow>(
     "automation_dispatches",
     "id, organization_id, workflow_key, status, attempt, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { status: opts.status },
+      eq: { status: opts.status, workflow_key: opts.workflowKey },
     },
   );
 }
@@ -566,14 +577,16 @@ export function listBillingPaymentEvents(opts: { page?: number; status?: string 
   );
 }
 
-export function listBillingRefunds(opts: { page?: number; status?: string } = {}) {
+export function listBillingRefunds(
+  opts: { page?: number; status?: string; organizationId?: string } = {},
+) {
   return pagedSelect<BillingRefundRow>(
     "billing_refunds",
     "id, organization_id, invoice_id, amount_minor, currency, reason, status, created_at",
     {
       page: opts.page,
       order: { column: "created_at", ascending: false },
-      eq: { status: opts.status },
+      eq: { status: opts.status, organization_id: opts.organizationId },
     },
   );
 }

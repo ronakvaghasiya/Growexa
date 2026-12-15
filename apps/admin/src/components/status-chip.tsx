@@ -7,12 +7,16 @@ const SUCCESS = new Set([
   "paid",
   "settled",
   "success",
+  "succeeded",
   "enabled",
   "approved",
   "live",
   "verified",
   "published",
   "recorded",
+  "grant",
+  "sent",
+  "ok",
 ]);
 const WARNING = new Set([
   "paused",
@@ -29,6 +33,8 @@ const WARNING = new Set([
   "derived",
   "skipped",
   "inactive",
+  "queued",
+  "manual",
 ]);
 const DANGER = new Set([
   "disabled",

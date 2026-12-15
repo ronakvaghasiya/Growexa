@@ -16,13 +16,20 @@ export const ADMIN_FEATURE_FLAGS = {
   cmsLive: true,
   /** Batch A shipped — keep honest with live Help/admin queue */
   supportTicketsLive: true,
+  /** Licensed n8n / workflow ops — stays off (B-N8N-1). */
   automationWorkflowsLive: false,
+  /** Batch F — schema dispatch log reads (not workflow builder). */
+  automationLogsLive: true,
   regionalMediaLive: false,
   /** Batch C — admin review queue against existing verification tables (not marketplaceLive) */
   verificationQueueLive: true,
   campaignModerationLive: false,
-  apiUsageLive: false,
-  aiCreditsLive: false,
+  /** Batch F — ai_usage_events reads + filters (provider metering still off). */
+  apiUsageLive: true,
+  /** Batch F — credit accounts/ledger + manual grant RPC (not Razorpay top-up). */
+  aiCreditsLive: true,
+  /** Batch F — billing_refunds reads; provider execution stays on paymentsProvider. */
+  refundsReadLive: true,
   /** Batch D — coupon catalog CRUD (checkout still billingLive-gated) */
   couponsLive: true,
   /** Batch D — platform expense ledger */

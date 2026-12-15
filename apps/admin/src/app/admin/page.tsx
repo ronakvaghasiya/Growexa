@@ -48,15 +48,27 @@ export default async function AdminOverviewPage() {
     },
     {
       id: "credits",
-      label: "AI credits",
-      available: true,
-      detail: "Credit accounts / ledger read-only",
+      label: "AI credits / usage",
+      available: ADMIN_FEATURE_FLAGS.aiCreditsLive && ADMIN_FEATURE_FLAGS.apiUsageLive,
+      detail: "Schema reads + manual grants; no Razorpay top-ups",
+    },
+    {
+      id: "automation",
+      label: "Automation logs",
+      available: ADMIN_FEATURE_FLAGS.automationLogsLive,
+      detail: "Dispatch receipts; n8n workflows still gated",
+    },
+    {
+      id: "refunds",
+      label: "Refunds",
+      available: ADMIN_FEATURE_FLAGS.refundsReadLive,
+      detail: "billing_refunds reads; provider execution off",
     },
     {
       id: "finance",
       label: "P&L / tax",
       available: ADMIN_FEATURE_FLAGS.pnlLive && ADMIN_FEATURE_FLAGS.taxPlanningLive,
-      detail: "Schema-derived rollups; filings / financeLive still off",
+      detail: "Schema-derived rollups; formal filings still off",
     },
     {
       id: "cms",

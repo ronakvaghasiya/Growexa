@@ -14,8 +14,10 @@ test("marketplace and finance flags default off", () => {
   assert.equal(isAdminFeatureEnabled("cmsLive"), true);
   assert.equal(ADMIN_FEATURE_FLAGS.couponsLive, true);
   assert.equal(ADMIN_FEATURE_FLAGS.expensesLive, true);
-  assert.equal(ADMIN_FEATURE_FLAGS.aiCreditsLive, false);
-  assert.equal(ADMIN_FEATURE_FLAGS.apiUsageLive, false);
+  assert.equal(ADMIN_FEATURE_FLAGS.aiCreditsLive, true);
+  assert.equal(ADMIN_FEATURE_FLAGS.apiUsageLive, true);
+  assert.equal(ADMIN_FEATURE_FLAGS.automationLogsLive, true);
+  assert.equal(ADMIN_FEATURE_FLAGS.refundsReadLive, true);
   assert.equal(ADMIN_FEATURE_FLAGS.automationWorkflowsLive, false);
   assert.equal(ADMIN_FEATURE_FLAGS.supportTicketsLive, true);
   assert.equal(ADMIN_FEATURE_FLAGS.verificationQueueLive, true);
