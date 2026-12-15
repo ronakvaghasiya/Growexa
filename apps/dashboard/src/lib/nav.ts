@@ -377,6 +377,12 @@ export const DASHBOARD_NAV: NavItem[] = [
     gatedWhenDisabled: true,
   },
   {
+    id: "help",
+    label: "Help Centre",
+    href: "/app/help",
+    section: "account",
+  },
+  {
     id: "settings",
     label: "Settings",
     href: "/app/settings/profile",
@@ -482,7 +488,11 @@ export function canAccessPath(
       (ctx.orgType === "agency" || ctx.orgType === "business") && can(principal, "org:manage")
     );
   }
-  if (pathname.startsWith("/app/settings") || pathname === "/app/notifications") {
+  if (
+    pathname.startsWith("/app/settings") ||
+    pathname === "/app/notifications" ||
+    pathname.startsWith("/app/help")
+  ) {
     return true;
   }
   if (pathname === "/app" || pathname === "/app/") {

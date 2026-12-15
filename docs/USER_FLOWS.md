@@ -6,8 +6,9 @@
 | Ticket | SCRUM-36 (T-012) |
 | Epic | SCRUM-6 |
 | Status | **Provisional** — draft PRD scope; not user-tested |
-| Related | `SITEMAP.md`, `WIREFRAMES.md`, `PRD.md` |
+| Related | `SITEMAP.md`, `WIREFRAMES.md`, `PRD.md`, `ADOPTION_TOUR_LIBRARY.md` |
 | Artifact note | Text diagrams only — **no Figma claimed** |
+| Adoption (2026-12-15) | Role-aware welcome + Driver.js tours + Getting Started checklist + Help Centre; media partner maps to authorized `/app/media` routes (no separate `org_type`) |
 
 Each flow documents **success**, **error**, **empty**, and **permission-denied** paths.
 

@@ -28,7 +28,10 @@ export function DashboardHeader({
   onOpenNav: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/80 sm:px-6">
+    <header
+      data-tour="header"
+      className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-bg/80 sm:px-6"
+    >
       <Button
         type="button"
         variant="ghost"
@@ -53,6 +56,13 @@ export function DashboardHeader({
             {workspaceName}
           </span>
         )}
+        <a
+          href="/app/help"
+          data-tour="help"
+          className="hidden rounded-md px-2 py-1.5 text-sm font-medium text-ink-muted hover:bg-bg-elevated hover:text-ink focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline"
+        >
+          Help
+        </a>
         <ThemeToggle />
         <NotificationBell unreadCount={unreadCount} />
         <ProfileMenu displayName={displayName} email={email} />

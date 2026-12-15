@@ -77,6 +77,7 @@ export function AdminShell({
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     title={compact ? item.label : undefined}
+                    data-tour={`nav-${item.id}`}
                     className={cn(
                       "flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
                       "focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",
@@ -104,6 +105,7 @@ export function AdminShell({
     <div className="min-h-screen bg-bg text-ink">
       <div className="flex min-h-screen">
         <aside
+          data-tour="admin-sidebar"
           className={cn(
             "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-bg-muted/90 p-3 lg:flex",
             collapsed ? "w-[72px]" : "w-64",
@@ -174,7 +176,10 @@ export function AdminShell({
         ) : null}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+          <header
+            data-tour="admin-header"
+            className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6"
+          >
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -193,11 +198,20 @@ export function AdminShell({
                 </p>
               </div>
             </div>
-            <form action={adminLogoutAction}>
-              <Button type="submit" variant="secondary" size="sm">
-                Log out
-              </Button>
-            </form>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/admin/help"
+                data-tour="admin-help"
+                className="rounded-md px-2 py-1.5 text-sm text-ink-muted hover:bg-bg-elevated hover:text-ink"
+              >
+                Help
+              </Link>
+              <form action={adminLogoutAction}>
+                <Button type="submit" variant="secondary" size="sm">
+                  Log out
+                </Button>
+              </form>
+            </div>
           </header>
           <main id="main" className="mx-auto w-full max-w-[1200px] flex-1 p-4 sm:p-6">
             {children}

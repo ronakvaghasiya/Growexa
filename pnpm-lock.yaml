@@ -23,6 +23,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@growexa/adoption':
+        specifier: workspace:*
+        version: link:../../packages/adoption
       '@growexa/analytics':
         specifier: workspace:*
         version: link:../../packages/analytics
@@ -44,6 +47,9 @@ importers:
       '@growexa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      driver.js:
+        specifier: ^1.3.5
+        version: 1.14.0
       next:
         specifier: ^15.1.0
         version: 15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -90,6 +96,9 @@ importers:
 
   apps/dashboard:
     dependencies:
+      '@growexa/adoption':
+        specifier: workspace:*
+        version: link:../../packages/adoption
       '@growexa/analytics':
         specifier: workspace:*
         version: link:../../packages/analytics
@@ -111,6 +120,9 @@ importers:
       '@growexa/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      driver.js:
+        specifier: ^1.3.5
+        version: 1.14.0
       next:
         specifier: ^15.1.0
         version: 15.5.29(@playwright/test@1.65.2)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -227,6 +239,27 @@ importers:
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@1.21.7)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/adoption:
+    devDependencies:
+      '@growexa/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@growexa/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.7
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@1.21.7)
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -1325,6 +1358,9 @@ packages:
   doctrine@2.1.0:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
     engines: {node: '>=0.10.0'}
+
+  driver.js@1.14.0:
+    resolution: {integrity: sha512-BnCFuNU8QO2rrYiDra43Ortx6D6chqMvEMF1q3fWQfsC3xNyCX4T1P1vZDTXTxGdtcXh2v5r11hxSpNLF3DJVw==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -3041,6 +3077,8 @@ snapshots:
   doctrine@2.1.0:
     dependencies:
       esutils: 2.0.3
+
+  driver.js@1.14.0: {}
 
   dunder-proto@1.0.1:
     dependencies:

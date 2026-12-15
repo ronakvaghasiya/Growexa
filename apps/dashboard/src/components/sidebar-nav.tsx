@@ -41,6 +41,7 @@ export function SidebarNav({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
+                  data-tour={`nav-${item.id}`}
                   className={cn(
                     "relative flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
                     "focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus",

@@ -11,6 +11,7 @@
     "test": "tsx --test src/lib/nav.test.ts src/lib/feature-flags.test.ts src/lib/provider-approvals.test.ts src/lib/session-auth.test.ts src/lib/finance-gates.test.ts src/lib/mfa-enroll.test.ts src/lib/admin-format.test.ts src/lib/copy-hygiene.test.ts src/lib/commercial-metrics.test.ts"
   },
   "dependencies": {
+    "@growexa/adoption": "workspace:*",
     "@growexa/analytics": "workspace:*",
     "@growexa/auth": "workspace:^",
     "@growexa/billing": "workspace:*",
@@ -18,6 +19,7 @@
     "@growexa/observability": "workspace:*",
     "@growexa/security": "workspace:*",
     "@growexa/ui": "workspace:*",
+    "driver.js": "^1.3.5",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

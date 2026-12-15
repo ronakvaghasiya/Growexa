@@ -217,6 +217,20 @@ export const ADMIN_NAV: AdminNavItem[] = [
     section: "system",
   },
   { id: "roles", label: "Roles", href: "/admin/roles", permission: "admin:roles:manage", section: "system" },
+  {
+    id: "activation",
+    label: "Activation",
+    href: "/admin/activation",
+    permission: "admin:users:read",
+    section: "system",
+  },
+  {
+    id: "help",
+    label: "Help",
+    href: "/admin/help",
+    permission: "admin:access",
+    section: "system",
+  },
   { id: "settings", label: "Settings", href: "/admin/settings", permission: "admin:settings:write", section: "system" },
 ];
 

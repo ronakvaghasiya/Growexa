@@ -109,6 +109,7 @@ export function DashboardShell({
       </a>
       <div className="flex min-h-screen">
         <aside
+          data-tour="sidebar"
           className={cn(
             "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-bg-muted/90 p-3 lg:flex",
             collapsed ? "w-[72px]" : "w-60",

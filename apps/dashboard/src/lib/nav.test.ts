@@ -154,5 +154,8 @@ test("groupNavBySection keeps CRM then Agency order for agency admin", () => {
   assert.ok(labels.includes("crm"));
   assert.ok(labels.includes("agency"));
   assert.ok(labels.indexOf("crm") < labels.indexOf("agency"));
-  assert.equal(groups.find((g) => g.section === "account")?.items[0]?.id, "settings");
+  assert.equal(groups.find((g) => g.section === "account")?.items[0]?.id, "help");
+  assert.ok(
+    groups.find((g) => g.section === "account")?.items.some((i) => i.id === "settings"),
+  );
 });

@@ -24,6 +24,7 @@ const WARNING = new Set([
   "reserved",
   "unavailable",
   "estimated",
+  "skipped",
 ]);
 const DANGER = new Set([
   "disabled",
