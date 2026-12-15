@@ -61,8 +61,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     label: "Moderation",
     href: "/admin/moderation",
     permission: "admin:creators:moderate",
-    feature: "marketplaceLive",
-    gatedWhenDisabled: true,
     section: "ops",
   },
   {

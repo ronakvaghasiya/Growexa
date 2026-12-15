@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Updated | 2026-12-02 |
+| Updated | 2026-12-15 (Batch C register Google CTA) |
 | Epic | SCRUM-8 |
 | Package | `@growexa/auth` |
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Register | `/register` (dashboard) | Email/password; email verification required before workspace access (when autoconfirm off) |
 | Login / logout | `/login`, server action logout | Generic invalid-credential error |
-| Google OAuth | dashboard `/login` → `startGoogleOAuthAction` → `/auth/callback` | Local provider wired in `supabase/config.jsonc` via `env(SUPABASE_AUTH_EXTERNAL_GOOGLE_*)`; paste secrets into gitignored `supabase/.env` |
+| Google OAuth | dashboard `/login` + `/register` → `startGoogleOAuthAction` → `/auth/callback` | Local provider enabled in `supabase/config.jsonc` via `env(SUPABASE_AUTH_EXTERNAL_GOOGLE_*)`; secrets only in gitignored `supabase/.env`. Honest `google_oauth_pending` when provider URL fails; cloud client still owner-gated |
 | Email verify | `/verify-email`, `/auth/callback` | Resend with basic rate limit; middleware gate via `resolveAuthGate` |
 | Password reset | `/forgot-password`, `/reset-password` | Enumeration-safe generic response; expired/policy errors surfaced |
 | Role onboarding | `/onboarding` | RPC `complete_role_onboarding`; no admin self-reg; error codes surfaced |

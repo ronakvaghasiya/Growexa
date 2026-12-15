@@ -12,7 +12,7 @@ import {
   Stack,
 } from "@growexa/ui";
 import { PASSWORD_POLICY_HINT } from "@growexa/auth";
-import { registerAction } from "@/lib/auth-actions";
+import { registerAction, startGoogleOAuthAction } from "@/lib/auth-actions";
 
 export default async function RegisterPage({
   searchParams,
@@ -39,7 +39,9 @@ export default async function RegisterPage({
                       ? PASSWORD_POLICY_HINT
                       : errorParam === "signup_failed"
                         ? "Unable to create account with that email."
-                        : "Check your details and try again."}
+                        : errorParam === "google_oauth_pending"
+                          ? "Google OAuth credentials are not provisioned yet."
+                          : "Check your details and try again."}
                   </p>
                 ) : null}
                 <label className="text-sm font-medium" htmlFor="display_name">
@@ -71,6 +73,20 @@ export default async function RegisterPage({
                 </p>
               </Stack>
             </form>
+            <div className="mt-4 space-y-3">
+              <p className="text-center text-xs text-ink-muted">or</p>
+              <form action={startGoogleOAuthAction}>
+                <input type="hidden" name="next" value="/onboarding" />
+                <input type="hidden" name="error_return" value="/register" />
+                <Button type="submit" variant="outline" className="w-full">
+                  Continue with Google
+                </Button>
+              </form>
+              <p className="text-xs text-ink-muted">
+                Google sign-in uses the local Supabase provider when credentials are
+                configured; otherwise you will see an honest unavailable message.
+              </p>
+            </div>
           </CardContent>
         </Card>
       </Container>

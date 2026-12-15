@@ -14,6 +14,8 @@
     "test:e2e": "pnpm --filter @growexa/e2e test:e2e",
     "test:smoke": "pnpm --filter @growexa/e2e test:smoke",
     "smoke": "node ./scripts/smoke-check.mjs",
+    "smoke:staging": "node ./scripts/smoke-staging.mjs",
+    "smoke:razorpay-sandbox": "node ./scripts/smoke-razorpay-sandbox.mjs",
     "seed:local": "node ./scripts/seed-local.mjs",
     "dr:local": "node ./scripts/dr-local-dump-restore.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,md,json,css}\"",

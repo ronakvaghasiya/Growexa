@@ -4,9 +4,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Batch B (2026-12-15):** Local DR dump→scratch restore (`pnpm dr:local` / `scripts/dr-local-dump-restore.mjs`); evidence docs `DISASTER_RECOVERY.md` + `BACKUP_RECOVERY.md` drill row; CI/release checklist hardened in `RELEASE_VALIDATION.md`. Local verified **~43%**; production **~0%**. **NOT production-ready.** Cloud B-BACKUP-1 still open. No Meta/Razorpay/marketplace/`billingLive` flips; dumps never committed (`.local/` gitignored).
-- **Batch A (2026-12-15):** Real support tickets + in-app notifications — migration `20261215180000_support_and_notifications.sql`; Help Centre submit/thread; admin `/admin/support` queue + detail; `notificationsBackend=true`. Audits updated.
-- **Final-product audits (2026-12-15):** Local verified ACs **~43%** (post–Batch B); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked.
+- **Batch C (2026-12-15):** Staging + Razorpay sandbox smokes fail-closed (`pnpm smoke:staging` / `pnpm smoke:razorpay-sandbox` → exit 2 BLOCKED, no invented hosts/keys); admin verification + review moderation writes (migration `20261215190000`, queues live without `marketplaceLive`); honesty `supportTicketsLive=true`; Google CTA on `/register`. Local verified **~45%**; production **~0%**. **NOT production-ready.**
+- **Batch B (2026-12-15):** Local DR dump→scratch restore (`pnpm dr:local`); CI/docs hardened. Cloud B-BACKUP-1 still open. No Meta/Razorpay/marketplace/`billingLive` flips.
+- **Batch A (2026-12-15):** Real support tickets + in-app notifications — migration `20261215180000`; Help Centre + admin queue; `notificationsBackend=true`.
+- **Final-product audits (2026-12-15):** Local verified ACs **~45%** (post–Batch C); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked.
 - **Product adoption batch (2026-12-15):** Welcome/tours/checklist/Help Centre/`@growexa/adoption`; migration `20261215170000`. Library: `docs/ADOPTION_TOUR_LIBRARY.md`.
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
@@ -70,11 +71,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Batch B shipped (local):** SCRUM-266 local schema DR drill + CI/docs checklist — cloud B-BACKUP-1 still owner-gated
-- **Batch C:** Staging smoke after secrets; Razorpay sandbox after test keys; optional schema-ready admin writes (no provider key flips)
+- **Batch C shipped (local):** Fail-closed staging/Razorpay smokes + admin verification/moderation queues — staging URL + Razorpay test keys still owner-gated
+- **Batch D:** Staging host secrets → real `pnpm smoke:staging`; and/or Razorpay test keys → `pnpm smoke:razorpay-sandbox`; else schema-ready CMS/coupons honesty or OPENAI Studio polish if key present
 - Owner visual review of homepage + commercial shots; founder brand lock (Volt Lattice vs Harbor Forge)
-- Staging secrets + cloud `db push` (adoption + Batch A migrations); Razorpay test keys then sandbox only
+- Staging secrets + cloud `db push` (adoption + Batch A/C migrations); Razorpay test keys then sandbox only
 - Still no Meta/marketplace/campaign/`billingLive` flips without founder+provider evidence
 - B-BACKUP-1 **cloud** / B-GST-1 / B-IP-1 / B-N8N-1 human gates
 - Harbor Forge kill-switch retained until explicit brand decision
-- CSP: prod nonce + strict-dynamic; Next.js **dev** may allow `unsafe-eval` via `prepareCspMiddlewareHeaders`

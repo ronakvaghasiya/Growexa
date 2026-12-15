@@ -129,6 +129,7 @@ export async function resendVerificationAction() {
 export async function startGoogleOAuthAction(formData: FormData) {
   if (!dashboardSupabaseReady()) redirectUnconfigured("/login");
   const next = safeRedirectPath(String(formData.get("next") ?? "/app"));
+  const errorReturn = safeRedirectPath(String(formData.get("error_return") ?? "/login"));
   const origin = (await headers()).get("origin") ?? "http://localhost:3001";
   const supabase = await createDashboardSupabase();
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -138,7 +139,7 @@ export async function startGoogleOAuthAction(formData: FormData) {
     },
   });
   if (error || !data.url) {
-    redirect("/login?error=google_oauth_pending");
+    redirect(`${errorReturn}?error=google_oauth_pending`);
   }
   redirect(data.url);
 }

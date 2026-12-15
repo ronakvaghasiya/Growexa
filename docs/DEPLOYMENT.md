@@ -32,7 +32,9 @@ Checklist (human + CI):
 2. Load secrets from host secret store into GitHub Environment `staging` (empty placeholders only in `.env.staging.example`).
 3. Apply migrations against **staging** DB only (blocked today by SCRUM-8 Docker/cloud keys).
 4. Deploy website / dashboard / admin with `GROWEXA_ENV=staging`.
-5. Run smoke: `E2E_WEBSITE_URL=https://<staging> pnpm test:smoke`.
+5. Run smoke: `SMOKE_STAGING_URL=https://<staging> pnpm smoke:staging` (or `E2E_WEBSITE_URL=… pnpm test:smoke`).
+
+Fail-closed helper: `pnpm smoke:staging` exits **2 BLOCKED** when no staging URL is set — see `docs/STAGING_SMOKE.md`. Do not invent hosts.
 
 CI job `deploy-staging` prints required secrets and exits 0 only when `STAGING_DEPLOY_ENABLED=true` **and** required secret names are present as repository environment secrets (values never echoed).
 

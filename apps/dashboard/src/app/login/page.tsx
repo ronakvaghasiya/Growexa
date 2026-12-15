@@ -77,6 +77,7 @@ export default async function LoginPage({
               </form>
               <form action={startGoogleOAuthAction}>
                 <input type="hidden" name="next" value={next} />
+                <input type="hidden" name="error_return" value="/login" />
                 <Button type="submit" variant="outline" className="w-full">
                   Continue with Google
                 </Button>

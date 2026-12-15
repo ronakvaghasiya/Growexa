@@ -41,6 +41,18 @@ test("commercial metrics nav is unlocked without inventing financeLive", () => {
   assert.equal(canAccessAdminPath("/admin/commercial", "finance"), true);
 });
 
+test("support + verification queues unlocked; marketplaceLive still gates creators commerce", () => {
+  const nav = filterAdminNav("super_admin");
+  const support = nav.find((n) => n.id === "support");
+  const verification = nav.find((n) => n.id === "verification");
+  const moderation = nav.find((n) => n.id === "moderation");
+  const commissions = nav.find((n) => n.id === "commissions");
+  assert.ok(support && !support.locked);
+  assert.ok(verification && !verification.locked);
+  assert.ok(moderation && !moderation.locked);
+  assert.ok(commissions?.locked);
+});
+
 test("path access respects permissions", () => {
   assert.equal(canAccessAdminPath("/admin/users", "finance"), false);
   assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);

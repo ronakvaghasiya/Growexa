@@ -8,10 +8,12 @@ export const ADMIN_FEATURE_FLAGS = {
   financeLive: false,
   paymentsProvider: false,
   cmsLive: false,
-  supportTicketsLive: false,
+  /** Batch A shipped — keep honest with live Help/admin queue */
+  supportTicketsLive: true,
   automationWorkflowsLive: false,
   regionalMediaLive: false,
-  verificationQueueLive: false,
+  /** Batch C — admin review queue against existing verification tables (not marketplaceLive) */
+  verificationQueueLive: true,
   campaignModerationLive: false,
   apiUsageLive: false,
   aiCreditsLive: false,

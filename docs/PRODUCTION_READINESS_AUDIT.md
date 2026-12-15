@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch B) |
-| HEAD | post–Batch B (after `03213b1` / audits `4046190`) |
+| Audit date | 2026-12-15 (Batch C) |
+| HEAD | post–Batch C (after Batch B `08433e6`) |
 | Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
@@ -15,8 +15,8 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications + local DR** | Batch 8 + Batch A + Batch B `pnpm dr:local` |
-| Staging | **Not deployed** | `externally_blocked` — secrets/host |
+| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation + local DR** | Batch 8 + A/B/C |
+| Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
 **Explicit:** Growexa is **NOT production-ready** until staging+prod smoke, provider approvals for any claimed-live module, founder brand/price locks, backup drill evidence, and critical security/compliance human gates clear.
@@ -29,10 +29,10 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | --- | --- | --- | --- | --- | --- |
 | Monorepo builds (3 apps) | SCRUM-47…57, 283 | `pnpm build` sequential; Batch 8 pass | local | `locally_verified` | — |
 | CI quality gate | SCRUM-57 | `.github/workflows/ci.yml` lint/typecheck/test/build + website e2e; paths in `RELEASE_VALIDATION.md` Batch B | CI | `implemented` | Confirm green on `main` pushes |
-| Staging deploy | SCRUM-285 | CI `deploy-staging` fail-closed; `docs/DEPLOYMENT.md` | staging | `externally_blocked` | `STAGING_DEPLOY_ENABLED` + host secrets |
+| Staging deploy | SCRUM-285 | CI `deploy-staging` fail-closed; `docs/STAGING_SMOKE.md` + `pnpm smoke:staging` | staging | `externally_blocked` | Host URL + secrets |
 | Domains & SSL | SCRUM-286 | `docs/DOMAINS.md` | prod | `externally_blocked` | Owner DNS + TLS host |
 | Production deploy | SCRUM-287 | CI `deploy-production` Environment approval | prod | `externally_blocked` | `PRODUCTION_DEPLOY_ENABLED` + written approval |
-| Production smoke | SCRUM-288 | `pnpm test:smoke` against prod URL | prod | `externally_blocked` | Prod URL |
+| Production smoke | SCRUM-288 | `pnpm test:smoke` / staging helper `pnpm smoke:staging` | prod | `externally_blocked` | Prod URL |
 | Local release validation | Batch 8 + B | `docs/RELEASE_VALIDATION.md` — 0 fails; CI/DR checklist | local | `locally_verified` | — |
 | Health endpoints | — | `/api/health` website/dashboard/admin | local | `locally_verified` | Staging/prod URLs |
 | Monitoring & alerts | SCRUM-284 | `packages/observability`, `docs/MONITORING.md` | — | `partial` | Hosted APM/alerting wiring |
@@ -51,8 +51,10 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Razorpay live / sandbox | SCRUM-190…203 | `billingLive=false`; sandbox checklist | — | `externally_blocked` | Keys + price lock |
 | Marketplace / campaigns live | SCRUM-204…240 | flags false | — | `externally_blocked` | Founder + compliance |
 | Gujarat directory | SCRUM-227 | import gated | — | `externally_blocked` | Authorized source |
-| Support tickets | SCRUM-129 | migration `20261215180000`, Help + `/admin/support` | local | `locally_verified` (Batch A) | Cloud push |
+| Support tickets | SCRUM-129 | migration `20261215180000`, Help + `/admin/support`; `supportTicketsLive=true` | local | `locally_verified` (Batch A/C) | Cloud push |
 | Notifications | SCRUM-102 | `app_notifications` + mark-read | local | `locally_verified` (Batch A) | Cloud push |
+| Verification / moderation queues | SCRUM-107+ | `20261215190000` RPCs; `/admin/verification` + `/admin/moderation` | local | `locally_verified` (Batch C) | Cloud push; not marketplaceLive |
+| Razorpay sandbox smoke | SCRUM-191 | `pnpm smoke:razorpay-sandbox` | local | `externally_blocked` | Test keys absent (exit 2) |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |
 | Performance | SCRUM-283 | docs + local builds | local | `partial` | Prod RUM/Lighthouse |
 | Paid pilot / revenue | SCRUM-300…304 | ₹0 ledger | — | `externally_blocked` | Sales |
@@ -63,7 +65,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Local Supabase (`sg docker` / `npx supabase`) | Available | `pnpm seed:local`; migrations through `20261215180000`; `pnpm dr:local` |
+| Local Supabase (`sg docker` / `npx supabase`) | Available | `pnpm seed:local`; migrations through `20261215190000`; `pnpm dr:local` |
 | Cloud Supabase link/push | Blocked | Human |
 | DNS / custom domains | Blocked | `docs/DOMAINS.md` |
 | SSL/TLS | Blocked | Host termination expected |
@@ -84,7 +86,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | S2 | High | No **cloud/prod** backup drill | Local `pnpm dr:local` pass; still run B-BACKUP-1 cloud before prod data |
 | S3 | High | No staging auth’d E2E | Provision staging + smoke |
 | S4 | Medium | Style CSP still allows `unsafe-inline` styles | Track; script nonce OK |
-| S5 | Medium | Google OAuth stub | Honest error until client IDs |
+| S5 | Medium | Google OAuth cloud client | Local provider wired; register/login CTA; cloud still owner-gated |
 | S6 | Process | Board Done overclaims (support, notifications, Gujarat) | Fix code or reopen honesty in comments |
 
 No unresolved **critical code** vulnerability claimed from this pass; **process/infra** blockers prevent production declaration.

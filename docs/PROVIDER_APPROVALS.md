@@ -70,8 +70,8 @@ Do **not** invent keys or flip `billingLive` / `GROWEXA_PAYMENTS_LIVE` / `RAZORP
 | Founder + CA price lock → `GROWEXA_PRICES_APPROVED` | Founder + CA | **Blocked** |
 | Confirm UI: `/app/settings/subscription` shows **Not live**; Manage billing disabled | QA | Fail-closed code path |
 | Confirm admin `/admin/billing` + `/admin/pricing` draft / Unavailable without live gates | QA | Fail-closed code path |
-| Optional: sandbox checkout smoke **after** test keys exist — record evidence date here | QA | **Blocked** Batch 8 (2026-12-02) — no `RAZORPAY_KEY_*` in local/staging env; see `docs/RELEASE_VALIDATION.md` |
-| Live mode (`RAZORPAY_MODE=live` + payments flags) | Founder + provider | **Do not flip in Batch 8** |
+| Optional: sandbox checkout smoke **after** test keys exist — record evidence date here | QA | **Blocked** Batch C (2026-12-15) — `pnpm smoke:razorpay-sandbox` exit **2**; no `RAZORPAY_KEY_*` in env; see `scripts/smoke-razorpay-sandbox.mjs` |
+| Live mode (`RAZORPAY_MODE=live` + payments flags) | Founder + provider | **Do not flip in Batch C** |
 
 Operator surfaces: `/admin/settings`, `/app/settings/integrations`, `/app/settings/subscription`.
 

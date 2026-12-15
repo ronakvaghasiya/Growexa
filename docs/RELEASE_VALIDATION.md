@@ -258,3 +258,23 @@ pnpm dr:local            # SCRUM-266 local schema dump→restore (see docs/DISAS
 | Result | **pass** — 113 public tables restored; 113 RLS; sample tables incl. support/notifications |
 | Evidence file | `.local/dr-dumps/LAST_DRILL.json` (gitignored) |
 | Docs | `docs/DISASTER_RECOVERY.md`, `docs/BACKUP_RECOVERY.md` |
+
+---
+
+## Batch C addendum (2026-12-15) — staging/Razorpay fail-closed + admin queues
+
+**NOT production-ready.** Local ~45%; prod ~0%.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `pnpm smoke:staging` | **blocked** exit 2 | No staging URL; `docs/STAGING_SMOKE.md` |
+| `pnpm smoke:razorpay-sandbox` | **blocked** exit 2 | Keys ABSENT; `PROVIDER_APPROVALS.md` |
+| Migration `20261215190000_admin_verification_moderation.sql` | **pass** local apply | Admin verification + review moderation RPCs |
+| `@growexa/admin` unit tests | **pass** 29/29 | Includes verification decision + nav honesty |
+| `marketplaceLive` / `billingLive` / Meta | **unchanged off** | No provider flips |
+
+```bash
+pnpm smoke:staging              # expect exit 2 until SMOKE_STAGING_URL set
+pnpm smoke:razorpay-sandbox     # expect exit 2 until RAZORPAY_KEY_* set
+pnpm --filter @growexa/admin test
+```
