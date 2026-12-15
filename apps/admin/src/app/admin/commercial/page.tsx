@@ -26,7 +26,7 @@ export default async function CommercialMetricsPage() {
         title="₹0-honest ledger"
         description={
           snap.ready
-            ? "Counts and paid-invoice sums come from live schema. Agency fee / API INR cost / P&L gross-net stay Unavailable until those ledgers exist."
+            ? "Counts and paid-invoice sums come from live schema. Gross/net use schema-derived P&L (ex-GST). Agency fee / API INR cost stay Unavailable without those ledgers."
             : "Admin Supabase is not configured — zeros shown as placeholders, not claimed traffic."
         }
       />

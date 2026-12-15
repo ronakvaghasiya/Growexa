@@ -4,11 +4,12 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
-- **Batch D (2026-12-15):** CMS draft/publish + versions (`cms_documents`), coupon catalog + atomic redeem (`billing_coupons`), platform expense ledger (`platform_expenses`) — migration `20261215200000`; admin CRUD; public blog reads published-only via anon RLS when Supabase configured. Flags: `cmsLive` / `couponsLive` / `expensesLive` = true; `billingLive` / `financeLive` / marketplace still off. Staging + Razorpay smokes still exit 2 BLOCKED (no URL/keys). OPENAI absent — Studio stays gated. Local verified **~48%**; production **~0%**. **NOT production-ready.**
+- **Batch E (2026-12-15):** Schema-derived admin P&L (`pnlLive`) from paid `billing_invoices` (ex-GST) + `platform_expenses`; tax planning (`taxPlanningLive`) with period filters + CSV export; GST filings stay Unavailable (B-GST-1). Nav unlocked without `financeLive`/`billingLive`. Staging + Razorpay smokes still exit 2 BLOCKED; OPENAI absent. Local verified **~49%**; production **~0%**. **NOT production-ready.**
+- **Batch D (2026-12-15):** CMS draft/publish + versions (`cms_documents`), coupon catalog + atomic redeem (`billing_coupons`), platform expense ledger (`platform_expenses`) — migration `20261215200000`; admin CRUD; public blog reads published-only via anon RLS when Supabase configured. Flags: `cmsLive` / `couponsLive` / `expensesLive` = true; `billingLive` / `financeLive` / marketplace still off.
 - **Batch C (2026-12-15):** Staging + Razorpay sandbox smokes fail-closed; admin verification + review moderation writes (migration `20261215190000`); `supportTicketsLive=true`.
 - **Batch B (2026-12-15):** Local DR dump→scratch restore (`pnpm dr:local`); CI/docs hardened. Cloud B-BACKUP-1 still open. No Meta/Razorpay/marketplace/`billingLive` flips.
 - **Batch A (2026-12-15):** Real support tickets + in-app notifications — migration `20261215180000`; Help Centre + admin queue; `notificationsBackend=true`.
-- **Final-product audits (2026-12-15):** Local verified ACs **~48%** (post–Batch D); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked.
+- **Final-product audits (2026-12-15):** Local verified ACs **~49%** (post–Batch E); production **~0%**. **NOT production-ready.** SCRUM-227 Gujarat still externally blocked.
 - **Product adoption batch (2026-12-15):** Welcome/tours/checklist/Help Centre/`@growexa/adoption`; migration `20261215170000`. Library: `docs/ADOPTION_TOUR_LIBRARY.md`.
 - **Objective:** Full commercial Growexa SaaS (all 20 epics / ~280 tasks). Sprint 17 paid pilot = interim milestone. Revenue target ₹1–5L/mo modeled separately — no guarantees.
 - **Website redesign (2026-12-02):** Compared Volt Lattice vs Harbor Forge; **selected Volt Lattice** (Space Grotesk + Plus Jakarta Sans, teal/steel/signal); Harbor Forge retained as kill-switch. Original logo/favicon; product/solutions nav dropdowns; simulated demos (IG/WA/AI/CRM) + workflow illustrations; shared tokens across website/dashboard/admin; before/after shots in `docs/assets/website-redesign/`.
@@ -72,10 +73,10 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Batch D shipped (local):** CMS / coupons / expenses schema + admin CRUD; public published blog path; smokes still BLOCKED without URL/keys
-- **Batch E:** Staging host secrets → real `pnpm smoke:staging`; and/or Razorpay test keys → `pnpm smoke:razorpay-sandbox`; else OPENAI Studio polish if key present; or P&L/tax honesty + cloud `db push` of Batch A–D migrations
+- **Batch E shipped (local):** P&L + tax planning honesty from real ledgers; smokes still BLOCKED without URL/keys; OPENAI absent
+- **Batch F:** Staging host secrets → real `pnpm smoke:staging`; and/or Razorpay test keys → `pnpm smoke:razorpay-sandbox`; else OPENAI Studio polish if key present; cloud `db push` of Batch A–E migrations; or AI credits / API usage read depth if still gated-shell lies remain
 - Owner visual review of homepage + commercial shots; founder brand lock (Volt Lattice vs Harbor Forge)
-- Staging secrets + cloud `db push` (adoption + Batch A–D migrations); Razorpay test keys then sandbox only
-- Still no Meta/marketplace/campaign/`billingLive` flips without founder+provider evidence
+- Staging secrets + cloud `db push` (adoption + Batch A–E migrations); Razorpay test keys then sandbox only
+- Still no Meta/marketplace/campaign/`billingLive`/`financeLive` flips without founder+provider evidence
 - B-BACKUP-1 **cloud** / B-GST-1 / B-IP-1 / B-N8N-1 human gates
 - Harbor Forge kill-switch retained until explicit brand decision

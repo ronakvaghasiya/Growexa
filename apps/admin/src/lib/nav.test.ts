@@ -59,12 +59,22 @@ test("Batch D cms/coupons/expenses unlocked without billingLive or financeLive",
   const coupons = nav.find((n) => n.id === "coupons");
   const expenses = nav.find((n) => n.id === "expenses");
   const billing = nav.find((n) => n.id === "billing");
-  const pnl = nav.find((n) => n.id === "finance");
   assert.ok(cms && !cms.locked);
   assert.ok(coupons && !coupons.locked);
   assert.ok(expenses && !expenses.locked);
   assert.ok(billing?.locked);
-  assert.ok(pnl?.locked);
+});
+
+test("Batch E P&L/tax unlocked without financeLive or billingLive", () => {
+  const nav = filterAdminNav("super_admin");
+  const pnl = nav.find((n) => n.id === "finance");
+  const tax = nav.find((n) => n.id === "tax");
+  const billing = nav.find((n) => n.id === "billing");
+  assert.ok(pnl && !pnl.locked);
+  assert.ok(tax && !tax.locked);
+  assert.ok(billing?.locked);
+  assert.equal(canAccessAdminPath("/admin/finance", "finance"), true);
+  assert.equal(canAccessAdminPath("/admin/tax", "finance"), true);
 });
 
 test("path access respects permissions", () => {

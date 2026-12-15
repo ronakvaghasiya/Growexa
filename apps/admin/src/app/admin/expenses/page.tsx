@@ -64,7 +64,7 @@ export default async function AdminExpensesPage({
     <div className="space-y-8">
       <PageHeader
         title="Expenses"
-        description="Actual vs estimated platform costs with void audit. P&L aggregation stays gated until financeLive — no invented burn totals."
+        description="Actual vs estimated platform costs with void audit. Active rows roll into /admin/finance opex — no invented burn totals."
       />
 
       <section className="max-w-2xl space-y-3" aria-labelledby="expense-create-heading">

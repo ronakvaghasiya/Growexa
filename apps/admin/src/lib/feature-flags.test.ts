@@ -8,6 +8,8 @@ test("marketplace and finance flags default off", () => {
   assert.equal(ADMIN_FEATURE_FLAGS.campaignModerationLive, false);
   assert.equal(ADMIN_FEATURE_FLAGS.billingLive, false);
   assert.equal(ADMIN_FEATURE_FLAGS.financeLive, false);
+  assert.equal(ADMIN_FEATURE_FLAGS.pnlLive, true);
+  assert.equal(ADMIN_FEATURE_FLAGS.taxPlanningLive, true);
   assert.equal(ADMIN_FEATURE_FLAGS.paymentsProvider, false);
   assert.equal(isAdminFeatureEnabled("cmsLive"), true);
   assert.equal(ADMIN_FEATURE_FLAGS.couponsLive, true);

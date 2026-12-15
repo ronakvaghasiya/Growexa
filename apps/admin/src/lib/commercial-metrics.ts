@@ -7,6 +7,7 @@ import {
   sumMarketplaceFeesMinor,
   sumPaidInvoiceTotalMinor,
 } from "./admin-data";
+import { loadPnlSnapshot } from "./pnl-data";
 import { adminSupabaseReady } from "./supabase";
 
 export type CommercialMetricsSnapshot = {
@@ -41,14 +42,19 @@ export async function loadCommercialMetricsSnapshot(): Promise<CommercialMetrics
     };
   }
 
-  const [profiles, onboarded, orgs, subs, invoiceMinor, marketplaceFees] = await Promise.all([
-    countProfiles(),
-    countOnboardedProfiles(),
-    countOrganizations(),
-    countBillingSubscriptions(),
-    sumPaidInvoiceTotalMinor(),
-    sumMarketplaceFeesMinor(),
-  ]);
+  const [profiles, onboarded, orgs, subs, invoiceMinor, marketplaceFees, pnl] =
+    await Promise.all([
+      countProfiles(),
+      countOnboardedProfiles(),
+      countOrganizations(),
+      countBillingSubscriptions(),
+      sumPaidInvoiceTotalMinor(),
+      sumMarketplaceFeesMinor(),
+      loadPnlSnapshot({ from: null, to: null }),
+    ]);
+
+  const recognized =
+    pnl.snapshot.lines.find((l) => l.key === "recognized_revenue")?.valueMinor ?? 0;
 
   return {
     ready: true,
@@ -62,8 +68,8 @@ export async function loadCommercialMetricsSnapshot(): Promise<CommercialMetrics
       agencyRevenueMinor: null,
       marketplaceFeesMinor: marketplaceFees,
       apiCostMinor: null,
-      grossMinor: null,
-      netMinor: null,
+      grossMinor: recognized,
+      netMinor: pnl.snapshot.estimatedNetMinor,
       asOf: generatedAt,
     }),
   };

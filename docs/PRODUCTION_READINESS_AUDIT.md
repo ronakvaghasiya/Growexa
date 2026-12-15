@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch D) |
-| HEAD | post–Batch D (after Batch C `a54bf8c`) |
+| Audit date | 2026-12-15 (Batch E) |
+| HEAD | post–Batch E (after Batch D `89d46c6`) |
 | Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
@@ -15,7 +15,7 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses + local DR** | Batch 8 + A/B/C/D |
+| Local (Docker Supabase) | **Operational for CRM/agency/auth/adoption/support/notifications/verification-moderation/CMS/coupons/expenses/P&L/tax-planning + local DR** | Batch 8 + A–E |
 | Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
@@ -56,7 +56,9 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Verification / moderation queues | SCRUM-107+ | `20261215190000` RPCs; `/admin/verification` + `/admin/moderation` | local | `locally_verified` (Batch C) | Cloud push; not marketplaceLive |
 | CMS draft/publish | SCRUM-130 | `20261215200000`; `/admin/cms`; public published-only blog | local | `locally_verified` (Batch D) | Cloud push; editorial |
 | Coupons catalog | SCRUM-118 | `billing_coupons` + redeem RPC; `/admin/coupons`; `couponsLive` | local | `locally_verified` (Batch D) | Checkout needs billingLive |
-| Expenses ledger | SCRUM-126 | `platform_expenses`; `/admin/expenses`; `expensesLive` | local | `locally_verified` (Batch D) | P&L still financeLive |
+| Expenses ledger | SCRUM-126 | `platform_expenses`; `/admin/expenses`; `expensesLive` | local | `locally_verified` (Batch D) | Cloud push |
+| P&L dashboard | SCRUM-127 | `/admin/finance`; `pnlLive`; invoices + expenses | local | `locally_verified` (Batch E) | `financeLive` / CA close |
+| Tax planning | SCRUM-128 | `/admin/tax` + CSV export; `taxPlanningLive` | local | `locally_verified` (Batch E planning) | B-GST-1 filings |
 | Razorpay sandbox smoke | SCRUM-191 | `pnpm smoke:razorpay-sandbox` | local | `externally_blocked` | Test keys absent (exit 2) |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |
 | Performance | SCRUM-283 | docs + local builds | local | `partial` | Prod RUM/Lighthouse |
@@ -117,7 +119,7 @@ Documented conceptually in `DEPLOYMENT.md` (prior deployment + DB backup). **Unv
 
 1. Approve Volt Lattice (or invoke Harbor Forge kill-switch) + visual homepage sign-off  
 2. Provision staging host + Supabase project; set GitHub Environment secrets  
-3. Run cloud `db push` (incl. adoption + Batch A migrations)  
+3. Run cloud `db push` (incl. adoption + Batch A–E migrations)  
 4. Razorpay **test** keys → sandbox smoke (still no live flag)  
 5. Founder + CA price lock before any live charges  
 6. Meta App Review evidence before live send  

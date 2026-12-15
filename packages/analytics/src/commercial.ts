@@ -155,7 +155,9 @@ export function buildCommercialReadinessMetrics(
       input.grossMinor == null ? "unavailable" : "verified",
       "finance_ledger",
       asOf,
-      input.grossMinor == null ? "P&L ledger missing — Unavailable." : undefined,
+      input.grossMinor == null
+        ? "P&L ledger missing — Unavailable."
+        : "Ex-GST recognized revenue from paid invoices (schema-derived).",
     ),
     line(
       "net_minor",
@@ -165,7 +167,9 @@ export function buildCommercialReadinessMetrics(
       input.netMinor == null ? "unavailable" : "verified",
       "finance_ledger",
       asOf,
-      input.netMinor == null ? "P&L ledger missing — Unavailable." : undefined,
+      input.netMinor == null
+        ? "P&L ledger missing — Unavailable."
+        : "Estimated net from invoice + expense rollup — not CA-approved.",
     ),
   ];
 }

@@ -26,6 +26,7 @@ const WARNING = new Set([
   "reserved",
   "unavailable",
   "estimated",
+  "derived",
   "skipped",
   "inactive",
 ]);

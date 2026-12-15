@@ -4,7 +4,7 @@
 | --- | --- |
 | Audit date | 2026-12-15 |
 | Jira | growexa.atlassian.net · project `SCRUM` · cloudId `3fcc6dfd-104f-47d3-b8b6-27999dfb87e1` |
-| Source HEAD | Batch D CMS/coupons/expenses (post–Batch C `a54bf8c`) |
+| Source HEAD | Batch E P&L/tax planning (post–Batch D `89d46c6`) |
 | Coverage | **20/20 epics** (SCRUM-5…24) · **280 tasks** (SCRUM-25…304) |
 | Method | JQL of epics + non-Done tasks; SCRUM-32 / SCRUM-56 release-gate text; source comparison across `apps/*`, `packages/*`, `supabase/migrations`, `e2e/`, `docs/` |
 | Rule | **Jira Done ≠ production-ready.** Evidence only. No duplicate tickets/sprints. |
@@ -23,8 +23,8 @@ Board shows **265/280 Done**, **15 In Progress** — many Done tickets are **gat
 
 | Scope | Formula | Result |
 | --- | --- | --- |
-| **Local verified** | Tasks with FE/BE/DB (or docs-only ACs met) + tests/evidence for the *intended local path*, including honest fail-closed gates | **~48%** (~134/280) after Batch D (CMS/coupons/expenses + Batch A–C) |
-| **Local code-complete incl. gated shells** | Local verified + scaffold/UI/schema with fail-closed honesty (live provider ACs still unmet) | **~66%** (~185/280) |
+| **Local verified** | Tasks with FE/BE/DB (or docs-only ACs met) + tests/evidence for the *intended local path*, including honest fail-closed gates | **~49%** (~136/280) after Batch E (P&L/tax planning + Batch A–D) |
+| **Local code-complete incl. gated shells** | Local verified + scaffold/UI/schema with fail-closed honesty (live provider ACs still unmet) | **~67%** (~187/280) |
 | **Production verified** | Staging/prod deploy + live provider + DNS/SSL + monitored smoke with evidence | **~0%** (0/280) |
 
 Methodology: numerator counts only criteria with repo evidence. Live Meta/Razorpay/marketplace/campaigns/Gujarat import/CMS publish/pilots do **not** count as verified. Fail-closed “Unavailable” panels count toward *gate* ACs only, not *live module* ACs.
@@ -68,7 +68,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | EP-04 DB & Auth | SCRUM-8 | Done | Supabase schemas, RLS, MFA admin; Google OAuth stub | `partial` / `locally_verified` core |
 | EP-05 Public Website | SCRUM-9 | Done | Full IA + interactive homepage; inquiry pricing; **blog reads published CMS only (Batch D)** | `partial` / `ui-provisional` |
 | EP-06 Customer Dashboard | SCRUM-10 | Done | Role shells + **adoption** (welcome/tour/checklist/help); CRM/agency strongest | `partial` → adoption `locally_verified` |
-| EP-07 Super Admin | SCRUM-11 | Done | Dense nav + MFA + activation; support + verification/moderation; **CMS/coupons/expenses CRUD (Batch D)**; P&L/billing still gated | `partial` |
+| EP-07 Super Admin | SCRUM-11 | Done | Dense nav + MFA + activation; support + verification/moderation; CMS/coupons/expenses; **P&L + tax planning (Batch E)**; billing/`financeLive` still gated | `partial` |
 | EP-08 AI Lead CRM | SCRUM-12 | Done | Schema + write paths + seeded E2E | `implemented` / `locally_verified` |
 | EP-09 AI Studio | SCRUM-13 | Done | Tools/credits/history; needs OPENAI | `partial` |
 | EP-10 Instagram Automation | SCRUM-14 | Done | OAuth/webhooks/rules; Meta live send blocked | `gated-shell` |
@@ -141,8 +141,10 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | --- | --- | --- | --- |
 | SCRUM-107…117,131…133 | layout, MFA, orgs/users, plans read; **verification/moderation queues (Batch C)** | `partial` → verification `locally_verified` | Price approval; marketplaceLive still off |
 | **SCRUM-118 Coupons** | `billing_coupons` + admin CRUD + atomic redeem RPC; `couponsLive=true` (Batch D); checkout still billing-gated | `locally_verified` (catalog) | `billingLive` + price lock for checkout |
-| SCRUM-119…125,127…128 finance | honest Unavailable / reads; **SCRUM-126 expenses shipped Batch D** | `partial` + `gated-shell` | P&L/tax ledgers; financeLive |
-| **SCRUM-126 Expenses** | `platform_expenses` + admin create/void; `expensesLive=true` (Batch D) | `locally_verified` | Cloud push; P&L rollup still financeLive |
+| SCRUM-119…125 finance reads | honest reads / gated writes | `partial` + `gated-shell` | `billingLive` for charges |
+| **SCRUM-126 Expenses** | `platform_expenses` + admin create/void; `expensesLive=true` (Batch D) | `locally_verified` | Cloud push |
+| **SCRUM-127 P&L** | Schema-derived `/admin/finance`; `pnlLive=true` (Batch E); ex-GST revenue + opex | `locally_verified` (derived) | CA close / `financeLive`; cloud push |
+| **SCRUM-128 Tax** | Period planning + CSV; filings Unavailable; `taxPlanningLive=true` (Batch E) | `locally_verified` (planning) | B-GST-1 filings; input credits schema |
 | **SCRUM-129 Support tickets** | Schema + Help + admin queue; `supportTicketsLive=true` (Batch A/C) | `locally_verified` | Staging/cloud push; lasting AAL2 for admin shots |
 | **SCRUM-130 CMS** | draft/publish/archive + versions; `cmsLive=true`; public published-only (Batch D) | `locally_verified` | Cloud push; editorial content |
 
@@ -176,7 +178,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 
 | IDs | Paths | Status | Missing |
 | --- | --- | --- | --- |
-| SCRUM-251…254,258,260 | analytics pkg, `/admin/commercial` ₹0-honest | `partial` | Real traffic; P&L ledgers |
+| SCRUM-251…254,258,260 | analytics pkg, `/admin/commercial` ₹0-honest; gross/net from P&L (Batch E) | `partial` | Real traffic; agency/API INR ledgers |
 | SCRUM-255…257,259 | GA4/Meta/SMTP reports | `gated-shell` | Credentials |
 
 ### EP-18 Security — SCRUM-261…272
@@ -217,7 +219,9 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | SCRUM-66 Google OAuth **Done** | Local provider + CTAs; cloud client still open |
 | SCRUM-130 CMS **Done** | Batch D: admin draft/publish + versions — **local verified**; cloud push open |
 | SCRUM-118 Coupons **Done** | Batch D: catalog + redeem RPC — **local verified**; checkout still billing-gated |
-| SCRUM-126 Expenses **Done** | Batch D: platform ledger create/void — **local verified**; P&L still gated |
+| SCRUM-126 Expenses **Done** | Batch D: platform ledger create/void — **local verified** |
+| SCRUM-127 P&L **Done** | Batch E: schema-derived rollup — **local verified** (not CA/`financeLive`) |
+| SCRUM-128 Tax **Done** | Batch E: planning + CSV — **local verified**; filings still B-GST-1 blocked |
 | EP-01 epic **To Do** | Children Done — process inconsistency only |
 
 ---
@@ -231,8 +235,9 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | **B** | Local DR drill + CI/docs hardening (SCRUM-266 local) | **Shipped 2026-12-15** — cloud B-BACKUP-1 still open |
 | **C** | Fail-closed staging/Razorpay smokes + verification/moderation queues + OAuth polish | **Shipped 2026-12-15** — staging URL + Razorpay keys still open |
 | **D** | CMS/coupons/expenses schema+CRUD (smokes still blocked; OPENAI absent) | **Shipped 2026-12-15** |
-| **E** | Real staging smoke after URL; Razorpay sandbox after keys; else Studio if OPENAI; cloud `db push` | Externally gated preferred |
-| **Never without approval** | Meta live, `billingLive`, marketplace/campaigns live, Gujarat scrape | Document only |
+| **E** | P&L + tax planning honesty (smokes still blocked; OPENAI absent) | **Shipped 2026-12-15** |
+| **F** | Real staging smoke after URL; Razorpay sandbox after keys; else Studio if OPENAI; cloud `db push`; or AI credits/API usage depth | Externally gated preferred |
+| **Never without approval** | Meta live, `billingLive`, `financeLive`, marketplace/campaigns live, Gujarat scrape | Document only |
 
 ---
 

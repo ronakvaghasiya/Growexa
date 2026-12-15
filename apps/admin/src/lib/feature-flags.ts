@@ -5,7 +5,12 @@
 export const ADMIN_FEATURE_FLAGS = {
   marketplaceLive: false,
   billingLive: false,
+  /** CA-approved formal finance close — stays off until B-GST-1 / CA. */
   financeLive: false,
+  /** Batch E — schema-derived P&L from invoices + expenses (not financeLive). */
+  pnlLive: true,
+  /** Batch E — tax planning summaries + CSV; filings stay Unavailable. */
+  taxPlanningLive: true,
   paymentsProvider: false,
   /** Batch D — admin draft/publish + public published-only reads */
   cmsLive: true,
@@ -20,7 +25,7 @@ export const ADMIN_FEATURE_FLAGS = {
   aiCreditsLive: false,
   /** Batch D — coupon catalog CRUD (checkout still billingLive-gated) */
   couponsLive: true,
-  /** Batch D — platform expense ledger (P&L still financeLive-gated) */
+  /** Batch D — platform expense ledger */
   expensesLive: true,
 } as const;
 

@@ -55,8 +55,8 @@ export default async function AdminOverviewPage() {
     {
       id: "finance",
       label: "P&L / tax",
-      available: ADMIN_FEATURE_FLAGS.financeLive,
-      detail: "No ledger until financeLive + CA review",
+      available: ADMIN_FEATURE_FLAGS.pnlLive && ADMIN_FEATURE_FLAGS.taxPlanningLive,
+      detail: "Schema-derived rollups; filings / financeLive still off",
     },
     {
       id: "cms",
@@ -74,7 +74,7 @@ export default async function AdminOverviewPage() {
       id: "expenses",
       label: "Expenses",
       available: ADMIN_FEATURE_FLAGS.expensesLive,
-      detail: "Platform ledger; P&L still financeLive-gated",
+      detail: "Platform ledger; feeds P&L opex lines",
     },
     {
       id: "marketplace",
