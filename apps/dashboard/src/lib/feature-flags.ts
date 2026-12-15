@@ -18,8 +18,8 @@ export const FEATURE_FLAGS = {
   agencyClientsLive: true,
   /** Lead CRM list/detail/pipeline/follow-ups */
   leadCrmLive: true,
-  /** In-app notifications persistence */
-  notificationsBackend: false,
+  /** In-app notifications persistence (app_notifications + RLS) */
+  notificationsBackend: true,
   /** Billing / entitlements service */
   billingLive: false,
   /** OAuth connected accounts (Meta, etc.) */

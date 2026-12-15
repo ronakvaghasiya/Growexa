@@ -59,7 +59,10 @@ test.describe("seeded adoption — dashboard", () => {
     await expect(page.getByText(/getting started/i).first()).toBeVisible({ timeout: 15_000 });
 
     await page.goto(`${baseURL}/app/help?tab=support`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/support tickets unavailable/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: /support tickets/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole("button", { name: /submit ticket/i })).toBeVisible();
 
     await page.goto(`${baseURL}/app/help?tab=assistant`, { waitUntil: "domcontentloaded" });
     // Either AI configured or honest Unavailable copy

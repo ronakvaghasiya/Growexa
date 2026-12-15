@@ -51,8 +51,8 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 | Razorpay live / sandbox | SCRUM-190…203 | `billingLive=false`; sandbox checklist | — | `externally_blocked` | Keys + price lock |
 | Marketplace / campaigns live | SCRUM-204…240 | flags false | — | `externally_blocked` | Founder + compliance |
 | Gujarat directory | SCRUM-227 | import gated | — | `externally_blocked` | Authorized source |
-| Support tickets | SCRUM-129 | Unavailable at audit time | local | `missing` → Batch A | — |
-| Notifications | SCRUM-102 | Stub at audit time | local | `missing` → Batch A | — |
+| Support tickets | SCRUM-129 | migration `20261215180000`, Help + `/admin/support` | local | `locally_verified` (Batch A) | Cloud push |
+| Notifications | SCRUM-102 | `app_notifications` + mark-read | local | `locally_verified` (Batch A) | Cloud push |
 | Adoption / Help | SCRUM-10 mandate | `@growexa/adoption`, E2E | local | `locally_verified` | — |
 | Performance | SCRUM-283 | docs + local builds | local | `partial` | Prod RUM/Lighthouse |
 | Paid pilot / revenue | SCRUM-300…304 | ₹0 ledger | — | `externally_blocked` | Sales |

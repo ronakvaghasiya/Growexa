@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Button, EmptyState, Stack } from "@growexa/ui";
 import { listNotifications } from "@/lib/notifications";
 import { markAllNotificationsReadAction } from "@/lib/notification-actions";
+import { FEATURE_FLAGS } from "@/lib/feature-flags";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Notifications" };
 
 export default async function NotificationsPage() {
   const workspace = await requireDashboardWorkspace("/app/notifications");
+  const backendOn = FEATURE_FLAGS.notificationsBackend;
   const { items, unreadCount } = await listNotifications({
     userId: workspace.userId,
     organizationId: workspace.active.organizationId,
@@ -20,7 +23,9 @@ export default async function NotificationsPage() {
         <div>
           <h1 className="font-display text-2xl font-semibold">Notifications</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Only events for your authorized workspace. Delivery is empty until the notification service is connected.
+            {backendOn
+              ? "Only events for your authorized workspace. Mark read is idempotent."
+              : "Notification service is not connected in this build."}
           </p>
         </div>
         <form action={markAllNotificationsReadAction}>
@@ -33,14 +38,26 @@ export default async function NotificationsPage() {
       {items.length === 0 ? (
         <EmptyState
           title="No notifications"
-          description="Follow-up due, assignment, and system events appear here when the notification service is connected — nothing is fabricated."
+          description="Support replies and system events appear here when they exist — nothing is fabricated."
         />
       ) : (
         <ul className="divide-y divide-border border-y border-border">
           {items.map((n) => (
             <li key={n.id} className="py-4">
-              <p className="font-medium text-ink">{n.title}</p>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-medium text-ink">
+                  {n.readAt ? n.title : <span className="font-semibold">{n.title}</span>}
+                </p>
+                <time className="text-xs text-ink-muted" dateTime={n.createdAt}>
+                  {new Date(n.createdAt).toLocaleString()}
+                </time>
+              </div>
               <p className="mt-1 text-sm text-ink-muted">{n.body}</p>
+              {n.href ? (
+                <Link href={n.href} className="mt-2 inline-block text-sm text-brand underline-offset-2 hover:underline">
+                  Open
+                </Link>
+              ) : null}
             </li>
           ))}
         </ul>

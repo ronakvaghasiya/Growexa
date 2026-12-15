@@ -106,8 +106,8 @@ Commercial admin metrics show ₹0 or Unavailable when ledgers are empty — nev
     tags: ["activation", "onboarding", "tour"],
     summary: "Track welcome, tour, and onboarding completion from persisted progress.",
     body: `Operators review users and organizations with real onboarding timestamps. Activation uses
-user_adoption_progress (welcome seen, tour status, wizard completion). Support ticket queues remain
-Unavailable until a support_tickets schema and inbox backend ship — do not invent a live helpdesk.`,
+user_adoption_progress (welcome seen, tour status, wizard completion). Support tickets live under
+the Support queue with assignment, status, and internal notes.`,
     roles: ["platform_admin"],
   },
   {
@@ -132,14 +132,14 @@ assistant must not invent features, prices, approvals, or other tenants’ data.
     roles: ["all"],
   },
   {
-    id: "support-unavailable",
+    id: "support-tickets",
     title: "Support tickets",
     category: "getting-started",
     tags: ["support", "tickets"],
-    summary: "Customer support queue is Unavailable until provisioned.",
-    body: `Submitting a support ticket from Help shows Unavailable when no support_tickets schema or
-inbox backend exists. Use feedback (with consent) for product input. Admins see the same honest
-gated Support page — not a fake CMS ticket list.`,
+    summary: "Submit workspace support requests from Help Centre.",
+    body: `Open Help → Support to create a ticket for your organization. Customer-visible replies
+appear in the thread and as in-app notifications. Operators may add internal notes that customers
+never see. Feedback remains separate for product input with consent.`,
     roles: ["all"],
   },
 ];

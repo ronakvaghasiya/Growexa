@@ -1,62 +1,43 @@
+import Link from "next/link";
 import { searchHelpArticles } from "@growexa/adoption";
-import { EmptyState } from "@growexa/ui";
-import { PageHeader } from "@/components/gated-panel";
+import { PageHeader, GatedPanel } from "@/components/gated-panel";
 import { requireAdminSession } from "@/lib/session";
+import { adminSupabaseReady } from "@/lib/supabase";
 
-export default async function AdminHelpPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function AdminHelpPage() {
   await requireAdminSession("admin:access");
-  const params = await searchParams;
-  const q = typeof params.q === "string" ? params.q : "";
-  const hits = searchHelpArticles(q || "admin", { role: "platform_admin", limit: 20 });
+  const articles = searchHelpArticles("", { role: "platform_admin", limit: 12 });
+  const dbReady = adminSupabaseReady();
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Admin Help"
-        description="Operator documentation. Support ticket queue remains Unavailable until provisioned."
+        title="Help"
+        description="Operator documentation. Support tickets use the Support queue when the database is configured."
       />
-
-      <form method="get" className="flex gap-2" role="search">
-        <label className="sr-only" htmlFor="admin-help-q">
-          Search
-        </label>
-        <input
-          id="admin-help-q"
-          name="q"
-          defaultValue={q}
-          placeholder="Search admin docs…"
-          className="h-10 max-w-md flex-1 rounded-md border border-border bg-bg-elevated px-3 text-sm"
-        />
-        <button
-          type="submit"
-          className="rounded-md border border-border px-3 text-sm font-medium hover:bg-bg-elevated"
-        >
-          Search
-        </button>
-      </form>
-
-      {hits.length === 0 ? (
-        <EmptyState title="No articles" description="Try another search term." />
+      <ul className="space-y-2 text-sm">
+        {articles.map((a) => (
+          <li key={a.id} className="rounded-md border border-border px-3 py-2">
+            <p className="font-medium">{a.title}</p>
+            <p className="text-ink-muted">{a.summary}</p>
+          </li>
+        ))}
+      </ul>
+      {dbReady ? (
+        <p className="text-sm text-ink-muted">
+          Open the{" "}
+          <Link href="/admin/support" className="text-brand underline-offset-2 hover:underline">
+            Support queue
+          </Link>{" "}
+          to assign, reply, and add internal notes.
+        </p>
       ) : (
-        <ul className="space-y-3">
-          {hits.map((h) => (
-            <li key={h.id} className="border-b border-border pb-3">
-              <h2 className="font-medium text-ink">{h.title}</h2>
-              <p className="mt-1 text-sm text-ink-muted">{h.summary}</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-ink">{h.body}</p>
-            </li>
-          ))}
-        </ul>
+        <GatedPanel
+          title="Support database unavailable"
+          description="Admin support queue requires a configured Supabase project."
+          badge="Unavailable"
+        />
       )}
-
-      <EmptyState
-        title="Support tickets unavailable"
-        description="Admin support queue has no support_tickets schema. Do not invent a live helpdesk from CMS placeholders."
-      />
     </div>
   );
 }

@@ -13,9 +13,13 @@ import { listProductUpdates } from "@/lib/adoption/data";
 import { isOpenAiConfigured } from "@/lib/ai/openai";
 import { isN8nConfigured } from "@/lib/crm/automation";
 import { FEATURE_FLAGS } from "@/lib/feature-flags";
+import { createSupportTicketAction } from "@/lib/support/actions";
+import { listMySupportTickets, listTicketMessages } from "@/lib/support/data";
+import { dashboardSupabaseReady } from "@/lib/supabase";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 import { HelpAssistantForm } from "@/components/adoption/help-assistant-form";
 import { FeedbackForm } from "@/components/adoption/feedback-form";
+import { SupportTicketForm } from "@/components/adoption/support-ticket-form";
 
 export const metadata: Metadata = { title: "Help Centre" };
 
@@ -51,12 +55,20 @@ export default async function HelpCentrePage({
     marketplaceLive: FEATURE_FLAGS.marketplaceLive || FEATURE_FLAGS.campaignsLive,
   });
   const openaiReady = isOpenAiConfigured();
+  const supportReady = dashboardSupabaseReady();
+  const tickets = supportReady
+    ? await listMySupportTickets(workspace.active.organizationId)
+    : [];
+  const selectedTicketId =
+    typeof params.ticket === "string" ? params.ticket : tickets[0]?.id ?? null;
+  const selectedMessages =
+    selectedTicketId && supportReady ? await listTicketMessages(selectedTicketId) : [];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Help Centre"
-        description="Searchable docs, tutorials, What’s New, and honest support status — no invented tickets or metrics."
+        description="Searchable docs, tutorials, What’s New, and workspace support tickets — no invented metrics."
       />
 
       <form method="get" className="flex flex-wrap gap-2" role="search">
@@ -217,10 +229,67 @@ export default async function HelpCentrePage({
       ) : null}
 
       {tab === "support" ? (
-        <EmptyState
-          title="Support tickets unavailable"
-          description="No support ticket schema or inbox backend is provisioned in this environment. Use Feedback for product input, or contact Growexa through your pilot channel. Do not treat this as a live helpdesk."
-        />
+        supportReady ? (
+          <section className="space-y-6" aria-labelledby="support-heading">
+            <div>
+              <h2 id="support-heading" className="font-display text-lg font-semibold">
+                Support tickets
+              </h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                Submit a request for your workspace. Replies are customer-visible only — operators
+                may keep internal notes private.
+              </p>
+            </div>
+            <SupportTicketForm action={createSupportTicketAction} />
+            {tickets.length === 0 ? (
+              <EmptyState
+                title="No tickets yet"
+                description="Your submitted requests will list here with status updates."
+              />
+            ) : (
+              <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+                <ul className="space-y-1 border-r border-border pr-3 text-sm">
+                  {tickets.map((t) => (
+                    <li key={t.id}>
+                      <Link
+                        href={`/app/help?tab=support&ticket=${t.id}`}
+                        className={
+                          selectedTicketId === t.id
+                            ? "block rounded-md bg-bg-elevated px-2 py-1.5 font-medium"
+                            : "block rounded-md px-2 py-1.5 text-ink-muted hover:text-ink"
+                        }
+                      >
+                        <span className="line-clamp-1">{t.subject}</span>
+                        <span className="text-xs capitalize text-ink-muted">{t.status}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="space-y-3">
+                  {selectedMessages.length === 0 ? (
+                    <p className="text-sm text-ink-muted">Select a ticket to view the thread.</p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {selectedMessages.map((m) => (
+                        <li key={m.id} className="rounded-md border border-border px-3 py-2 text-sm">
+                          <p className="whitespace-pre-wrap text-ink">{m.body}</p>
+                          <p className="mt-1 text-xs text-ink-muted">
+                            {new Date(m.createdAt).toLocaleString()}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        ) : (
+          <EmptyState
+            title="Support tickets unavailable"
+            description="Database is not configured in this environment. Use Feedback for product input, or contact Growexa through your pilot channel."
+          />
+        )
       ) : null}
     </div>
   );
