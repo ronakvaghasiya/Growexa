@@ -34,4 +34,13 @@ Underlying probe: `scripts/smoke-check.mjs` (`/`, `/pricing`, `/contact`, `/api/
 | Staging URL in local/CI env | **ABSENT** |
 | `pnpm smoke:staging` | Exit **2 BLOCKED** (expected) |
 
-Re-run after owner provisions host secrets; do not mark SCRUM-285/288 Done without evidence.
+## Batch J re-check (2026-12-15)
+
+| Check | Result |
+| --- | --- |
+| Staging URL in local/CI env | **ABSENT** |
+| `pnpm smoke:staging` | Exit **2 BLOCKED** (unchanged) |
+| `pnpm smoke:razorpay-sandbox` | Exit **2 BLOCKED** — keys ABSENT |
+| `OPENAI_API_KEY` | **ABSENT** |
+
+Re-run after owner provisions host secrets; do not mark SCRUM-285/288 Done without evidence. See `docs/OWNER_LAUNCH_CHECKLIST.md`.

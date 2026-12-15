@@ -10,8 +10,9 @@ export default async function CreatorAutomationPage() {
     <div className="space-y-4">
       <h1 className="font-display text-2xl font-semibold">Automation</h1>
       <GatedPanel
-        title="Meta-scale automation blocked"
-        description="Creator automation stays gated for compliance and pilot focus."
+        title="Creator automation unavailable"
+        description="Meta-scale creator automation, unified social inbox, and embedded visual/n8n builders stay Unavailable until Meta App Review and commercial rights clear. No simulated live sends."
+        badge="Unavailable — pending provider approval"
       />
     </div>
   );

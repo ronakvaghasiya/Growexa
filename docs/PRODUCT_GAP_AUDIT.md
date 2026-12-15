@@ -4,7 +4,7 @@
 | --- | --- |
 | Audit date | 2026-12-15 |
 | Jira | growexa.atlassian.net · project `SCRUM` · cloudId `3fcc6dfd-104f-47d3-b8b6-27999dfb87e1` |
-| Source HEAD | Batch I marketplace/campaigns/regional/IG-WA honesty (post–Batch H `aa65b4d`) |
+| Source HEAD | Batch J owner runbook + automation honesty (post–Batch I `9b1c33a`) |
 | Coverage | **20/20 epics** (SCRUM-5…24) · **280 tasks** (SCRUM-25…304) |
 | Method | JQL of epics + non-Done tasks; SCRUM-32 / SCRUM-56 release-gate text; source comparison across `apps/*`, `packages/*`, `supabase/migrations`, `e2e/`, `docs/` |
 | Rule | **Jira Done ≠ production-ready.** Evidence only. No duplicate tickets/sprints. |
@@ -23,7 +23,7 @@ Board shows **265/280 Done**, **15 In Progress** — many Done tickets are **gat
 
 | Scope | Formula | Result |
 | --- | --- | --- |
-| **Local verified** | Tasks with FE/BE/DB (or docs-only ACs met) + tests/evidence for the *intended local path*, including honest fail-closed gates | **~55%** (~154/280) after Batch I (marketplace/campaigns/regional/IG-WA read honesty + Batch A–H) |
+| **Local verified** | Tasks with FE/BE/DB (or docs-only ACs met) + tests/evidence for the *intended local path*, including honest fail-closed gates | **~55%** (~154/280) after Batch J — honesty polish only; **not inflated**. ~45%+ remain `externally_blocked` |
 | **Local code-complete incl. gated shells** | Local verified + scaffold/UI/schema with fail-closed honesty (live provider ACs still unmet) | **~68%** (~190/280) |
 | **Production verified** | Staging/prod deploy + live provider + DNS/SSL + monitored smoke with evidence | **~0%** (0/280) |
 
@@ -72,7 +72,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | EP-08 AI Lead CRM | SCRUM-12 | Done | Schema + write paths + seeded E2E | `implemented` / `locally_verified` |
 | EP-09 AI Studio | SCRUM-13 | Done | Tools/credits/history; needs OPENAI | `partial` |
 | EP-10 Instagram Automation | SCRUM-14 | Done | OAuth/webhooks/rules; honesty label Not live — pending provider approval; Meta live send blocked | `gated-shell` / honesty `locally_verified` |
-| EP-11 WhatsApp Automation | SCRUM-15 | Done | Inbox/KB/templates; unified inbox empty honesty; live send blocked | `gated-shell` / honesty `locally_verified` |
+| EP-11 WhatsApp Automation | SCRUM-15 | Done | Inbox/KB/templates; unified inbox **Unavailable** (Batch J); live send blocked | `gated-shell` / honesty `locally_verified` |
 | EP-12 Subscription & Billing | SCRUM-16 | Done | Razorpay package + gates; catalog/subs/tx admin reads (Batch G); `billingLive=false` | `partial` / charges `gated-shell` |
 | EP-13 Creator Marketplace | SCRUM-17 | Done | Schema + APIs; `marketplaceReadsLive` honesty; `marketplaceLive=false` | `partial` (reads) / live `gated-shell` |
 | EP-14 Regional Media | SCRUM-18 | Done | Schema + admin reads; Gujarat import blocked; `regionalMediaLive=false` | `partial` (reads) / import `externally_blocked` |
@@ -258,7 +258,8 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | **G** | Billing catalog/subs/tx admin+dashboard honesty (smokes still blocked; OPENAI absent) | **Shipped 2026-12-15** |
 | **H** | Commissions/payouts honesty + estimated settlement notes (smokes still blocked; OPENAI absent) | **Shipped 2026-12-15** |
 | **I** | Creator/campaigns/regional/IG-WA honesty + simulated automation templates (smokes still BLOCKED; OPENAI absent) | **Shipped 2026-12-15** — live flags still off |
-| **J** | Real staging smoke after URL; Razorpay sandbox after keys; else Studio if OPENAI; cloud `db push` of Batch A–I | Externally gated preferred |
+| **J** | Owner launch checklist + unified inbox / visual-n8n Unavailable honesty; smokes re-check BLOCKED; OPENAI absent | **Shipped 2026-12-15** — **diminishing returns** without owner secrets |
+| **K+** | Real staging smoke after URL; Razorpay sandbox after keys; Studio if OPENAI; cloud `db push` A–J | **Owner-gated** — required for % movement |
 | **Never without approval** | Meta live, `billingLive`, `financeLive`, marketplace/campaigns live, Gujarat scrape | Document only |
 
 ---
@@ -295,8 +296,8 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 
 | Item | Note |
 | --- | --- |
-| Visual automation builder (embedded n8n) | **Blocked** by B-N8N-1 / OEM — keep Unavailable; not a free Batch A |
-| Unified IG+WA inbox product | WA inbox panel exists; unified product surface not specified as separate ticket — defer |
+| Visual automation builder (embedded n8n) | **Blocked** by B-N8N-1 / OEM — Batch J Unavailable panel + catalog; not unlockable via webhook env |
+| Unified IG+WA inbox product | Batch J: explicit Unavailable panel; WA-channel inbox only — Meta approval still required |
 | Support tickets | Required by SCRUM-129 + adoption Help Centre — **capacity: Batch A** |
 | Notifications | Required by SCRUM-102 — **capacity: Batch A** |
 | Full marketplace/campaigns live | Capacity + approvals; do not flip flags to fake completion |

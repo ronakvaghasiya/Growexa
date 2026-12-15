@@ -78,20 +78,29 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
   {
     id: "unified-inbox",
     title: "Unified IG + WA inbox",
-    description: "Cross-channel inbox catalog entry — simulated; Meta live send not enabled.",
+    description: "Cross-channel social inbox product — Unavailable until Meta App Review; WA-channel scaffolding only.",
     href: "/app/automation",
     orgTypes: ["agency", "business"],
     gate: "simulated",
-    gateLabel: SIMULATED,
+    gateLabel: "Unavailable — pending Meta approval",
   },
   {
-    id: "n8n-webhook",
-    title: "n8n workflow hook",
-    description: "External automation webhook — Unavailable until n8n is configured.",
+    id: "visual-n8n-builder",
+    title: "Visual automation / n8n builder",
+    description: "Embedded workflow canvas — Unavailable until B-N8N-1 OEM rights. Outbound lead webhooks are separate.",
     href: "/app/automation",
     orgTypes: ["agency", "business"],
     gate: "gated_n8n",
-    gateLabel: "n8n not configured",
+    gateLabel: "Unavailable — pending n8n OEM approval",
+  },
+  {
+    id: "n8n-webhook",
+    title: "n8n lead webhook",
+    description: "Outbound signed lead dispatch — Unavailable until webhook env is configured (not a visual builder).",
+    href: "/app/automation",
+    orgTypes: ["agency", "business"],
+    gate: "gated_n8n",
+    gateLabel: "Unavailable — n8n webhook not configured",
   },
   {
     id: "studio-caption",
@@ -136,8 +145,12 @@ export function templatesForOrg(
   opts?: { n8nConfigured?: boolean; openaiConfigured?: boolean; marketplaceLive?: boolean },
 ): AutomationTemplate[] {
   return AUTOMATION_TEMPLATES.filter((t) => t.orgTypes.includes(orgType)).map((t) => {
+    // Webhook env ≠ visual builder OEM (B-N8N-1); only unlock outbound hook entry.
     if (t.id === "n8n-webhook" && opts?.n8nConfigured) {
       return { ...t, gate: "available" as const, gateLabel: null };
+    }
+    if (t.id === "visual-n8n-builder") {
+      return t; // always Unavailable until human B-N8N-1 — never auto-unlock
     }
     if (t.id === "studio-caption" && opts?.openaiConfigured === false) {
       return {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Badge, Button, EmptyState, Input } from "@growexa/ui";
 import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
+import { GatedPanel } from "@/components/gated-panel";
 import {
   IgAccountStatus,
   IgAnalyticsPanel,
@@ -45,9 +46,31 @@ export default async function AutomationPage({
     <div className="space-y-8">
       <PageHeader
         title="Automation"
-        description="Signed lead ingest, permitted workflows, and Instagram / WhatsApp automation. Live Meta send stays Not live — pending provider approval — no fake messaging."
+        description="Signed lead ingest, channel templates/rules, and WhatsApp inbox scaffolding. Live Meta send, unified social inbox, and embedded visual/n8n builders stay Unavailable until approvals — no fake messaging."
       />
       <ErrorBanner code={error} />
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">Unified social inbox</h2>
+        <GatedPanel
+          title="Unified IG + WA inbox unavailable"
+          description="Cross-channel social inbox is not shipped as a live product surface. Channel-specific WhatsApp threads below stay empty until Meta App Review + WABA. No fabricated conversations."
+          badge="Unavailable — pending Meta approval"
+          href="/app/settings/integrations"
+          actionLabel="View integrations"
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold">Visual automation builder</h2>
+        <GatedPanel
+          title="Embedded n8n / visual builder unavailable"
+          description="In-product workflow canvas powered by n8n requires commercial OEM rights (B-N8N-1). Outbound signed lead webhooks below are the only n8n path when configured — not a drag-and-drop builder."
+          badge="Unavailable — pending n8n OEM approval"
+          href="/app/settings/integrations"
+          actionLabel="View integrations"
+        />
+      </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold">Instagram automation</h2>
@@ -71,7 +94,11 @@ export default async function AutomationPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">Rule builder</h2>
+        <h2 className="font-display text-lg font-semibold">Instagram rule form</h2>
+        <p className="text-sm text-ink-muted">
+          Form-based keyword/trigger rules only — not a visual canvas. Live send stays Not live —
+          pending provider approval.
+        </p>
         <IgRuleBuilder templates={ig.templates} />
         <IgRulesList rules={ig.rules} />
       </section>
@@ -88,7 +115,10 @@ export default async function AutomationPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">WhatsApp inbox</h2>
+        <h2 className="font-display text-lg font-semibold">WhatsApp channel inbox</h2>
+        <p className="text-sm text-ink-muted">
+          WhatsApp-only scaffolding — not the unified social inbox product above.
+        </p>
         <WaInboxPanel conversations={wa.conversations} />
       </section>
 
@@ -139,7 +169,11 @@ export default async function AutomationPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold">n8n lead workflows</h2>
+        <h2 className="font-display text-lg font-semibold">n8n lead webhooks</h2>
+        <p className="text-sm text-ink-muted">
+          Outbound signed dispatches only — not an embedded visual builder (see Unavailable panel
+          above). OEM/template rights still require B-N8N-1 before commercial claims.
+        </p>
         {n8nReady ? (
           <div className="flex items-center gap-2 text-sm">
             <Badge variant="success">Configured</Badge>
@@ -147,9 +181,9 @@ export default async function AutomationPage({
           </div>
         ) : (
           <EmptyState
-            title="Agency-managed / Not connected"
-            description="Set N8N_LEAD_WEBHOOK_URL and N8N_LEAD_WEBHOOK_SECRET to enable outbound signed dispatches. License/template gate + replay protection are enforced in code."
-            action={<Badge variant="warning">Gated</Badge>}
+            title="n8n webhook unavailable"
+            description="Set N8N_LEAD_WEBHOOK_URL and N8N_LEAD_WEBHOOK_SECRET to enable outbound signed dispatches. License/template gate + replay protection are enforced in code. Visual builder stays Unavailable until B-N8N-1."
+            action={<Badge variant="warning">Unavailable — pending approval</Badge>}
           />
         )}
       </section>

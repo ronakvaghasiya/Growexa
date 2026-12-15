@@ -278,3 +278,35 @@ pnpm smoke:staging              # expect exit 2 until SMOKE_STAGING_URL set
 pnpm smoke:razorpay-sandbox     # expect exit 2 until RAZORPAY_KEY_* set
 pnpm --filter @growexa/admin test
 ```
+
+---
+
+## Batch J addendum (2026-12-15) — owner runbook + automation honesty
+
+**NOT production-ready.** Local verified **~55%**; production **~0%**. Further code batches have diminishing returns without owner secrets — see `docs/OWNER_LAUNCH_CHECKLIST.md`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `pnpm smoke:staging` | **blocked** exit 2 | No staging URL (re-check) |
+| `pnpm smoke:razorpay-sandbox` | **blocked** exit 2 | `RAZORPAY_KEY_*` ABSENT |
+| `OPENAI_API_KEY` | **blocked** | ABSENT — no Studio live polish |
+| Unified IG+WA inbox + visual/n8n builder honesty | **pass** (gate ACs) | Unavailable panels on `/app/automation`; adoption catalog labels |
+| `@growexa/adoption` unit | **pass** 14/14 | Includes templates Unavailable tests |
+| Sequential website/dashboard/admin builds | **pass** | Batch J rebuild |
+| Dashboard seeded E2E subset + automation | **pass** **20/20** (~40s) | Playwright `--workers=1` |
+| Live flags Meta/Razorpay/marketplace/campaigns/`billingLive` | **unchanged off** | No flips |
+
+```bash
+pnpm smoke:staging
+pnpm smoke:razorpay-sandbox
+pnpm --filter @growexa/adoption test
+pnpm --filter @growexa/{website,dashboard,admin} build
+E2E_SUPABASE_READY=1 pnpm exec playwright test \
+  crm-seeded agency-clients-seeded agency-team-invites-seeded \
+  agency-approvals-seeded agency-tasks-seeded agency-reports-seeded \
+  agency-branding-seeded agency-settings-seeded billing automation \
+  support-seeded adoption-seeded \
+  --project=dashboard-chromium --workers=1
+```
+
+Owner: clear gates in `docs/OWNER_LAUNCH_CHECKLIST.md` before claiming staging/prod or marking SCRUM-285/288/191 Done.

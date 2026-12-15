@@ -123,7 +123,7 @@ export function WaInboxPanel({ conversations }: { conversations: ConversationRow
     return (
       <EmptyState
         title="No WhatsApp conversations"
-        description="Unified IG+WA inbox stays Not live — pending provider approval. Inbound webhooks populate tenant-scoped rows after signature verification — honest empty ≠ fabricated threads."
+        description="WhatsApp-channel inbox only — unified IG+WA product stays Unavailable. Inbound webhooks populate tenant-scoped rows after signature verification — honest empty ≠ fabricated threads."
         action={<Badge variant="warning">Not live — pending provider approval</Badge>}
       />
     );
