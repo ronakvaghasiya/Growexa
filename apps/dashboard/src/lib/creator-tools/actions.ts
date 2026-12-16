@@ -112,7 +112,7 @@ export async function ensureReferralCodeAction() {
     .maybeSingle();
   if (existing) {
     revalidatePath(path);
-    return;
+    redirect(path);
   }
   const code = `GX-${orgId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
   const { error } = await supabase.from("creator_referral_codes").insert({
@@ -123,6 +123,7 @@ export async function ensureReferralCodeAction() {
   });
   if (error) deny(path, "persist_failed");
   revalidatePath(path);
+  redirect(`${path}?created=1`);
 }
 
 export async function ensureWalletAccountAction() {
@@ -134,10 +135,15 @@ export async function ensureWalletAccountAction() {
     .select("id")
     .eq("organization_id", orgId)
     .maybeSingle();
-  if (existing) return;
-  await supabase.from("creator_wallet_accounts").insert({
+  if (existing) {
+    revalidatePath(path);
+    redirect(path);
+  }
+  const { error } = await supabase.from("creator_wallet_accounts").insert({
     organization_id: orgId,
     currency: "INR",
   });
+  if (error) deny(path, "persist_failed");
   revalidatePath(path);
+  redirect(`${path}?wallet=1`);
 }

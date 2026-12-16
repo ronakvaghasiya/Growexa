@@ -65,7 +65,7 @@ export async function saveWorkflowDraftAction(formData: FormData) {
       .eq("id", existingId)
       .single();
     const nextVersion = ((def as { current_version?: number } | null)?.current_version ?? 1) + 1;
-    await supabase.from("workflow_versions").insert({
+    const { error: versionError } = await supabase.from("workflow_versions").insert({
       workflow_id: existingId,
       organization_id: orgId,
       version: nextVersion,
@@ -73,10 +73,13 @@ export async function saveWorkflowDraftAction(formData: FormData) {
       validation: { ok: true },
       created_by: workspace.userId,
     });
-    await supabase
+    if (versionError) deny("/app/automation/builder", "persist_failed");
+    const { error: bumpError } = await supabase
       .from("workflow_definitions")
       .update({ current_version: nextVersion })
-      .eq("id", existingId);
+      .eq("id", existingId)
+      .eq("organization_id", orgId);
+    if (bumpError) deny("/app/automation/builder", "persist_failed");
   } else {
     const { data, error } = await supabase
       .from("workflow_definitions")
@@ -91,7 +94,7 @@ export async function saveWorkflowDraftAction(formData: FormData) {
       .select("id")
       .single();
     if (error || !data) deny("/app/automation/builder", "persist_failed");
-    await supabase.from("workflow_versions").insert({
+    const { error: versionError } = await supabase.from("workflow_versions").insert({
       workflow_id: (data as { id: string }).id,
       organization_id: orgId,
       version: 1,
@@ -99,6 +102,7 @@ export async function saveWorkflowDraftAction(formData: FormData) {
       validation: { ok: true },
       created_by: workspace.userId,
     });
+    if (versionError) deny("/app/automation/builder", "persist_failed");
   }
 
   revalidatePath("/app/automation/builder");
@@ -158,7 +162,7 @@ export async function runSimulationAction(formData: FormData) {
       .single();
     if (conv) {
       const convId = (conv as { id: string }).id;
-      await supabase.from("sim_messages").insert([
+      const { error: simMsgError } = await supabase.from("sim_messages").insert([
         {
           conversation_id: convId,
           organization_id: orgId,
@@ -176,6 +180,7 @@ export async function runSimulationAction(formData: FormData) {
           workflow_run_id: runId,
         },
       ]);
+      if (simMsgError) deny("/app/automation/builder", "persist_failed");
     }
   }
 
@@ -280,7 +285,7 @@ export async function runLocalExecutionAction(formData: FormData) {
       .single();
     if (conv) {
       const convId = (conv as { id: string }).id;
-      await supabase.from("sim_messages").insert([
+      const { error: simMsgError } = await supabase.from("sim_messages").insert([
         {
           conversation_id: convId,
           organization_id: orgId,
@@ -298,6 +303,7 @@ export async function runLocalExecutionAction(formData: FormData) {
           workflow_run_id: runId,
         },
       ]);
+      if (simMsgError) deny("/app/automation/builder", "persist_failed");
     }
   }
 
@@ -337,7 +343,7 @@ export async function importWorkflowTemplateAction(formData: FormData) {
     .single();
   if (error || !data) deny("/app/automation/templates", "persist_failed");
 
-  await supabase.from("workflow_versions").insert({
+  const { error: versionError } = await supabase.from("workflow_versions").insert({
     workflow_id: (data as { id: string }).id,
     organization_id: workspace.active.organizationId,
     version: 1,
@@ -345,6 +351,7 @@ export async function importWorkflowTemplateAction(formData: FormData) {
     validation: { ok: true, fromTemplate: row.id },
     created_by: workspace.userId,
   });
+  if (versionError) deny("/app/automation/templates", "persist_failed");
 
   revalidatePath("/app/automation");
   revalidatePath("/app/automation/builder");
@@ -430,7 +437,8 @@ export async function postSimulatedInboundAction(formData: FormData) {
         simulated: true,
       });
     }
-    await supabase.from("sim_messages").insert(rows);
+    const { error: simMsgError } = await supabase.from("sim_messages").insert(rows);
+    if (simMsgError) deny("/app/automation/inbox", "persist_failed");
   }
 
   revalidatePath("/app/automation/inbox");

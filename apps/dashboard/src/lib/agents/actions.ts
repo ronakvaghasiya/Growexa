@@ -35,9 +35,10 @@ async function requireAgentManage(path: string) {
 }
 
 export async function upsertAgentConfigAction(formData: FormData) {
-  const path = "/app/agents";
+  const agentKeyEarly = parseAgentKey(String(formData.get("agentKey") ?? ""));
+  const path = agentKeyEarly ? `/app/agents/${agentKeyEarly}` : "/app/agents";
   const { workspace, supabase } = await requireAgentManage(path);
-  const agentKey = parseAgentKey(String(formData.get("agentKey") ?? ""));
+  const agentKey = agentKeyEarly;
   if (!agentKey) deny(path, "invalid_agent");
 
   const builtin = BUILTIN_AGENTS.find((a) => a.key === agentKey)!;
@@ -50,11 +51,18 @@ export async function upsertAgentConfigAction(formData: FormData) {
     0,
     Math.min(Number(formData.get("monthlyTokenBudget") ?? builtin.defaultMonthlyTokenBudget) || 0, 10_000_000),
   );
+  const builtinNames = new Set(builtin.tools.map((t) => t.name));
   const toolsRaw = String(formData.get("enabledTools") ?? "");
-  const enabledTools = toolsRaw
+  const fromCsv = toolsRaw
     .split(",")
     .map((t) => t.trim())
-    .filter(Boolean)
+    .filter(Boolean);
+  const fromChecks = formData
+    .getAll("enabledTool")
+    .map((v) => String(v).trim())
+    .filter(Boolean);
+  const enabledTools = [...new Set([...fromCsv, ...fromChecks])]
+    .filter((name) => builtinNames.has(name))
     .slice(0, 40);
 
   const { error } = await supabase.from("ai_agent_org_configs").upsert(
@@ -74,15 +82,16 @@ export async function upsertAgentConfigAction(formData: FormData) {
   );
   if (error) deny(path, "persist_failed");
 
-  await supabase.from("ai_agent_audit_events").insert({
+  const { error: auditError } = await supabase.from("ai_agent_audit_events").insert({
     organization_id: workspace.active.organizationId,
     agent_key: agentKey,
     actor_user_id: workspace.userId,
     action: active ? "agent_activated" : "agent_config_updated",
     detail: { paused, model, budget },
   });
+  if (auditError) deny(path, "audit_persist_failed");
 
-  revalidatePath(path);
+  revalidatePath("/app/agents");
   revalidatePath(`/app/agents/${agentKey}`);
   redirect(`/app/agents/${agentKey}?saved=1`);
 }
@@ -159,7 +168,7 @@ export async function reviewToolApprovalAction(formData: FormData) {
     };
   }
 
-  await supabase
+  const { error: approvalError } = await supabase
     .from("ai_agent_tool_approvals")
     .update({
       status: decision,
@@ -169,10 +178,11 @@ export async function reviewToolApprovalAction(formData: FormData) {
     })
     .eq("id", approvalId)
     .eq("organization_id", workspace.active.organizationId);
+  if (approvalError) deny(path, "persist_failed");
 
   if (toolCallId) {
     const executed = executionResult.executed === true;
-    await supabase
+    const { error: toolCallError } = await supabase
       .from("ai_agent_tool_calls")
       .update({
         status: decision === "rejected" ? "rejected" : executed ? "executed" : "failed",
@@ -185,9 +195,10 @@ export async function reviewToolApprovalAction(formData: FormData) {
       })
       .eq("id", toolCallId)
       .eq("organization_id", workspace.active.organizationId);
+    if (toolCallError) deny(path, "persist_failed");
   }
 
-  await supabase.from("ai_agent_audit_events").insert({
+  const { error: auditError } = await supabase.from("ai_agent_audit_events").insert({
     organization_id: workspace.active.organizationId,
     actor_user_id: workspace.userId,
     action: `tool_approval_${decision}`,
@@ -198,6 +209,7 @@ export async function reviewToolApprovalAction(formData: FormData) {
       liveMetaSend: false,
     },
   });
+  if (auditError) deny(path, "persist_failed");
 
   revalidatePath(path);
   revalidatePath("/app/agents");

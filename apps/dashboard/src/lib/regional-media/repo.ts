@@ -239,3 +239,195 @@ export async function commitImportBatch(input: {
     applied,
   };
 }
+
+export async function insertRegionalMediaRegistration(input: {
+  organizationId: string;
+  ownerUserId: string;
+  draft: {
+    displayName: string;
+    headline: string | null;
+    bio: string | null;
+    platform: string;
+    handle: string;
+    pageUrl: string | null;
+    category: string;
+    regionIds: string[];
+    privateEmail: string | null;
+    privatePhone: string | null;
+    visibility: string;
+    directoryOptIn: boolean;
+    status: string;
+  };
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const gates = getRegionalMediaGates();
+  if (!gates.registrationAllowed) return { ok: false, error: "regional_media_gated" };
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("regional_media_pages")
+    .insert({
+      organization_id: input.organizationId,
+      owner_user_id: input.ownerUserId,
+      display_name: input.draft.displayName,
+      headline: input.draft.headline,
+      bio: input.draft.bio,
+      platform: input.draft.platform,
+      handle: input.draft.handle,
+      page_url: input.draft.pageUrl,
+      category: input.draft.category,
+      private_email: input.draft.privateEmail,
+      private_phone: input.draft.privatePhone,
+      visibility: input.draft.visibility,
+      status: input.draft.status,
+      directory_opt_in: input.draft.directoryOptIn,
+      ownership_verified: false,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return { ok: false, error: "persist_failed" };
+  const pageId = (data as { id: string }).id;
+
+  for (const regionId of input.draft.regionIds) {
+    const { error: regionError } = await supabase.from("regional_media_page_regions").insert({
+      page_id: pageId,
+      region_id: regionId,
+      organization_id: input.organizationId,
+    });
+    if (regionError) return { ok: false, error: "persist_failed" };
+  }
+
+  return { ok: true, id: pageId };
+}
+
+export async function fetchOrgMediaPages(organizationId: string): Promise<
+  Array<{
+    id: string;
+    displayName: string;
+    platform: string;
+    handle: string;
+    status: string;
+    ownershipVerified: boolean;
+  }>
+> {
+  if (!dashboardSupabaseReady()) return [];
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("regional_media_pages")
+    .select("id, display_name, platform, handle, status, ownership_verified")
+    .eq("organization_id", organizationId)
+    .order("updated_at", { ascending: false })
+    .limit(50);
+  if (error || !data) return [];
+  return (
+    data as Array<{
+      id: string;
+      display_name: string;
+      platform: string;
+      handle: string;
+      status: string;
+      ownership_verified: boolean;
+    }>
+  ).map((row) => ({
+    id: row.id,
+    displayName: row.display_name,
+    platform: row.platform,
+    handle: row.handle,
+    status: row.status,
+    ownershipVerified: row.ownership_verified,
+  }));
+}
+
+export async function fetchOrgMediaServices(organizationId: string): Promise<
+  Array<{
+    id: string;
+    pageId: string;
+    title: string;
+    priceMinor: number;
+    status: string;
+    version: number;
+  }>
+> {
+  const gates = getRegionalMediaGates();
+  if (!gates.registrationAllowed && !gates.directoryReadAllowed) return [];
+  if (!dashboardSupabaseReady()) return [];
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("regional_media_services")
+    .select("id, page_id, title, price_minor, status, version")
+    .eq("organization_id", organizationId)
+    .order("updated_at", { ascending: false })
+    .limit(50);
+  if (error || !data) return [];
+  return (
+    data as Array<{
+      id: string;
+      page_id: string;
+      title: string;
+      price_minor: number;
+      status: string;
+      version: number;
+    }>
+  ).map((row) => ({
+    id: row.id,
+    pageId: row.page_id,
+    title: row.title,
+    priceMinor: row.price_minor,
+    status: row.status,
+    version: row.version,
+  }));
+}
+
+export async function insertMediaServiceDraft(input: {
+  organizationId: string;
+  pageId: string;
+  draft: {
+    title: string;
+    description: string | null;
+    deliverables: string[];
+    priceMinor: number;
+    currency: string;
+    version: number;
+    supersedesId: string | null;
+    availabilityNote: string | null;
+    status: string;
+  };
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const gates = getRegionalMediaGates();
+  if (!gates.registrationAllowed) return { ok: false, error: "regional_media_gated" };
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+
+  const supabase = await createDashboardSupabase();
+  const { data: page } = await supabase
+    .from("regional_media_pages")
+    .select("id, organization_id, ownership_verified, status")
+    .eq("id", input.pageId)
+    .eq("organization_id", input.organizationId)
+    .maybeSingle();
+  if (!page) return { ok: false, error: "page_not_found" };
+
+  // Local drafts never publish without verified page (prepareServiceUpsert also enforces)
+  const status = input.draft.status === "published" ? "draft" : input.draft.status;
+
+  const { data, error } = await supabase
+    .from("regional_media_services")
+    .insert({
+      page_id: input.pageId,
+      organization_id: input.organizationId,
+      title: input.draft.title,
+      description: input.draft.description,
+      deliverables: input.draft.deliverables,
+      price_minor: input.draft.priceMinor,
+      currency: "INR",
+      version: input.draft.version,
+      supersedes_id: input.draft.supersedesId,
+      availability_note: input.draft.availabilityNote,
+      status,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return { ok: false, error: "persist_failed" };
+  return { ok: true, id: (data as { id: string }).id };
+}

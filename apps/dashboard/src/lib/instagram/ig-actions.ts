@@ -142,7 +142,7 @@ export async function disconnectIgAccountAction(formData: FormData) {
     rules: [],
   });
 
-  await supabase
+  const { error: wipeError } = await supabase
     .from("ig_accounts")
     .update({
       status: "disconnected",
@@ -155,12 +155,14 @@ export async function disconnectIgAccountAction(formData: FormData) {
     })
     .eq("id", account.id)
     .eq("organization_id", workspace.active.organizationId);
+  if (wipeError) deny("/app/settings/connected-accounts", "persist_failed");
 
-  await supabase
+  const { error: rulesError } = await supabase
     .from("ig_automation_rules")
     .update({ enabled: false })
     .eq("organization_id", workspace.active.organizationId)
     .eq("ig_account_id", account.id);
+  if (rulesError) deny("/app/settings/connected-accounts", "persist_failed");
 
   void result;
   revalidatePath("/app/settings/connected-accounts");

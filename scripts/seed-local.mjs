@@ -5,6 +5,7 @@
  * Creates:
  *   1) platform operator → platform_admins (super_admin)
  *   2) one empty agency|business tenant (owner membership, onboarded)
+ *   3) optional creator + brand tenants (default local-*@growexa.dev when unset)
  *
  * Does NOT create leads, clients, GMV, campaigns, or marketplace fixtures.
  * Never prints passwords. Credentials live in gitignored supabase/.env.seed.
@@ -12,7 +13,8 @@
  * Usage: pnpm seed:local
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -164,6 +166,125 @@ async function ensureAuthUser(api, { email, password, displayName }) {
   return { user, created: true };
 }
 
+function generateLocalPassword() {
+  // Letter + digit guaranteed; 16 chars — never logged.
+  return `Gx${randomBytes(8).toString("base64url").replace(/[^A-Za-z0-9]/g, "x").slice(0, 12)}9`;
+}
+
+/** Upsert keys into gitignored supabase/.env.seed without printing values. */
+function upsertSeedEnv(updates) {
+  let raw = existsSync(SEED_ENV_PATH) ? readFileSync(SEED_ENV_PATH, "utf8") : "";
+  const lines = raw.length ? raw.split(/\r?\n/) : [];
+  const keys = Object.keys(updates);
+  const seen = new Set();
+  const next = lines.map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) return line;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) return line;
+    const key = trimmed.slice(0, eq).trim();
+    if (!(key in updates)) return line;
+    seen.add(key);
+    return `${key}=${updates[key]}`;
+  });
+  for (const key of keys) {
+    if (!seen.has(key)) next.push(`${key}=${updates[key]}`);
+  }
+  if (!next.length || next[next.length - 1] !== "") next.push("");
+  writeFileSync(SEED_ENV_PATH, next.join("\n"), { mode: 0o600 });
+}
+
+async function ensureOnboardedTenant(api, {
+  email,
+  password,
+  displayName,
+  orgName,
+  orgType,
+}) {
+  validatePassword(password);
+  const account = await ensureAuthUser(api, { email, password, displayName });
+
+  await api.rest("/profiles", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({
+      id: account.user.id,
+      display_name: displayName,
+      onboarding_completed_at: new Date().toISOString(),
+    }),
+  });
+
+  const memberships = await api.rest(
+    `/organization_memberships?user_id=eq.${account.user.id}&status=eq.active&select=organization_id,organizations(id,name,slug,org_type)&order=created_at.asc&limit=20`,
+  );
+  const match = (memberships ?? []).find((m) => m.organizations?.org_type === orgType);
+  let orgId = match?.organization_id ?? null;
+  let orgSlug = match?.organizations?.slug ?? null;
+
+  if (!orgId) {
+    const slug = slugify(orgName, account.user.id);
+    const orgs = await api.rest("/organizations", {
+      method: "POST",
+      body: JSON.stringify({
+        name: `${orgName} (local seed)`,
+        slug,
+        org_type: orgType,
+        created_by: account.user.id,
+        status: "active",
+      }),
+    });
+    orgId = orgs[0].id;
+    orgSlug = orgs[0].slug;
+
+    await api.rest("/organization_memberships", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        organization_id: orgId,
+        user_id: account.user.id,
+        role: "owner",
+        status: "active",
+      }),
+    });
+  }
+
+  // Skip first-run welcome modal for seeded accounts (local UX + E2E)
+  try {
+    const existing = await api.rest(
+      `/user_adoption_progress?user_id=eq.${account.user.id}&organization_id=eq.${orgId}&surface=eq.dashboard&select=id&limit=1`,
+    );
+    const payload = {
+      welcome_seen_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    if (Array.isArray(existing) && existing[0]?.id) {
+      await api.rest(`/user_adoption_progress?id=eq.${existing[0].id}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(payload),
+      });
+    } else {
+      await api.rest("/user_adoption_progress", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          user_id: account.user.id,
+          organization_id: orgId,
+          surface: "dashboard",
+          tour_status: "not_started",
+          tour_step_index: 0,
+          visit_flags: {},
+          ...payload,
+        }),
+      });
+    }
+  } catch (err) {
+    console.warn("user_adoption_progress skipped:", err.message);
+  }
+
+  return { ...account, orgId, orgSlug, orgType };
+}
+
 async function main() {
   const fileEnv = loadEnvFile(SEED_ENV_PATH);
   const env = { ...process.env, ...fileEnv };
@@ -238,63 +359,21 @@ async function main() {
     }),
   });
 
-  const tenant = await ensureAuthUser(api, {
+  const tenant = await ensureOnboardedTenant(api, {
     email: tenantEmail,
     password: tenantPassword,
     displayName: tenantDisplay,
+    orgName,
+    orgType,
   });
 
-  await api.rest("/profiles", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify({
-      id: tenant.user.id,
-      display_name: tenantDisplay,
-      onboarding_completed_at: new Date().toISOString(),
-    }),
-  });
-
-  const memberships = await api.rest(
-    `/organization_memberships?user_id=eq.${tenant.user.id}&status=eq.active&select=organization_id,organizations(id,name,slug,org_type)&order=created_at.asc&limit=1`,
-  );
-
-  let orgId = memberships?.[0]?.organization_id ?? null;
-  let orgSlug = memberships?.[0]?.organizations?.slug ?? null;
-
-  if (!orgId) {
-    const slug = slugify(orgName, tenant.user.id);
-    const orgs = await api.rest("/organizations", {
-      method: "POST",
-      body: JSON.stringify({
-        name: `${orgName} (local seed)`,
-        slug,
-        org_type: orgType,
-        created_by: tenant.user.id,
-        status: "active",
-      }),
-    });
-    orgId = orgs[0].id;
-    orgSlug = orgs[0].slug;
-
-    await api.rest("/organization_memberships", {
-      method: "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({
-        organization_id: orgId,
-        user_id: tenant.user.id,
-        role: "owner",
-        status: "active",
-      }),
-    });
-  }
-
-  if (orgType === "agency" && orgId) {
+  if (orgType === "agency" && tenant.orgId) {
     try {
       await api.rest("/agency_workspace_settings", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({
-          agency_organization_id: orgId,
+          agency_organization_id: tenant.orgId,
           display_name: `${orgName} (local seed)`,
           timezone: "Asia/Kolkata",
           default_currency: "INR",
@@ -305,14 +384,84 @@ async function main() {
       // Non-fatal if agency tables unavailable on a partial local DB.
       console.warn("agency_workspace_settings skipped:", err.message);
     }
+    try {
+      // Local seed uses Growth-tier client/seat headroom so E2E create flows don't flake at starter=3.
+      await api.rest("/agency_quota_snapshots", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          agency_organization_id: tenant.orgId,
+          clients_used: 0,
+          clients_limit: 25,
+          seats_used: 0,
+          seats_limit: 10,
+          plan_code: "growth",
+        }),
+      });
+    } catch (err) {
+      console.warn("agency_quota_snapshots skipped:", err.message);
+    }
   }
+
+  // Creator + brand tenants for local marketplace / tools journeys
+  const creatorEmail =
+    (env.SEED_CREATOR_EMAIL || "local-creator@growexa.dev").trim().toLowerCase();
+  const brandEmail = (env.SEED_BRAND_EMAIL || "local-brand@growexa.dev").trim().toLowerCase();
+  let creatorPassword = (env.SEED_CREATOR_PASSWORD || "").trim();
+  let brandPassword = (env.SEED_BRAND_PASSWORD || "").trim();
+  const seedUpdates = {};
+  if (!creatorPassword) {
+    creatorPassword = generateLocalPassword();
+    seedUpdates.SEED_CREATOR_PASSWORD = creatorPassword;
+  }
+  if (!brandPassword) {
+    brandPassword = generateLocalPassword();
+    seedUpdates.SEED_BRAND_PASSWORD = brandPassword;
+  }
+  seedUpdates.SEED_CREATOR_EMAIL = creatorEmail;
+  seedUpdates.SEED_BRAND_EMAIL = brandEmail;
+  if (!env.SEED_CREATOR_DISPLAY_NAME) seedUpdates.SEED_CREATOR_DISPLAY_NAME = "Local Dev Creator";
+  if (!env.SEED_BRAND_DISPLAY_NAME) seedUpdates.SEED_BRAND_DISPLAY_NAME = "Local Dev Brand";
+  if (!env.SEED_CREATOR_ORG_NAME) seedUpdates.SEED_CREATOR_ORG_NAME = "Local Dev Creator Org";
+  if (!env.SEED_BRAND_ORG_NAME) seedUpdates.SEED_BRAND_ORG_NAME = "Local Dev Brand Org";
+  upsertSeedEnv(seedUpdates);
+
+  const reserved = new Set([
+    operatorEmail.toLowerCase(),
+    tenantEmail.toLowerCase(),
+  ]);
+  if (reserved.has(creatorEmail) || reserved.has(brandEmail) || creatorEmail === brandEmail) {
+    throw new Error("Creator/brand seed emails must be unique vs operator/tenant and each other.");
+  }
+
+  const creator = await ensureOnboardedTenant(api, {
+    email: creatorEmail,
+    password: creatorPassword,
+    displayName: (env.SEED_CREATOR_DISPLAY_NAME || "Local Dev Creator").trim(),
+    orgName: (env.SEED_CREATOR_ORG_NAME || "Local Dev Creator Org").trim(),
+    orgType: "creator",
+  });
+
+  const brand = await ensureOnboardedTenant(api, {
+    email: brandEmail,
+    password: brandPassword,
+    displayName: (env.SEED_BRAND_DISPLAY_NAME || "Local Dev Brand").trim(),
+    orgName: (env.SEED_BRAND_ORG_NAME || "Local Dev Brand Org").trim(),
+    orgType: "brand",
+  });
 
   console.log("Local seed complete (dev-only fixtures, no customer/pilot data).");
   console.log(
     `  operator: ${operatorEmail} (${operator.created ? "created" : "updated"}) → platform_admins`,
   );
   console.log(
-    `  tenant:   ${tenantEmail} (${tenant.created ? "created" : "updated"}) → ${orgType} org ${orgSlug ?? orgId}`,
+    `  tenant:   ${tenantEmail} (${tenant.created ? "created" : "updated"}) → ${orgType} org ${tenant.orgSlug ?? tenant.orgId}`,
+  );
+  console.log(
+    `  creator:  ${creatorEmail} (${creator.created ? "created" : "updated"}) → creator org ${creator.orgSlug ?? creator.orgId}`,
+  );
+  console.log(
+    `  brand:    ${brandEmail} (${brand.created ? "created" : "updated"}) → brand org ${brand.orgSlug ?? brand.orgId}`,
   );
   console.log("  leads/clients/GMV: none (empty tenant for CRM E2E)");
   console.log(

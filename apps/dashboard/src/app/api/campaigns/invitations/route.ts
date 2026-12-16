@@ -1,10 +1,42 @@
 import { NextResponse } from "next/server";
-import { prepareInvitation } from "@/lib/campaigns";
+import { can } from "@growexa/auth";
+import { getCampaignGates, prepareInvitation } from "@/lib/campaigns";
+import {
+  fetchCreatorOptIn,
+  fetchOrgInvitationContext,
+  insertCampaignInvitation,
+} from "@/lib/campaigns/repo";
+import { buildPrincipal } from "@/lib/nav";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
-/** Creator invitations — fail-closed; opt-in + duplicate + rate limit enforced. */
+/**
+ * Creator invitations — auth + tenant-scoped; opt-in / duplicate / rate limit from DB.
+ * Never trusts client-supplied creator opt-in or invite counts.
+ */
 export async function POST(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/brand/campaigns");
+  const gates = getCampaignGates();
+  if (!gates.invitationsAllowed) {
+    return NextResponse.json(
+      { error: "campaign_invitations_gated", reasons: gates.reasons },
+      { status: 403 },
+    );
+  }
+
+  const principal = buildPrincipal({
+    orgRole: workspace.active.role,
+    selfServeRole: workspace.active.organization.orgType,
+    emailVerified: workspace.emailVerified,
+  });
+  if (!can(principal, "org:manage")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+  if (workspace.active.organization.orgType !== "brand") {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -16,19 +48,32 @@ export async function POST(request: Request) {
     campaignId?: string;
     creatorProfileId?: string;
     message?: string | null;
-    creator?: { profileId: string; directoryOptIn: boolean; status: string } | null;
-    recentInviteCount?: number;
+    expiresAt?: string | null;
   };
 
+  const campaignId = typeof payload.campaignId === "string" ? payload.campaignId : "";
+  const creatorProfileId =
+    typeof payload.creatorProfileId === "string" ? payload.creatorProfileId : "";
+
+  const ctx = await fetchOrgInvitationContext({
+    organizationId: workspace.active.organizationId,
+    campaignId,
+  });
+  if (!ctx.campaignOwned) {
+    return NextResponse.json({ error: "campaign_not_found" }, { status: 404 });
+  }
+
+  const creator = await fetchCreatorOptIn(creatorProfileId);
   const result = prepareInvitation({
     draft: {
-      campaignId: payload.campaignId ?? "",
-      creatorProfileId: payload.creatorProfileId ?? "",
+      campaignId,
+      creatorProfileId,
       message: payload.message,
+      expiresAt: payload.expiresAt,
     },
-    creator: payload.creator ?? null,
-    existing: [],
-    recentInviteCount: payload.recentInviteCount ?? 0,
+    creator,
+    existing: ctx.existing,
+    recentInviteCount: ctx.recentInviteCount,
   });
 
   if (!result.ok) {
@@ -39,5 +84,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: result.error }, { status });
   }
 
-  return NextResponse.json({ ok: true, value: result.value });
+  const persisted = await insertCampaignInvitation({
+    organizationId: workspace.active.organizationId,
+    invitedBy: workspace.userId,
+    campaignId: result.value.campaignId,
+    creatorProfileId: result.value.creatorProfileId,
+    message: result.value.message,
+    expiresAt: result.value.expiresAt,
+  });
+  if (!persisted.ok) {
+    return NextResponse.json({ error: persisted.error }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    id: persisted.id,
+    value: result.value,
+    commercialLive: gates.campaignsLiveFlag,
+  });
 }

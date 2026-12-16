@@ -2,7 +2,12 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { assertSelfServeRole, safeRedirectPath, validatePassword } from "@growexa/auth";
+import {
+  assertSelfServeRole,
+  safeRedirectPath,
+  validatePassword,
+  type SelfServeRole,
+} from "@growexa/auth";
 import { createDashboardSupabase, dashboardSupabaseReady } from "./supabase";
 
 const RESEND_COOLDOWN_MS = 60_000;
@@ -59,6 +64,16 @@ export async function loginAction(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     redirect(`/login?error=invalid_credentials&next=${encodeURIComponent(next)}`);
+  }
+
+  // Role-home for creator/brand when landing on generic /app
+  if (next === "/app" || next === "/app/") {
+    const { tryLoadDashboardWorkspace } = await import("./workspace");
+    const { defaultHomePath } = await import("./feature-flags");
+    const workspace = await tryLoadDashboardWorkspace();
+    if (workspace) {
+      redirect(defaultHomePath(workspace.active.organization.orgType));
+    }
   }
   redirect(next);
 }
@@ -147,7 +162,7 @@ export async function startGoogleOAuthAction(formData: FormData) {
 export async function completeOnboardingAction(formData: FormData) {
   if (!dashboardSupabaseReady()) redirectUnconfigured("/onboarding");
 
-  let role: string;
+  let role: SelfServeRole;
   try {
     role = assertSelfServeRole(String(formData.get("role") ?? ""));
   } catch {
@@ -188,5 +203,6 @@ export async function completeOnboardingAction(formData: FormData) {
     });
   }
 
-  redirect("/app");
+  const { defaultHomePath } = await import("./feature-flags");
+  redirect(defaultHomePath(role));
 }

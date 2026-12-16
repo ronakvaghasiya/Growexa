@@ -29,10 +29,17 @@ export function AdminAdoptionHost({
   tourStepIndex: number;
   tourLabel: string;
 }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/admin";
+  const onHome = pathname === "/admin" || pathname === "/admin/";
   const [welcomeOpen, setWelcomeOpen] = React.useState(showWelcome);
   const [pendingTour, setPendingTour] = React.useState(false);
   const [checklistHidden, setChecklistHidden] = React.useState(false);
+  /** Collapsed off-home so checklist never intercepts privileged page actions. */
+  const [expanded, setExpanded] = React.useState(onHome);
+
+  React.useEffect(() => {
+    setExpanded(pathname === "/admin" || pathname === "/admin/");
+  }, [pathname]);
 
   React.useEffect(() => {
     const flags: Record<string, boolean> = {};
@@ -91,7 +98,7 @@ export function AdminAdoptionHost({
       {!checklistHidden && items.length > 0 ? (
         <section
           data-tour="checklist"
-          className="mb-4 rounded-lg border border-border bg-bg-muted/30 p-4"
+          className="relative z-0 mb-4 rounded-lg border border-border bg-bg-muted/30 p-4"
           aria-labelledby="admin-getting-started"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -103,47 +110,67 @@ export function AdminAdoptionHost({
                 {summary.complete}/{summary.total} · real activation actions only
               </p>
             </div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setChecklistHidden(true)}>
-              Dismiss
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((v) => !v)}
+              >
+                {expanded ? "Collapse" : "Expand"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setChecklistHidden(true)}
+              >
+                Dismiss
+              </Button>
+            </div>
           </div>
-          <div
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"
-            role="progressbar"
-            aria-valuenow={summary.percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className={cn(
-                "h-full bg-brand transition-[width] duration-500 motion-reduce:transition-none",
-              )}
-              style={{ width: `${summary.percent}%` }}
-            />
-          </div>
-          <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
-            {items.map((item) => (
-              <li key={item.id} className="flex gap-2">
-                <span aria-hidden>{item.complete ? "✓" : "○"}</span>
-                <a href={item.href} className="hover:text-brand">
-                  {item.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 border-t border-border pt-3">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              {tourLabel}
-            </p>
-            <AdminTourControls
-              steps={tourSteps}
-              initialStatus={tourStatus}
-              initialStepIndex={tourStepIndex}
-              tourLabel={tourLabel}
-              autoStart={pendingTour}
-              onAutoStartConsumed={() => setPendingTour(false)}
-            />
-          </div>
+          {expanded ? (
+            <>
+              <div
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"
+                role="progressbar"
+                aria-valuenow={summary.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={cn(
+                    "h-full bg-brand transition-[width] duration-500 motion-reduce:transition-none",
+                  )}
+                  style={{ width: `${summary.percent}%` }}
+                />
+              </div>
+              <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
+                {items.map((item) => (
+                  <li key={item.id} className="flex gap-2">
+                    <span aria-hidden>{item.complete ? "✓" : "○"}</span>
+                    <a href={item.href} className="hover:text-brand">
+                      {item.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 border-t border-border pt-3">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  {tourLabel}
+                </p>
+                <AdminTourControls
+                  steps={tourSteps}
+                  initialStatus={tourStatus}
+                  initialStepIndex={tourStepIndex}
+                  tourLabel={tourLabel}
+                  autoStart={pendingTour}
+                  onAutoStartConsumed={() => setPendingTour(false)}
+                />
+              </div>
+            </>
+          ) : null}
         </section>
       ) : null}
     </>

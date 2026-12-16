@@ -34,7 +34,6 @@ export async function POST(request: Request) {
   let alreadySeen = false;
   let supabase: ReturnType<typeof createServiceRoleClient> | null = null;
 
-  // Peek event id after signature verify only — first pass without DB for signature
   const preliminary = ingestRazorpayWebhook({
     rawBody,
     signatureHeader,
@@ -48,18 +47,17 @@ export async function POST(request: Request) {
   if (dashboardSupabaseReady()) {
     const config = getDashboardSupabaseConfig();
     if (config.serviceRoleKey) {
-      try {
-        supabase = createServiceRoleClient(config);
-        const { data } = await supabase
-          .from("billing_payment_events")
-          .select("id")
-          .eq("provider", "razorpay")
-          .eq("provider_event_id", preliminary.providerEventId)
-          .maybeSingle();
-        alreadySeen = Boolean(data?.id);
-      } catch {
-        supabase = null;
+      supabase = createServiceRoleClient(config);
+      const { data, error: peekError } = await supabase
+        .from("billing_payment_events")
+        .select("id")
+        .eq("provider", "razorpay")
+        .eq("provider_event_id", preliminary.providerEventId)
+        .maybeSingle();
+      if (peekError) {
+        return Response.json({ ok: false, error: "event_lookup_failed" }, { status: 500 });
       }
+      alreadySeen = Boolean(data?.id);
     }
   }
 
@@ -78,19 +76,24 @@ export async function POST(request: Request) {
   }
 
   if (supabase) {
-    try {
-      await supabase.from("billing_payment_events").insert({
-        organization_id: result.organizationId,
-        provider: "razorpay",
-        provider_event_id: result.providerEventId,
-        event_type: result.eventType,
-        status: "received",
-        payload_hash: result.payloadHash,
-        payload: JSON.parse(rawBody) as Record<string, unknown>,
-      });
-    } catch {
-      // Unique violation → treat as duplicate
-      return Response.json({ ok: true, status: "duplicate", providerEventId: result.providerEventId });
+    const { error: insertError } = await supabase.from("billing_payment_events").insert({
+      organization_id: result.organizationId,
+      provider: "razorpay",
+      provider_event_id: result.providerEventId,
+      event_type: result.eventType,
+      status: "received",
+      payload_hash: result.payloadHash,
+      payload: JSON.parse(rawBody) as Record<string, unknown>,
+    });
+    if (insertError) {
+      if (insertError.code === "23505") {
+        return Response.json({
+          ok: true,
+          status: "duplicate",
+          providerEventId: result.providerEventId,
+        });
+      }
+      return Response.json({ ok: false, error: "event_persist_failed" }, { status: 500 });
     }
   }
 
@@ -98,18 +101,55 @@ export async function POST(request: Request) {
     ? reconcileSubscriptionStatus(result.eventType)
     : { status: null, revokeEntitlement: false };
 
-  if (supabase && result.shouldReconcile) {
-    try {
-      await supabase
+  if (supabase && result.shouldReconcile && reconciliation.status && result.organizationId) {
+    const { error: subUpdateError } = await supabase
+      .from("billing_subscriptions")
+      .update({
+        status: reconciliation.status,
+        ...(reconciliation.revokeEntitlement ? { cancel_at_period_end: true } : {}),
+      })
+      .eq("organization_id", result.organizationId)
+      .eq("provider", "razorpay");
+
+    if (subUpdateError) {
+      const { error: markFailed } = await supabase
         .from("billing_payment_events")
         .update({
-          status: "processed",
+          status: "failed",
+          error_code: "subscription_reconcile_failed",
           processed_at: new Date().toISOString(),
         })
         .eq("provider", "razorpay")
         .eq("provider_event_id", result.providerEventId);
-    } catch {
-      // best-effort mark
+      if (markFailed) {
+        return Response.json({ ok: false, error: "reconcile_and_mark_failed" }, { status: 500 });
+      }
+      return Response.json({ ok: false, error: "subscription_reconcile_failed" }, { status: 500 });
+    }
+
+    if (reconciliation.revokeEntitlement) {
+      const { error: entError } = await supabase
+        .from("billing_entitlements")
+        .update({ active: false })
+        .eq("organization_id", result.organizationId)
+        .eq("active", true);
+      if (entError) {
+        return Response.json({ ok: false, error: "entitlement_revoke_failed" }, { status: 500 });
+      }
+    }
+  }
+
+  if (supabase && result.shouldReconcile) {
+    const { error: markError } = await supabase
+      .from("billing_payment_events")
+      .update({
+        status: "processed",
+        processed_at: new Date().toISOString(),
+      })
+      .eq("provider", "razorpay")
+      .eq("provider_event_id", result.providerEventId);
+    if (markError) {
+      return Response.json({ ok: false, error: "event_mark_failed" }, { status: 500 });
     }
   }
 

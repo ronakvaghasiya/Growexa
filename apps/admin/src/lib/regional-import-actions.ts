@@ -77,7 +77,7 @@ export async function commitRegionalMediaCsvAction(formData: FormData) {
   const batchId = (batch as { id: string }).id;
 
   if (preview.rows.length > 0) {
-    await supabase.from("regional_media_import_rows").insert(
+    const { error: rowsError } = await supabase.from("regional_media_import_rows").insert(
       preview.rows.map((r) => ({
         batch_id: batchId,
         organization_id: organizationId,
@@ -90,6 +90,7 @@ export async function commitRegionalMediaCsvAction(formData: FormData) {
         row_error: r.rowError,
       })),
     );
+    if (rowsError) deny("persist_failed");
   }
 
   let applied = 0;
@@ -116,11 +117,12 @@ export async function commitRegionalMediaCsvAction(formData: FormData) {
     if (error || !page) continue;
     applied += 1;
     if (r.regionId) {
-      await supabase.from("regional_media_page_regions").insert({
+      const { error: regionError } = await supabase.from("regional_media_page_regions").insert({
         page_id: (page as { id: string }).id,
         region_id: r.regionId,
         organization_id: organizationId,
       });
+      if (regionError) deny("persist_failed");
     }
   }
 

@@ -37,13 +37,14 @@ export async function updatePlatformAgentControlAction(formData: FormData) {
   });
   if (error) fail("persist_failed");
 
-  await supabase.from("ai_agent_audit_events").insert({
+  const { error: auditError } = await supabase.from("ai_agent_audit_events").insert({
     organization_id: null,
     agent_key: agentKey,
     actor_user_id: session.userId,
     action: "platform_control_updated",
     detail: { globallyEnabled, forcedModel, maxMonthlyTokenBudget },
   });
+  if (auditError) fail("audit_persist_failed");
 
   revalidatePath("/admin/ai-agents");
   redirect("/admin/ai-agents?saved=1");

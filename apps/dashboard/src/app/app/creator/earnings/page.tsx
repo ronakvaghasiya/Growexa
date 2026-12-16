@@ -8,10 +8,17 @@ import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Creator earnings" };
 
-export default async function CreatorEarningsPage() {
+export default async function CreatorEarningsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const workspace = await requireDashboardWorkspace("/app/creator/earnings");
   const snapshot = getOwnerEarnings();
   const toolsLive = isFeatureEnabled("creatorToolsLive");
+  const params = await searchParams;
+  const error = typeof params.error === "string" ? params.error : null;
+  const walletCreated = params.wallet === "1";
 
   let walletId: string | null = null;
   let ledgerCount = 0;
@@ -47,6 +54,17 @@ export default async function CreatorEarningsPage() {
       ) : (
         <Badge variant="success">Settlement path unlocked</Badge>
       )}
+
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          Could not create wallet ({error}).
+        </p>
+      ) : null}
+      {walletCreated ? (
+        <p className="text-sm text-success" role="status">
+          Wallet account created.
+        </p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="border-y border-border py-4">

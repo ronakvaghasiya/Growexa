@@ -10,11 +10,17 @@ export const metadata: Metadata = { title: "Campaigns" };
 
 const NOT_LIVE = "Not live — pending provider approval";
 
-export default async function BrandCampaignsPage() {
+export default async function BrandCampaignsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const workspace = await requireDashboardWorkspace("/app/brand/campaigns");
   const live = isFeatureEnabled("campaignsLive");
   const reads = isFeatureEnabled("campaignsReadsLive");
   const localWrites = isFeatureEnabled("localCatalogWrites");
+  const params = await searchParams;
+  const created = params.created === "1";
   const listing = await fetchOrgCampaigns({
     organizationId: workspace.active.organizationId,
   });
@@ -28,6 +34,12 @@ export default async function BrandCampaignsPage() {
           No fabricated GMV or metrics.
         </p>
       </div>
+
+      {created ? (
+        <p className="text-sm text-success" role="status">
+          Campaign draft saved locally.
+        </p>
+      ) : null}
 
       {!live ? (
         <GatedPanel

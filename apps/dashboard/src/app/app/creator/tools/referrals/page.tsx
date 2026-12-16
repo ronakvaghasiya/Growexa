@@ -7,10 +7,17 @@ import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Referrals" };
 
-export default async function CreatorReferralsPage() {
+export default async function CreatorReferralsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const workspace = await requireDashboardWorkspace("/app/creator/tools/referrals");
   const live = isFeatureEnabled("creatorToolsLive");
   const billingLive = isFeatureEnabled("billingLive");
+  const params = await searchParams;
+  const error = typeof params.error === "string" ? params.error : null;
+  const created = params.created === "1";
 
   let code: string | null = null;
   if (live && dashboardSupabaseReady()) {
@@ -44,6 +51,16 @@ export default async function CreatorReferralsPage() {
           <Badge variant={billingLive ? "success" : "warning"}>
             {billingLive ? "Rewards eligible when program live" : "Code only — rewards not settled"}
           </Badge>
+          {error ? (
+            <p className="text-sm text-danger" role="alert">
+              Could not generate code ({error}).
+            </p>
+          ) : null}
+          {created ? (
+            <p className="text-sm text-success" role="status">
+              Referral code created.
+            </p>
+          ) : null}
           {code ? (
             <p className="font-mono text-lg">{code}</p>
           ) : (

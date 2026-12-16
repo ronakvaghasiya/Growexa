@@ -11,13 +11,29 @@ import {
   toOpenAiTools,
   toolsForAgent,
   type AgentKey,
+  type ChatMessage,
   type EnvMap,
 } from "@growexa/ai";
+import { estimateUsageCost } from "../ai/cost-rates";
+import { searchKnowledgeBase } from "./knowledge";
+
+function estimatedCostMicros(
+  inputTokens: number,
+  outputTokens: number,
+  env: EnvMap | undefined,
+  model: string,
+): number {
+  const cost = estimateUsageCost(inputTokens, outputTokens, env ?? process.env, model);
+  return Math.round(cost.totalUsd * 1_000_000);
+}
+
 /** Minimal Supabase surface used by the agent runtime (avoids hard dep on supabase-js types). */
 export type AgentDb = {
   // Chain shape matches Postgrest builder; keep untyped to avoid pulling supabase-js.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- intentional DB facade
   from: (table: string) => any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- intentional DB facade
+  rpc?: (fn: string, args?: Record<string, unknown>) => any;
 };
 
 export type AgentRunInput = {
@@ -105,43 +121,137 @@ async function ensureMonthBudget(
   return { ...cfg, tokens_used_month: 0, budget_month: budgetMonth };
 }
 
+async function countOrgRows(
+  supabase: AgentDb,
+  table: string,
+  organizationId: string,
+): Promise<number | null> {
+  try {
+    const { count, error } = await supabase
+      .from(table)
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", organizationId);
+    if (error) return null;
+    return typeof count === "number" ? count : 0;
+  } catch {
+    return null;
+  }
+}
+
+/** Sanitize free-text for quoted PostgREST `.or()` ilike patterns (no filter injection). */
+export function sanitizeCrmLookupQuery(raw: unknown): string {
+  return String(raw ?? "")
+    .trim()
+    .slice(0, 120)
+    // Strip LIKE wildcards + quote/backslash so `"%…%"` values stay literal.
+    .replace(/[%_"\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 async function executeSafeTool(input: {
   name: string;
   args: Record<string, unknown>;
   organizationId: string;
   supabase: AgentDb;
+  knowledge: string;
+  actorUserId: string;
 }): Promise<Record<string, unknown>> {
-  const { name, args, organizationId, supabase } = input;
+  const { name, args, organizationId, supabase, knowledge, actorUserId } = input;
 
   if (name === "knowledge_search") {
-    const q = String(args.query ?? "").toLowerCase();
+    const q = String(args.query ?? "");
+    const snippets = searchKnowledgeBase(knowledge, q, 5);
     return {
-      snippets: q
-        ? [`Matched knowledge for "${q.slice(0, 80)}" — see agent knowledge base.`]
-        : [],
+      snippets,
+      matched: snippets.length,
+      note:
+        snippets.length === 0
+          ? "No matching knowledge snippets — update agent knowledge or refine query."
+          : "Snippets ranked from organization agent knowledge (local keyword match).",
     };
   }
 
   if (name === "onboarding_checklist") {
+    const { data: progress } = await supabase
+      .from("user_adoption_progress")
+      .select("welcome_seen_at, tour_status, visit_flags, checklist_dismissed_at")
+      .eq("user_id", actorUserId)
+      .eq("organization_id", organizationId)
+      .eq("surface", "dashboard")
+      .maybeSingle();
+
+    const visits =
+      progress && typeof (progress as { visit_flags?: unknown }).visit_flags === "object"
+        ? ((progress as { visit_flags: Record<string, unknown> }).visit_flags ?? {})
+        : {};
+    const leadCount = await countOrgRows(supabase, "leads", organizationId);
+    const followUpCount = await countOrgRows(supabase, "lead_follow_ups", organizationId);
+    const tourStatus = String((progress as { tour_status?: string } | null)?.tour_status ?? "not_started");
+    const welcomeSeen = Boolean((progress as { welcome_seen_at?: string | null } | null)?.welcome_seen_at);
+
+    const items = [
+      {
+        id: "welcome",
+        label: "See welcome",
+        done: welcomeSeen,
+        evidenceUnavailable: !progress,
+      },
+      {
+        id: "tour",
+        label: "Start or complete Quick Tour",
+        done: tourStatus === "completed" || tourStatus === "in_progress" || tourStatus === "skipped",
+        evidenceUnavailable: !progress,
+      },
+      {
+        id: "leads",
+        label: "Create first lead",
+        done: leadCount !== null && leadCount > 0,
+        evidenceUnavailable: leadCount === null,
+      },
+      {
+        id: "follow_ups",
+        label: "Schedule a follow-up",
+        done: followUpCount !== null && followUpCount > 0,
+        evidenceUnavailable: followUpCount === null,
+      },
+      {
+        id: "studio",
+        label: "Visit AI Studio",
+        done: Boolean(visits.studio),
+        evidenceUnavailable: !progress,
+      },
+      {
+        id: "automation",
+        label: "Visit automation",
+        done: Boolean(visits.automation),
+        evidenceUnavailable: !progress,
+      },
+      {
+        id: "integrations",
+        label: "Open Integration Centre",
+        done: Boolean(visits.integrations),
+        evidenceUnavailable: !progress,
+      },
+    ];
+
+    const complete = items.filter((i) => i.done && !i.evidenceUnavailable).length;
     return {
-      items: [
-        { id: "email", label: "Verify email", done: true },
-        { id: "leads", label: "Create first lead", done: false },
-        { id: "studio", label: "Try AI Studio", done: false },
-        { id: "workflow", label: "Run simulated workflow", done: false },
-      ],
-      note: "Checklist is local guidance — not a live provider status.",
+      items,
+      summary: { total: items.length, complete, percent: Math.round((complete / items.length) * 100) },
+      note: "Live adoption progress from this workspace — not a live provider status.",
     };
   }
 
   if (name === "crm_lookup_lead") {
-    const query = String(args.query ?? "").trim().slice(0, 120);
+    const query = sanitizeCrmLookupQuery(args.query);
     if (!query) return { leads: [], error: "empty_query" };
+    const pattern = `"%${query}%"`;
     const { data } = await supabase
       .from("leads")
       .select("id, full_name, email, phone, status, score")
       .eq("organization_id", organizationId)
-      .or(`email.ilike.%${query}%,full_name.ilike.%${query}%,phone.ilike.%${query}%`)
+      .or(`email.ilike.${pattern},full_name.ilike.${pattern},phone.ilike.${pattern}`)
       .limit(5);
     return { leads: data ?? [], note: "Tenant-scoped only" };
   }
@@ -439,7 +549,7 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
 
   const enabled = cfg.enabled_tools.length > 0 ? cfg.enabled_tools : builtin.tools.map((t) => t.name);
   const toolSpecs = toolsForAgent(input.agentKey, enabled);
-  const messages: { role: "system" | "user" | "assistant" | "tool"; content: string; tool_call_id?: string }[] = [
+  const messages: ChatMessage[] = [
     { role: "system", content: system },
     { role: "user", content: input.userMessage.slice(0, 8000) },
   ];
@@ -459,8 +569,17 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
   const pendingApprovals: string[] = [];
   const maxRounds = Math.min(input.maxToolRounds ?? 4, 6);
   let finalReply = "";
+  let budgetExhaustedMidRun = false;
 
   for (let round = 0; round < maxRounds; round++) {
+    if (cfg.tokens_used_month + totalIn + totalOut >= maxBudget) {
+      budgetExhaustedMidRun = true;
+      finalReply =
+        finalReply ||
+        "Stopped early — monthly token budget would be exceeded by another model round.";
+      break;
+    }
+
     const result = await toolChat(
       {
         messages,
@@ -477,9 +596,23 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
         .update({
           status: "failed",
           error_code: result.errorCode,
+          input_tokens: totalIn,
+          output_tokens: totalOut,
           completed_at: new Date().toISOString(),
         })
         .eq("id", runId);
+      // Still account partial usage when provider failed after partial rounds
+      if (totalIn + totalOut > 0) {
+        const partialMicros = estimatedCostMicros(totalIn, totalOut, env, model);
+        await input.supabase
+          .from("ai_agent_org_configs")
+          .update({
+            tokens_used_month: cfg.tokens_used_month + totalIn + totalOut,
+            estimated_cost_micros: (cfg.estimated_cost_micros ?? 0) + partialMicros,
+          })
+          .eq("organization_id", input.organizationId)
+          .eq("agent_key", input.agentKey);
+      }
       return {
         ok: false,
         gated: result.gated,
@@ -498,11 +631,18 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
       break;
     }
 
+    // OpenAI multi-step protocol: assistant must echo tool_calls before tool results
     messages.push({
       role: "assistant",
       content: result.content ?? "",
+      tool_calls: result.toolCalls.map((tc) => ({
+        id: tc.id,
+        type: "function" as const,
+        function: { name: tc.name, arguments: tc.arguments },
+      })),
     });
 
+    const enabledSet = new Set(enabled);
     for (const tc of result.toolCalls) {
       let args: Record<string, unknown> = {};
       try {
@@ -511,8 +651,30 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
         args = {};
       }
 
+      if (!enabledSet.has(tc.name)) {
+        const disabledResult = {
+          status: "tool_disabled",
+          message: `Tool "${tc.name}" is not enabled for this agent.`,
+        };
+        await input.supabase.from("ai_agent_tool_calls").insert({
+          run_id: runId,
+          organization_id: input.organizationId,
+          tool_name: tc.name,
+          arguments: args,
+          sensitive: isSensitiveTool(tc.name),
+          status: "failed",
+          result: disabledResult,
+        });
+        messages.push({
+          role: "tool",
+          tool_call_id: tc.id,
+          content: JSON.stringify(disabledResult),
+        });
+        continue;
+      }
+
       const sensitive = isSensitiveTool(tc.name);
-      const { data: toolRow } = await input.supabase
+      const { data: toolRow, error: toolInsertError } = await input.supabase
         .from("ai_agent_tool_calls")
         .insert({
           run_id: runId,
@@ -524,14 +686,23 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
         })
         .select("id")
         .single();
+      if (toolInsertError || !toolRow) {
+        return {
+          ok: false,
+          error: "Failed to persist tool call",
+          errorCode: "persist_failed",
+          openaiConfigured: true,
+          runId,
+        };
+      }
 
       if (sensitive) {
-        const { data: approval } = await input.supabase
+        const { data: approval, error: approvalInsertError } = await input.supabase
           .from("ai_agent_tool_approvals")
           .insert({
             organization_id: input.organizationId,
             run_id: runId,
-            tool_call_id: (toolRow as { id: string } | null)?.id ?? null,
+            tool_call_id: (toolRow as { id: string }).id,
             tool_name: tc.name,
             arguments: args,
             status: "pending",
@@ -539,7 +710,16 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
           })
           .select("id")
           .single();
-        if (approval) pendingApprovals.push((approval as { id: string }).id);
+        if (approvalInsertError || !approval) {
+          return {
+            ok: false,
+            error: "Failed to create approval request",
+            errorCode: "persist_failed",
+            openaiConfigured: true,
+            runId,
+          };
+        }
+        pendingApprovals.push((approval as { id: string }).id);
         const pendingResult = {
           status: "pending_approval",
           message: "Sensitive tool requires human approval before execution.",
@@ -563,11 +743,15 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
         args,
         organizationId: input.organizationId,
         supabase: input.supabase,
+        knowledge: cfg.knowledge,
+        actorUserId: input.actorUserId,
       });
-      await input.supabase
-        .from("ai_agent_tool_calls")
-        .update({ result: toolResult })
-        .eq("id", (toolRow as { id: string }).id);
+      if (toolRow) {
+        await input.supabase
+          .from("ai_agent_tool_calls")
+          .update({ result: toolResult })
+          .eq("id", (toolRow as { id: string }).id);
+      }
 
       messages.push({
         role: "tool",
@@ -582,22 +766,34 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
       });
     }
 
-    if (pendingApprovals.length > 0 && round === maxRounds - 1) {
-      finalReply =
-        result.content?.trim() ||
-        "Action requires human approval before sensitive tools can run.";
-      break;
+    if (pendingApprovals.length > 0) {
+      // Stop requesting more sensitive tools; model can still summarize on next round if budget allows
+      if (round === maxRounds - 1) {
+        finalReply =
+          result.content?.trim() ||
+          "Action requires human approval before sensitive tools can run.";
+        break;
+      }
     }
   }
 
-  if (!finalReply) finalReply = "Completed with tool calls.";
+  if (!finalReply) {
+    finalReply = budgetExhaustedMidRun
+      ? "Stopped early — monthly token budget would be exceeded by another model round."
+      : "Completed with tool calls.";
+  }
 
-  const status = pendingApprovals.length > 0 ? "awaiting_approval" : "completed";
+  const status =
+    pendingApprovals.length > 0
+      ? "awaiting_approval"
+      : budgetExhaustedMidRun
+        ? "completed"
+        : "completed";
   const tokens = totalIn + totalOut;
   // Rough cost estimate micros using gpt-4o-mini ballpark ($0.15/$0.60 per 1M) — labeled estimated
-  const estimatedMicros = Math.round((totalIn / 1_000_000) * 150_000 + (totalOut / 1_000_000) * 600_000);
+  const estimatedMicros = estimatedCostMicros(totalIn, totalOut, env, model);
 
-  await input.supabase
+  const { error: runUpdateError } = await input.supabase
     .from("ai_agent_runs")
     .update({
       status,
@@ -605,33 +801,86 @@ export async function runAgentTurn(input: AgentRunInput): Promise<AgentRunResult
       input_tokens: totalIn,
       output_tokens: totalOut,
       completed_at: new Date().toISOString(),
-      metadata: { pendingApprovals },
+      metadata: { pendingApprovals, budgetExhaustedMidRun },
     })
     .eq("id", runId);
+  if (runUpdateError) {
+    return {
+      ok: false,
+      error: "Failed to finalize agent run",
+      errorCode: "persist_failed",
+      openaiConfigured: true,
+      runId,
+    };
+  }
 
-  await input.supabase.from("ai_agent_messages").insert({
+  const { error: msgError } = await input.supabase.from("ai_agent_messages").insert({
     run_id: runId,
     organization_id: input.organizationId,
     role: "assistant",
     content: finalReply.slice(0, 16000),
   });
+  if (msgError) {
+    return {
+      ok: false,
+      error: "Failed to persist assistant message",
+      errorCode: "persist_failed",
+      openaiConfigured: true,
+      runId,
+    };
+  }
 
-  await input.supabase
-    .from("ai_agent_org_configs")
-    .update({
-      tokens_used_month: cfg.tokens_used_month + tokens,
-      estimated_cost_micros: (cfg.estimated_cost_micros ?? 0) + estimatedMicros,
-    })
-    .eq("organization_id", input.organizationId)
-    .eq("agent_key", input.agentKey);
+  // Atomic budget consume — falls back to RMW only if RPC unavailable
+  let budgetOk = false;
+  if (typeof input.supabase.rpc === "function") {
+    const { data: consumeRows, error: consumeError } = await input.supabase.rpc(
+      "ai_agent_consume_tokens",
+      {
+        p_organization_id: input.organizationId,
+        p_agent_key: input.agentKey,
+        p_tokens: tokens,
+        p_cost_micros: estimatedMicros,
+      },
+    );
+    const row = Array.isArray(consumeRows) ? consumeRows[0] : consumeRows;
+    budgetOk = !consumeError && Boolean(row?.ok);
+  }
+  if (!budgetOk) {
+    const { error: budgetFallbackError } = await input.supabase
+      .from("ai_agent_org_configs")
+      .update({
+        tokens_used_month: cfg.tokens_used_month + tokens,
+        estimated_cost_micros: (cfg.estimated_cost_micros ?? 0) + estimatedMicros,
+      })
+      .eq("organization_id", input.organizationId)
+      .eq("agent_key", input.agentKey);
+    if (budgetFallbackError) {
+      return {
+        ok: false,
+        error: "Failed to account token budget",
+        errorCode: "persist_failed",
+        openaiConfigured: true,
+        runId,
+      };
+    }
+  }
 
-  await input.supabase.from("ai_agent_audit_events").insert({
+  const { error: auditError } = await input.supabase.from("ai_agent_audit_events").insert({
     organization_id: input.organizationId,
     agent_key: input.agentKey,
     actor_user_id: input.actorUserId,
     action: "agent_run",
     detail: { runId, status, tokens, pendingApprovals: pendingApprovals.length },
   });
+  if (auditError) {
+    return {
+      ok: false,
+      error: "Failed to write audit event",
+      errorCode: "persist_failed",
+      openaiConfigured: true,
+      runId,
+    };
+  }
 
   return {
     ok: true,

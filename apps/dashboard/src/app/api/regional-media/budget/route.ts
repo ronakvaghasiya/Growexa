@@ -1,16 +1,29 @@
 import { NextResponse } from "next/server";
+import { can } from "@growexa/auth";
 import { getRegionalMediaGates, prepareBudgetQuote } from "@/lib/regional-media";
+import { buildPrincipal } from "@/lib/nav";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
-/** Budget calculator — server recomputes minor units; fail-closed when gated. */
+/** Budget calculator — auth required; server recomputes minor units; fail-closed when gated. */
 export async function POST(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/brand/regional-media/budget");
   const gates = getRegionalMediaGates();
-  if (!gates.regionalMediaLiveFlag) {
+  if (!gates.regionalMediaLiveFlag && !gates.localCatalogWritesFlag) {
     return NextResponse.json(
       { error: "regional_media_gated", reasons: gates.reasons },
       { status: 503 },
     );
+  }
+
+  const principal = buildPrincipal({
+    orgRole: workspace.active.role,
+    selfServeRole: workspace.active.organization.orgType,
+    emailVerified: workspace.emailVerified,
+  });
+  if (!can(principal, "org:manage")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
   let body: unknown;

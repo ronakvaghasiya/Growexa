@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { runAgentTurn } from "./runtime";
+import { runAgentTurn, sanitizeCrmLookupQuery } from "./runtime";
+
+test("sanitizeCrmLookupQuery strips wildcards and quotes; keeps email/phone shape", () => {
+  assert.equal(sanitizeCrmLookupQuery("  alice@x.com  "), "alice@x.com");
+  assert.equal(sanitizeCrmLookupQuery("a%b_c"), "a b c");
+  assert.equal(sanitizeCrmLookupQuery('evil","id.eq.1'), "evil , id.eq.1");
+  assert.equal(sanitizeCrmLookupQuery("   "), "");
+});
 
 test("runAgentTurn gates without OPENAI_API_KEY", async () => {
   const result = await runAgentTurn({

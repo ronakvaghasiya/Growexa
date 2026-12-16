@@ -1,19 +1,33 @@
 import { NextResponse } from "next/server";
+import { can } from "@growexa/auth";
 import { getRegionalMediaGates, prepareImportPreview } from "@/lib/regional-media";
+import { fetchExistingHandles } from "@/lib/regional-media/repo";
+import { buildPrincipal } from "@/lib/nav";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
 /**
  * Authorized Gujarat directory import preview — fail-closed.
- * Requires source/date/permission; no scraping; returns preview errors.
+ * Requires session + source/date/permission; no scraping; returns preview errors.
  */
 export async function POST(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/regional-media");
   const gates = getRegionalMediaGates();
   if (!gates.importAllowed) {
     return NextResponse.json(
       { error: "regional_media_import_gated", reasons: gates.reasons },
       { status: 503 },
     );
+  }
+
+  const principal = buildPrincipal({
+    orgRole: workspace.active.role,
+    selfServeRole: workspace.active.organization.orgType,
+    emailVerified: workspace.emailVerified,
+  });
+  if (!can(principal, "org:manage")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
   let body: unknown;
@@ -25,6 +39,7 @@ export async function POST(request: Request) {
 
   const payload = (body ?? {}) as Record<string, unknown>;
   const rawRows = Array.isArray(payload.rows) ? payload.rows : [];
+  const existingHandles = await fetchExistingHandles();
 
   const prepared = prepareImportPreview({
     draft: {
@@ -43,7 +58,7 @@ export async function POST(request: Request) {
         };
       }),
     },
-    existingHandles: [],
+    existingHandles,
   });
 
   if (!prepared.ok) {

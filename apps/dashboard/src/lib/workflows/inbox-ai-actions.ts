@@ -76,18 +76,20 @@ export async function draftSimInboxAiReplyAction(formData: FormData) {
 
   if (!result.ok) deny(result.errorCode);
 
-  await supabase.from("sim_messages").insert({
+  const { error: msgError } = await supabase.from("sim_messages").insert({
     conversation_id: conversationId,
     organization_id: orgId,
     direction: "outbound",
     body: `[SIMULATED][AI DRAFT] ${result.data.reply}`,
     simulated: true,
   });
-  await supabase
+  if (msgError) deny("persist_failed");
+  const { error: convError } = await supabase
     .from("sim_conversations")
     .update({ last_message_at: new Date().toISOString() })
     .eq("id", conversationId)
     .eq("organization_id", orgId);
+  if (convError) deny("persist_failed");
 
   revalidatePath("/app/automation/inbox");
   redirect("/app/automation/inbox?ai_draft=1");
@@ -105,17 +107,19 @@ export async function addSimConversationNoteAction(formData: FormData) {
   const supabase = await createDashboardSupabase();
   const orgId = workspace.active.organizationId;
 
-  await supabase.from("sim_conversation_notes").insert({
+  const { error: noteError } = await supabase.from("sim_conversation_notes").insert({
     conversation_id: conversationId,
     organization_id: orgId,
     author_user_id: workspace.userId,
     body,
   });
-  await supabase
+  if (noteError) deny("persist_failed");
+  const { error: noteConvError } = await supabase
     .from("sim_conversations")
     .update({ notes: body.slice(0, 500) })
     .eq("id", conversationId)
     .eq("organization_id", orgId);
+  if (noteConvError) deny("persist_failed");
 
   revalidatePath("/app/automation/inbox");
   redirect("/app/automation/inbox?noted=1");

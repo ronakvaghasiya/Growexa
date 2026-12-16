@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
-import { isFeatureEnabled } from "@/lib/feature-flags";
+import { getCampaignGates } from "@/lib/campaigns";
+import { fetchOrgCampaignDeliverables } from "@/lib/campaigns/repo";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Campaign deliverables" };
 
 export default async function BrandCampaignDeliverablesPage() {
-  await requireDashboardWorkspace("/app/brand/campaigns/deliverables");
-  const live = isFeatureEnabled("campaignsLive");
+  const workspace = await requireDashboardWorkspace("/app/brand/campaigns/deliverables");
+  const gates = getCampaignGates();
+  const items = await fetchOrgCampaignDeliverables({
+    organizationId: workspace.active.organizationId,
+  });
 
   return (
     <Stack className="gap-6">
@@ -18,18 +22,39 @@ export default async function BrandCampaignDeliverablesPage() {
           Assigned work, deadlines, versioned submissions, and approval / revision requests.
         </p>
       </div>
-      {!live ? (
+      {!gates.deliverablesAllowed ? (
         <GatedPanel
           title="Deliverables gated"
-          description="Deliverable tracking stays unavailable until campaign activation is approved."
+          description="Enable localCatalogWrites or GROWEXA_CAMPAIGN_DELIVERABLES_LIVE with campaignsLive."
           badge="Not live — pending provider approval"
         />
       ) : null}
-      <EmptyState
-        title="No deliverables"
-        description="Honest empty — overdue state computed only from real due dates."
-        action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
-      />
+      {items.length === 0 ? (
+        <EmptyState
+          title="No deliverables"
+          description="Honest empty — overdue state computed only from real due dates."
+          action={
+            <Badge variant="warning">{gates.deliverablesAllowed ? "Empty" : "Gated"}</Badge>
+          }
+        />
+      ) : (
+        <ul className="divide-y divide-border border-y border-border">
+          {items.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+              <div>
+                <div className="font-medium">{d.title}</div>
+                <div className="text-sm text-ink-muted">
+                  {d.campaignName ?? d.campaignId} · {d.status}
+                  {d.dueAt ? ` · due ${new Date(d.dueAt).toLocaleString()}` : ""}
+                </div>
+              </div>
+              <Badge variant={d.overdue ? "danger" : "muted"}>
+                {d.overdue ? "Overdue" : d.status}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
     </Stack>
   );
 }

@@ -1,16 +1,33 @@
 import { NextResponse } from "next/server";
+import { can } from "@growexa/auth";
 import { getRegionalMediaGates, prepareRegistration } from "@/lib/regional-media";
+import {
+  fetchExistingHandles,
+  insertRegionalMediaRegistration,
+} from "@/lib/regional-media/repo";
+import { buildPrincipal } from "@/lib/nav";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
-/** Media page registration — fail-closed until regionalMediaLive. */
+/** Media page registration — session-scoped; persists when registrationAllowed. */
 export async function POST(request: Request) {
+  const workspace = await requireDashboardWorkspace("/app/media");
   const gates = getRegionalMediaGates();
   if (!gates.registrationAllowed) {
     return NextResponse.json(
       { error: "regional_media_gated", reasons: gates.reasons },
       { status: 503 },
     );
+  }
+
+  const principal = buildPrincipal({
+    orgRole: workspace.active.role,
+    selfServeRole: workspace.active.organization.orgType,
+    emailVerified: workspace.emailVerified,
+  });
+  if (!can(principal, "org:manage")) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
   let body: unknown;
@@ -21,18 +38,16 @@ export async function POST(request: Request) {
   }
 
   const draft = (body ?? {}) as Record<string, unknown>;
-  const actorUserId = typeof draft.actorUserId === "string" ? draft.actorUserId : "";
-  const ownerUserId = typeof draft.ownerUserId === "string" ? draft.ownerUserId : "";
-  const orgRole =
-    draft.orgRole === "owner" || draft.orgRole === "admin" || draft.orgRole === "member"
-      ? draft.orgRole
-      : "member";
+  const existingHandles = await fetchExistingHandles();
 
   const prepared = prepareRegistration({
-    actorUserId,
-    ownerUserId,
-    orgRole,
-    existingHandles: [],
+    actorUserId: workspace.userId,
+    ownerUserId: workspace.userId,
+    orgRole:
+      workspace.active.role === "owner" || workspace.active.role === "admin"
+        ? workspace.active.role
+        : "member",
+    existingHandles,
     draft: {
       displayName: typeof draft.displayName === "string" ? draft.displayName : "",
       headline: draft.headline as string | null | undefined,
@@ -61,6 +76,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: prepared.error }, { status });
   }
 
-  // Persistence deferred until live flag + Supabase session wiring
-  return NextResponse.json({ ok: true, gatedPersist: true, value: prepared.value });
+  const persisted = await insertRegionalMediaRegistration({
+    organizationId: workspace.active.organizationId,
+    ownerUserId: workspace.userId,
+    draft: prepared.value,
+  });
+  if (!persisted.ok) {
+    return NextResponse.json({ error: persisted.error }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    id: persisted.id,
+    value: prepared.value,
+    commercialLive: gates.regionalMediaLiveFlag,
+  });
 }

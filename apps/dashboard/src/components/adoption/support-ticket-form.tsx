@@ -1,37 +1,31 @@
 "use client";
 
 import * as React from "react";
+import { useFormStatus } from "react-dom";
 import { Button } from "@growexa/ui";
+import { createSupportTicketFormAction } from "@/lib/support/actions";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" size="sm" disabled={pending}>
+      {pending ? "Submitting…" : "Submit ticket"}
+    </Button>
+  );
+}
 
 export function SupportTicketForm({
-  action,
+  submitted = false,
+  errorCode = null,
 }: {
-  action: (formData: FormData) => Promise<{ ok: boolean; error?: string; ticketId?: string }>;
+  /** Shown after progressive-enhancement redirect */
+  submitted?: boolean;
+  errorCode?: string | null;
+  /** Kept for call-site compat; form uses createSupportTicketFormAction */
+  action?: (formData: FormData) => Promise<{ ok: boolean; error?: string; ticketId?: string }>;
 }) {
-  const [pending, setPending] = React.useState(false);
-  const [done, setDone] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-
   return (
-    <form
-      className="max-w-lg space-y-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        setPending(true);
-        setError(null);
-        void action(fd)
-          .then((r) => {
-            if (r.ok) {
-              setDone(true);
-              e.currentTarget.reset();
-            } else {
-              setError(r.error ?? "save_failed");
-            }
-          })
-          .finally(() => setPending(false));
-      }}
-    >
+    <form className="max-w-lg space-y-3" action={createSupportTicketFormAction}>
       <label className="block text-sm font-medium" htmlFor="st-subject">
         Subject
       </label>
@@ -71,20 +65,18 @@ export function SupportTicketForm({
         placeholder="What do you need help with?"
       />
 
-      {error ? (
+      {errorCode ? (
         <p className="text-sm text-danger" role="alert">
           Could not create ticket. Check your connection and try again.
         </p>
       ) : null}
-      {done ? (
+      {submitted ? (
         <p className="text-sm text-ink" role="status">
           Ticket submitted. Replies appear here and in Notifications.
         </p>
       ) : null}
 
-      <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Submitting…" : "Submit ticket"}
-      </Button>
+      <SubmitButton />
     </form>
   );
 }

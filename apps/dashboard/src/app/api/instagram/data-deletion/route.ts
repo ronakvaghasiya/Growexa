@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 /**
  * Meta data deletion + deauthorize callback.
  * Returns confirmation code URL per Meta expectations when possible.
+ * Persist failures are recorded — never claim wipe success when token wipe failed.
  */
 export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") || "";
@@ -34,17 +35,22 @@ export async function POST(request: Request) {
   const origin = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001";
   const statusUrl = `${origin.replace(/\/$/, "")}/api/instagram/data-deletion?code=${record.confirmationCode}`;
 
+  let persistStatus: "received" | "failed" | "completed" = "received";
+  let persistNote: string | null = null;
+
   if (dashboardSupabaseReady() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    try {
-      const admin = createServiceRoleClient(getDashboardSupabaseConfig());
-      await admin.from("ig_deletion_requests").insert({
-        confirmation_code: record.confirmationCode,
-        ig_user_id: record.igUserId,
-        status: "received",
-        request_hash: record.requestHash,
-      });
-      // Wipe tokens for matching ig_user_id when present
-      await admin
+    const admin = createServiceRoleClient(getDashboardSupabaseConfig());
+    const { error: insertError } = await admin.from("ig_deletion_requests").insert({
+      confirmation_code: record.confirmationCode,
+      ig_user_id: record.igUserId,
+      status: "received",
+      request_hash: record.requestHash,
+    });
+    if (insertError) {
+      persistStatus = "failed";
+      persistNote = "deletion_request_persist_failed";
+    } else {
+      const { error: wipeError } = await admin
         .from("ig_accounts")
         .update({
           status: "revoked",
@@ -55,14 +61,35 @@ export async function POST(request: Request) {
           disconnected_at: new Date().toISOString(),
         })
         .eq("ig_user_id", parsed.igUserId);
-    } catch {
-      // Still return confirmation — Meta expects 200 with code
+
+      if (wipeError) {
+        persistStatus = "failed";
+        persistNote = "token_wipe_failed";
+        await admin
+          .from("ig_deletion_requests")
+          .update({ status: "failed", retention_exception: persistNote })
+          .eq("confirmation_code", record.confirmationCode);
+      } else {
+        persistStatus = "completed";
+        await admin
+          .from("ig_deletion_requests")
+          .update({
+            status: "completed",
+            completed_at: new Date().toISOString(),
+          })
+          .eq("confirmation_code", record.confirmationCode);
+      }
     }
+  } else {
+    persistNote = "supabase_unconfigured";
   }
 
+  // Meta expects 200 + confirmation code even when backend wipe is deferred/failed
   return Response.json({
     url: statusUrl,
     confirmation_code: record.confirmationCode,
+    status: persistStatus,
+    note: persistNote,
   });
 }
 
@@ -82,11 +109,15 @@ export async function GET(request: Request) {
   }
 
   const admin = createServiceRoleClient(getDashboardSupabaseConfig());
-  const { data } = await admin
+  const { data, error } = await admin
     .from("ig_deletion_requests")
     .select("status, completed_at, retention_exception")
     .eq("confirmation_code", code)
     .maybeSingle();
+
+  if (error) {
+    return Response.json({ ok: false, error: "lookup_failed" }, { status: 500 });
+  }
 
   return Response.json({
     ok: true,

@@ -8,12 +8,11 @@ import {
 } from "@growexa/adoption";
 import { Badge, Button, EmptyState, Input } from "@growexa/ui";
 import { PageHeader } from "@/components/crm/page-header";
-import { askHelpAssistantAction, submitFeedbackAction } from "@/lib/adoption/actions";
+import { askHelpAssistantAction } from "@/lib/adoption/actions";
 import { listProductUpdates } from "@/lib/adoption/data";
 import { isOpenAiConfigured } from "@/lib/ai/openai";
 import { isN8nConfigured } from "@/lib/crm/automation";
 import { FEATURE_FLAGS } from "@/lib/feature-flags";
-import { createSupportTicketAction } from "@/lib/support/actions";
 import { listMySupportTickets, listTicketMessages } from "@/lib/support/data";
 import { dashboardSupabaseReady } from "@/lib/supabase";
 import { requireDashboardWorkspace } from "@/lib/workspace";
@@ -63,6 +62,12 @@ export default async function HelpCentrePage({
     typeof params.ticket === "string" ? params.ticket : tickets[0]?.id ?? null;
   const selectedMessages =
     selectedTicketId && supportReady ? await listTicketMessages(selectedTicketId) : [];
+  const formSubmitted = params.submitted === "1" || params.submitted === "true";
+  const formError = typeof params.error === "string" ? params.error : null;
+  const ticketSubmitted = tab === "support" && formSubmitted;
+  const ticketError = tab === "support" ? formError : null;
+  const feedbackSubmitted = tab === "feedback" && formSubmitted;
+  const feedbackError = tab === "feedback" ? formError : null;
 
   return (
     <div className="space-y-6">
@@ -224,7 +229,7 @@ export default async function HelpCentrePage({
             Stored with your consent choices. Quotes are not published as case studies without
             separate written consent.
           </p>
-          <FeedbackForm action={submitFeedbackAction} />
+          <FeedbackForm submitted={feedbackSubmitted} errorCode={feedbackError} />
         </section>
       ) : null}
 
@@ -240,7 +245,7 @@ export default async function HelpCentrePage({
                 may keep internal notes private.
               </p>
             </div>
-            <SupportTicketForm action={createSupportTicketAction} />
+            <SupportTicketForm submitted={ticketSubmitted} errorCode={ticketError} />
             {tickets.length === 0 ? (
               <EmptyState
                 title="No tickets yet"

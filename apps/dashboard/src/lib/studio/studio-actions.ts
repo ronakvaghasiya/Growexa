@@ -100,7 +100,7 @@ export async function generateStudioContentAction(formData: FormData) {
     fields,
   });
 
-  await supabase.from("ai_usage_events").insert({
+  const { error: usageError } = await supabase.from("ai_usage_events").insert({
     organization_id: orgId,
     actor_user_id: workspace.userId,
     feature: studioFeatureKey(tool),
@@ -110,16 +110,18 @@ export async function generateStudioContentAction(formData: FormData) {
     status: result.ok ? "ok" : result.errorCode,
     error_code: result.ok ? null : result.errorCode,
   });
+  if (usageError) deny(path, "persist_failed");
 
   if (!result.ok) {
-    await supabase.rpc("ai_credit_release", {
+    const { error: releaseError } = await supabase.rpc("ai_credit_release", {
       p_organization_id: orgId,
       p_reservation_id: reservationId,
       p_idempotency_key: `release:${idempotencyKey}`,
       p_actor: workspace.userId,
     });
+    if (releaseError) deny(path, "credits_backend_unavailable");
 
-    await supabase.from("ai_generations").insert({
+    const { error: errGenError } = await supabase.from("ai_generations").insert({
       organization_id: orgId,
       actor_user_id: workspace.userId,
       tool,
@@ -131,16 +133,18 @@ export async function generateStudioContentAction(formData: FormData) {
       credit_cost: 0,
       reservation_id: reservationId,
     });
+    if (errGenError) deny(path, "persist_failed");
 
     deny(path, result.gated ? "ai_gated" : `ai_${result.errorCode}`);
   }
 
-  await supabase.rpc("ai_credit_settle", {
+  const { error: settleError } = await supabase.rpc("ai_credit_settle", {
     p_organization_id: orgId,
     p_reservation_id: reservationId,
     p_idempotency_key: `settle:${idempotencyKey}`,
     p_actor: workspace.userId,
   });
+  if (settleError) deny(path, "credits_backend_unavailable");
 
   const { data: generation, error: genError } = await supabase
     .from("ai_generations")

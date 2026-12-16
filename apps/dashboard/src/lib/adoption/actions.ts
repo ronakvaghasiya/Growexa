@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { TourStatus } from "@growexa/adoption";
 import { createDashboardSupabase, dashboardSupabaseReady } from "../supabase";
 import { tryLoadDashboardWorkspace } from "../workspace";
@@ -110,6 +111,15 @@ export async function submitFeedbackAction(formData: FormData) {
 
   revalidatePath("/app/help");
   return { ok: true as const };
+}
+
+/** Progressive-enhancement form action — works before client hydration. */
+export async function submitFeedbackFormAction(formData: FormData) {
+  const result = await submitFeedbackAction(formData);
+  if (!result.ok) {
+    redirect(`/app/help?tab=feedback&error=${encodeURIComponent(result.error)}`);
+  }
+  redirect("/app/help?tab=feedback&submitted=1");
 }
 
 export async function askHelpAssistantAction(formData: FormData): Promise<{

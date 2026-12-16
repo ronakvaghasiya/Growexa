@@ -20,6 +20,14 @@ function deny(path: string, code: string): never {
   redirect(`${path}?error=${encodeURIComponent(code)}`);
 }
 
+function assertDb(
+  error: { message?: string; code?: string } | null,
+  denyPath: string,
+  code = "persist_failed",
+): void {
+  if (error) deny(denyPath, code);
+}
+
 async function requireLeadWrite(pathname: string) {
   if (!dashboardSupabaseReady()) deny(pathname, "supabase_unconfigured");
   const workspace = await requireDashboardWorkspace(pathname);
@@ -42,8 +50,8 @@ async function recordActivity(
     body?: string | null;
     metadata?: Record<string, unknown>;
   },
-) {
-  await supabase.from("lead_activities").insert({
+): Promise<void> {
+  const { error } = await supabase.from("lead_activities").insert({
     organization_id: input.organizationId,
     lead_id: input.leadId,
     actor_user_id: input.actorUserId,
@@ -51,6 +59,8 @@ async function recordActivity(
     body: input.body ?? null,
     metadata: input.metadata ?? {},
   });
+  // Fail closed — activity audit is required for CRM mutations.
+  if (error) deny(`/app/leads/${input.leadId}`, "persist_failed");
 }
 
 function applyScoreFields(lead: Parameters<typeof computeScoreForLead>[0]) {
@@ -122,7 +132,7 @@ export async function createLeadAction(formData: FormData) {
   });
 
   if (v.nextAction && v.nextActionDueAt) {
-    await supabase.from("lead_follow_ups").insert({
+    const { error: followUpError } = await supabase.from("lead_follow_ups").insert({
       organization_id: orgId,
       lead_id: data.id,
       assignee_user_id: v.ownerUserId || workspace.userId,
@@ -133,6 +143,7 @@ export async function createLeadAction(formData: FormData) {
       status: "pending",
       reminder_key: buildReminderKey(data.id, v.nextActionDueAt, v.nextAction),
     });
+    assertDb(followUpError, `/app/leads/${data.id}`);
   }
 
   void dispatchN8nLeadWorkflow({
@@ -323,13 +334,14 @@ export async function assignLeadAction(formData: FormData) {
 
   if (error) deny(`/app/leads/${leadId}`, "assign_conflict");
 
-  await supabase.from("lead_assignments").insert({
+  const { error: assignError } = await supabase.from("lead_assignments").insert({
     organization_id: orgId,
     lead_id: leadId,
     from_user_id: existing.owner_user_id,
     to_user_id: toUserId,
     assigned_by: workspace.userId,
   });
+  assertDb(assignError, `/app/leads/${leadId}`);
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -400,11 +412,14 @@ export async function createFollowUpAction(formData: FormData) {
     deny(`/app/leads/${leadId}`, "followup_failed");
   }
 
-  await supabase
-    .from("leads")
-    .update({ next_action: title, next_action_due_at: dueIso })
-    .eq("id", leadId)
-    .eq("organization_id", orgId);
+  {
+    const { error: leadNextError } = await supabase
+      .from("leads")
+      .update({ next_action: title, next_action_due_at: dueIso })
+      .eq("id", leadId)
+      .eq("organization_id", orgId);
+    assertDb(leadNextError, `/app/leads/${leadId}`);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -435,11 +450,14 @@ export async function completeFollowUpAction(formData: FormData) {
 
   if (!row) deny(returnTo, "not_found");
 
-  await supabase
-    .from("lead_follow_ups")
-    .update({ status: "completed", completed_at: new Date().toISOString() })
-    .eq("id", followUpId)
-    .eq("organization_id", orgId);
+  {
+    const { error: completeError } = await supabase
+      .from("lead_follow_ups")
+      .update({ status: "completed", completed_at: new Date().toISOString() })
+      .eq("id", followUpId)
+      .eq("organization_id", orgId);
+    assertDb(completeError, returnTo);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -472,11 +490,14 @@ export async function cancelFollowUpAction(formData: FormData) {
     deny(returnTo, "invalid_transition");
   }
 
-  await supabase
-    .from("lead_follow_ups")
-    .update({ status: "cancelled" })
-    .eq("id", followUpId)
-    .eq("organization_id", orgId);
+  {
+    const { error: cancelError } = await supabase
+      .from("lead_follow_ups")
+      .update({ status: "cancelled" })
+      .eq("id", followUpId)
+      .eq("organization_id", orgId);
+    assertDb(cancelError, returnTo);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -534,11 +555,14 @@ export async function rescheduleFollowUpAction(formData: FormData) {
     deny(returnTo, "update_failed");
   }
 
-  await supabase
-    .from("leads")
-    .update({ next_action: row.title, next_action_due_at: dueIso })
-    .eq("id", row.lead_id)
-    .eq("organization_id", orgId);
+  {
+    const { error: leadRescheduleError } = await supabase
+      .from("leads")
+      .update({ next_action: row.title, next_action_due_at: dueIso })
+      .eq("id", row.lead_id)
+      .eq("organization_id", orgId);
+    assertDb(leadRescheduleError, returnTo);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -573,17 +597,20 @@ export async function qualifyLeadAction(formData: FormData) {
     hasPhone: Boolean(existing.phone),
   });
 
-  await supabase.from("ai_usage_events").insert({
-    organization_id: orgId,
-    lead_id: leadId,
-    actor_user_id: workspace.userId,
-    feature: "lead_qualification",
-    model: result.ok ? result.model : null,
-    input_tokens: result.ok ? result.inputTokens : null,
-    output_tokens: result.ok ? result.outputTokens : null,
-    status: result.ok ? "ok" : result.errorCode,
-    error_code: result.ok ? null : result.errorCode,
-  });
+  {
+    const { error: usageError } = await supabase.from("ai_usage_events").insert({
+      organization_id: orgId,
+      lead_id: leadId,
+      actor_user_id: workspace.userId,
+      feature: "lead_qualification",
+      model: result.ok ? result.model : null,
+      input_tokens: result.ok ? result.inputTokens : null,
+      output_tokens: result.ok ? result.outputTokens : null,
+      status: result.ok ? "ok" : result.errorCode,
+      error_code: result.ok ? null : result.errorCode,
+    });
+    assertDb(usageError, `/app/leads/${leadId}`);
+  }
 
   if (!result.ok) deny(`/app/leads/${leadId}`, `ai_${result.errorCode}`);
 
@@ -599,11 +626,14 @@ export async function qualifyLeadAction(formData: FormData) {
     ai_qualification: qualification,
   });
 
-  await supabase
-    .from("leads")
-    .update({ ai_qualification: qualification, ...scoreFields })
-    .eq("id", leadId)
-    .eq("organization_id", orgId);
+  {
+    const { error: qualError } = await supabase
+      .from("leads")
+      .update({ ai_qualification: qualification, ...scoreFields })
+      .eq("id", leadId)
+      .eq("organization_id", orgId);
+    assertDb(qualError, `/app/leads/${leadId}`);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -634,14 +664,17 @@ export async function overrideAiQualificationAction(formData: FormData) {
     ai_qualification_override: override || null,
   });
 
-  await supabase
-    .from("leads")
-    .update({
-      ai_qualification_override: override || null,
-      ...scoreFields,
-    })
-    .eq("id", leadId)
-    .eq("organization_id", orgId);
+  {
+    const { error: overrideError } = await supabase
+      .from("leads")
+      .update({
+        ai_qualification_override: override || null,
+        ...scoreFields,
+      })
+      .eq("id", leadId)
+      .eq("organization_id", orgId);
+    assertDb(overrideError, `/app/leads/${leadId}`);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -663,11 +696,14 @@ export async function rescoreLeadAction(formData: FormData) {
   if (!existing) deny("/app/leads", "not_found");
 
   const scoreFields = applyScoreFields(existing);
-  await supabase
-    .from("leads")
-    .update(scoreFields)
-    .eq("id", leadId)
-    .eq("organization_id", orgId);
+  {
+    const { error: scoreError } = await supabase
+      .from("leads")
+      .update(scoreFields)
+      .eq("id", leadId)
+      .eq("organization_id", orgId);
+    assertDb(scoreError, `/app/leads/${leadId}`);
+  }
 
   await recordActivity(supabase, {
     organizationId: orgId,
@@ -704,16 +740,19 @@ export async function sendLeadFollowUpEmailAction(formData: FormData) {
     emailSuppressed: existing.email_suppressed,
   });
 
-  await supabase.from("lead_email_deliveries").insert({
-    organization_id: orgId,
-    lead_id: leadId,
-    template_key: templateKey,
-    to_email: existing.email,
-    status: result.ok ? "sent" : result.status === "suppressed" ? "suppressed" : result.status === "gated" ? "skipped" : "failed",
-    provider: result.ok ? result.provider : null,
-    provider_message_id: result.ok ? result.messageId ?? null : null,
-    error_code: result.ok ? null : result.errorCode,
-  });
+  {
+    const { error: deliveryError } = await supabase.from("lead_email_deliveries").insert({
+      organization_id: orgId,
+      lead_id: leadId,
+      template_key: templateKey,
+      to_email: existing.email,
+      status: result.ok ? "sent" : result.status === "suppressed" ? "suppressed" : result.status === "gated" ? "skipped" : "failed",
+      provider: result.ok ? result.provider : null,
+      provider_message_id: result.ok ? result.messageId ?? null : null,
+      error_code: result.ok ? null : result.errorCode,
+    });
+    assertDb(deliveryError, `/app/leads/${leadId}`);
+  }
 
   if (!result.ok) deny(`/app/leads/${leadId}`, `email_${result.errorCode}`);
 

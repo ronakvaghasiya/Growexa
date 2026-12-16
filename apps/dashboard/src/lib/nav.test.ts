@@ -115,6 +115,17 @@ test("brand cannot access creator routes", () => {
   );
 });
 
+test("creator and brand may land on /app for role-home bounce", () => {
+  assert.equal(
+    canAccessPath("/app", { orgType: "creator", orgRole: "owner", emailVerified: true }),
+    true,
+  );
+  assert.equal(
+    canAccessPath("/app", { orgType: "brand", orgRole: "owner", emailVerified: true }),
+    true,
+  );
+});
+
 test("business member denied automation manage routes", () => {
   assert.equal(
     canAccessPath("/app/automation", {

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createDashboardSupabase, dashboardSupabaseReady } from "../supabase";
 import { tryLoadDashboardWorkspace } from "../workspace";
 
@@ -39,6 +40,20 @@ export async function createSupportTicketAction(formData: FormData) {
 
   revalidatePath("/app/help");
   return { ok: true as const, ticketId: data as string };
+}
+
+/**
+ * Form-action entry for progressive enhancement (works before client hydration).
+ * Redirects with success/error query — never loses tab=support via GET query pollution.
+ */
+export async function createSupportTicketFormAction(formData: FormData) {
+  const result = await createSupportTicketAction(formData);
+  if (!result.ok) {
+    redirect(`/app/help?tab=support&error=${encodeURIComponent(result.error)}`);
+  }
+  redirect(
+    `/app/help?tab=support&ticket=${encodeURIComponent(result.ticketId)}&submitted=1`,
+  );
 }
 
 export async function replySupportTicketAction(formData: FormData) {

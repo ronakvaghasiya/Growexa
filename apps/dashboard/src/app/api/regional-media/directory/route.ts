@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { getRegionalMediaGates } from "@/lib/regional-media";
 import { fetchDirectoryPages } from "@/lib/regional-media/repo";
+import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 
 /**
  * Paginated regional media directory from regional_media_pages.
- * Never returns fabricated listings or reach.
+ * Auth required — never returns fabricated listings or reach.
  */
 export async function GET(request: Request) {
+  await requireDashboardWorkspace("/app/brand/regional-media");
   const url = new URL(request.url);
   const regionIds = url.searchParams.getAll("regionId");
   const result = await fetchDirectoryPages({

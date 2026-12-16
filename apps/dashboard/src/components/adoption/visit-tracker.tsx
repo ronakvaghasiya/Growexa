@@ -19,7 +19,12 @@ export function VisitTracker() {
     if (pathname.startsWith("/app/media") || pathname.startsWith("/app/regional-media")) {
       flags.mediaHome = true;
     }
-    if (pathname.startsWith("/app/settings/integrations")) flags.integrations = true;
+    if (
+      pathname.startsWith("/app/settings/integrations") ||
+      pathname.startsWith("/app/integrations")
+    ) {
+      flags.integrations = true;
+    }
     if (pathname.startsWith("/app/help")) flags.help = true;
     if (Object.keys(flags).length === 0) return;
     void recordVisitFlagsAction(flags);

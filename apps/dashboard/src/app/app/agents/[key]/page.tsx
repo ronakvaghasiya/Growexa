@@ -90,7 +90,6 @@ export default async function AgentDetailPage({
   }
 
   const openaiReady = isOpenAiConfigured();
-  const tools = (cfg?.enabled_tools?.length ? cfg.enabled_tools : builtin.tools.map((t) => t.name)).join(",");
 
   return (
     <div className="space-y-8">
@@ -159,17 +158,37 @@ export default async function AgentDetailPage({
             maxLength={24000}
           />
         </label>
-        <label className="block space-y-1 text-sm">
-          <span className="text-ink-muted">Enabled tools (comma-separated)</span>
-          <Input name="enabledTools" defaultValue={tools} />
-        </label>
+        <fieldset className="space-y-2">
+          <legend className="text-sm text-ink-muted">Enabled tools</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {builtin.tools.map((tool) => {
+              const checked = (cfg?.enabled_tools?.length
+                ? cfg.enabled_tools
+                : builtin.tools.map((t) => t.name)
+              ).includes(tool.name);
+              return (
+                <label key={tool.name} className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name="enabledTool"
+                    value={tool.name}
+                    defaultChecked={checked}
+                    className="mt-1"
+                  />
+                  <span>
+                    <span className="font-medium">{tool.name}</span>
+                    {tool.sensitivity === "sensitive" ? (
+                      <span className="text-ink-muted"> · needs approval</span>
+                    ) : null}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
         <p className="text-xs text-ink-muted">
-          Used this month: {(cfg?.tokens_used_month ?? 0).toLocaleString()} tokens. Sensitive tools:{" "}
-          {builtin.tools
-            .filter((t) => t.sensitivity === "sensitive")
-            .map((t) => t.name)
-            .join(", ") || "none"}
-          .
+          Used this month: {(cfg?.tokens_used_month ?? 0).toLocaleString()} tokens. Unknown tool
+          names are rejected at save and at execution.
         </p>
         <Button type="submit">Save configuration</Button>
       </form>

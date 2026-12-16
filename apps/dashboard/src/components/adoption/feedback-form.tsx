@@ -1,37 +1,29 @@
 "use client";
 
-import * as React from "react";
+import { useFormStatus } from "react-dom";
 import { Button } from "@growexa/ui";
+import { submitFeedbackFormAction } from "@/lib/adoption/actions";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" size="sm" disabled={pending}>
+      {pending ? "Sending…" : "Send feedback"}
+    </Button>
+  );
+}
 
 export function FeedbackForm({
-  action,
+  submitted = false,
+  errorCode = null,
 }: {
-  action: (formData: FormData) => Promise<{ ok: boolean; error?: string }>;
+  submitted?: boolean;
+  errorCode?: string | null;
+  /** Compat — form uses submitFeedbackFormAction */
+  action?: (formData: FormData) => Promise<{ ok: boolean; error?: string }>;
 }) {
-  const [pending, setPending] = React.useState(false);
-  const [done, setDone] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-
   return (
-    <form
-      className="max-w-lg space-y-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        setPending(true);
-        setError(null);
-        void action(fd)
-          .then((r) => {
-            if (r.ok) {
-              setDone(true);
-              e.currentTarget.reset();
-            } else {
-              setError(r.error ?? "save_failed");
-            }
-          })
-          .finally(() => setPending(false));
-      }}
-    >
+    <form className="max-w-lg space-y-3" action={submitFeedbackFormAction}>
       <label className="block text-sm font-medium" htmlFor="fb-category">
         Category
       </label>
@@ -79,27 +71,25 @@ export function FeedbackForm({
 
       <label className="flex items-start gap-2 text-sm text-ink">
         <input type="checkbox" name="consent_contact" className="mt-1" />
-        Growexa may contact me about this feedback.
+        <span>You may contact me about this feedback.</span>
       </label>
       <label className="flex items-start gap-2 text-sm text-ink">
         <input type="checkbox" name="consent_case_study" className="mt-1" />
-        I consent to being asked later about a case study (not automatic publish).
+        <span>I consent to potential case-study use (separate written consent still required to publish).</span>
       </label>
 
-      {error ? (
+      {errorCode ? (
         <p className="text-sm text-danger" role="alert">
           Could not save feedback. Try again.
         </p>
       ) : null}
-      {done ? (
+      {submitted ? (
         <p className="text-sm text-ink" role="status">
-          Thanks — feedback saved.
+          Feedback received. Thank you — nothing is published without separate consent.
         </p>
       ) : null}
 
-      <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Sending…" : "Send feedback"}
-      </Button>
+      <SubmitButton />
     </form>
   );
 }

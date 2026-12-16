@@ -46,6 +46,12 @@ export type ChatMessage = {
   content: string;
   name?: string;
   tool_call_id?: string;
+  /** Required on assistant turns that invoke tools (OpenAI multi-step tool protocol). */
+  tool_calls?: {
+    id: string;
+    type: "function";
+    function: { name: string; arguments: string };
+  }[];
 };
 
 export type ToolDefinition = {
@@ -365,6 +371,20 @@ export async function toolChat(
     }
     if (m.role === "system") {
       return { ...m, content: redactText(m.content, 8_000) };
+    }
+    if (m.role === "assistant" && m.tool_calls?.length) {
+      return {
+        role: "assistant" as const,
+        content: m.content ? redactText(m.content, HARD_MAX_INPUT_CHARS) : null,
+        tool_calls: m.tool_calls,
+      };
+    }
+    if (m.role === "tool") {
+      return {
+        role: "tool" as const,
+        tool_call_id: m.tool_call_id,
+        content: redactText(m.content, HARD_MAX_INPUT_CHARS),
+      };
     }
     return { ...m, content: redactText(m.content, HARD_MAX_INPUT_CHARS) };
   });

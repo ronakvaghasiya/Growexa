@@ -57,10 +57,15 @@ export async function GET(request: NextRequest) {
     return fail(validated.errorCode);
   }
 
-  await admin
+  const { data: consumedRows, error: consumeError } = await admin
     .from("wa_oauth_states")
     .update({ consumed_at: new Date().toISOString() })
-    .eq("state", stateParam!);
+    .eq("state", stateParam!)
+    .is("consumed_at", null)
+    .select("state");
+  if (consumeError || !consumedRows?.length) {
+    return fail("oauth_state_replay");
+  }
 
   if (!waEncryptionKey()) {
     return fail("encryption_unconfigured");

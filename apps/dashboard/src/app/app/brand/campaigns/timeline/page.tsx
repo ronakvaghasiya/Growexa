@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
 import { GatedPanel } from "@/components/gated-panel";
-import { sortTimelineEvents } from "@/lib/campaigns";
-import { isFeatureEnabled } from "@/lib/feature-flags";
+import { getCampaignGates } from "@/lib/campaigns";
+import { fetchOrgCampaignTimeline } from "@/lib/campaigns/repo";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Campaign timeline" };
 
 export default async function BrandCampaignTimelinePage() {
-  await requireDashboardWorkspace("/app/brand/campaigns/timeline");
-  const live = isFeatureEnabled("campaignsLive");
-  const events = sortTimelineEvents([], "Asia/Kolkata");
+  const workspace = await requireDashboardWorkspace("/app/brand/campaigns/timeline");
+  const gates = getCampaignGates();
+  const events = await fetchOrgCampaignTimeline({
+    organizationId: workspace.active.organizationId,
+  });
 
   return (
     <Stack className="gap-6">
@@ -20,18 +22,35 @@ export default async function BrandCampaignTimelinePage() {
           Milestones, deadlines, and status history — chronological, timezone-aware, tenant-scoped.
         </p>
       </div>
-      {!live ? (
+      {!gates.listReadAllowed && !gates.managementAllowed ? (
         <GatedPanel
           title="Timeline gated"
-          description="Event schema ships; live feed stays empty until campaign activation."
+          description="Event schema ships; enable campaign reads or localCatalogWrites to load tenant events."
           badge="Not live — pending provider approval"
         />
       ) : null}
-      <EmptyState
-        title={events.length === 0 ? "No timeline events" : "Events"}
-        description="Honest empty — no invented milestones."
-        action={<Badge variant="warning">{live ? "Empty" : "Gated"}</Badge>}
-      />
+      {events.length === 0 ? (
+        <EmptyState
+          title="No timeline events"
+          description="Honest empty — no invented milestones."
+          action={
+            <Badge variant="warning">
+              {gates.listReadAllowed || gates.managementAllowed ? "Empty" : "Gated"}
+            </Badge>
+          }
+        />
+      ) : (
+        <ol className="divide-y divide-border border-y border-border">
+          {events.map((e) => (
+            <li key={e.id} className="py-3">
+              <div className="font-medium">{e.title}</div>
+              <div className="text-sm text-ink-muted">
+                {e.eventType} · {new Date(e.occurredAt).toLocaleString()} ({e.timezone})
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
     </Stack>
   );
 }

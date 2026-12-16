@@ -206,7 +206,7 @@ export async function handoverWaConversationAction(formData: FormData) {
     .eq("organization_id", workspace.active.organizationId);
   if (updErr) deny("/app/automation", "handover_update_failed");
 
-  await supabase.from("wa_handover_audits").insert({
+  const { error: auditError } = await supabase.from("wa_handover_audits").insert({
     organization_id: result.audit.organizationId,
     conversation_id: result.audit.conversationId,
     actor_user_id: result.audit.actorUserId,
@@ -214,6 +214,7 @@ export async function handoverWaConversationAction(formData: FormData) {
     to_state: result.audit.toState,
     reason: result.audit.reason,
   });
+  if (auditError) deny("/app/automation", "persist_failed");
 
   revalidatePath("/app/automation");
   redirect("/app/automation?wa_handover=1");

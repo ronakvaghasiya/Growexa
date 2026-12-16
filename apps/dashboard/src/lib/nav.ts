@@ -589,7 +589,8 @@ export function canAccessPath(
     return true;
   }
   if (pathname === "/app" || pathname === "/app/") {
-    return ctx.orgType === "agency" || ctx.orgType === "business";
+    // All org types may hit /app; creator/brand bounce to role home in requireDashboardWorkspace.
+    return true;
   }
   return true;
 }

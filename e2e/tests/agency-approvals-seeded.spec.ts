@@ -41,7 +41,6 @@ test.describe("seeded agency approvals", () => {
     test.skip(!baseURL, "dashboard baseURL required");
 
     const stamp = Date.now();
-    const clientName = `Batch K Client ${stamp}`;
     const approvalTitle = `Batch K Creative ${stamp}`;
 
     await page.goto(`${baseURL}/login`, { waitUntil: "domcontentloaded" });
@@ -50,18 +49,33 @@ test.describe("seeded agency approvals", () => {
     await page.getByRole("button", { name: /sign in/i }).click();
     await page.waitForURL(/\/app(\/|$)/, { timeout: 45_000 });
 
-    // Ensure an active client link exists for the approval request.
+    // Ensure an active client link exists (reuse when starter quota is full).
     await page.goto(`${baseURL}/app/clients`, { waitUntil: "domcontentloaded" });
     await assertMainShows(page, "Clients");
     const clientsMain = page.locator("#main");
     const clientsGated = await clientsMain.getByText(/unavailable/i).count();
     test.skip(clientsGated > 0, "agency clients gated or supabase unavailable");
 
-    await expect(clientsMain.getByLabel(/display name/i)).toBeVisible({ timeout: 30_000 });
-    await clientsMain.getByLabel(/display name/i).fill(clientName);
-    await clientsMain.getByRole("button", { name: /create client link/i }).click();
-    await page.waitForURL(/created=1|\/app\/clients/, { timeout: 45_000 });
-    await expect(clientsMain.getByText(clientName).first()).toBeVisible({ timeout: 30_000 });
+    const atLimit = (await clientsMain.getByText(/client workspace limit reached/i).count()) > 0;
+    const firstActive = clientsMain.getByRole("listitem").filter({ hasText: /active/i }).first();
+    const hasActive = (await firstActive.count()) > 0;
+
+    let clientName = "";
+    if (hasActive) {
+      const rowText = await firstActive.innerText();
+      clientName = rowText.split(/\s+[0-9a-f-]{36}/i)[0]?.trim() ?? "";
+    }
+
+    if (!clientName && !atLimit) {
+      clientName = `Batch K Client ${stamp}`;
+      await expect(clientsMain.getByLabel(/display name/i)).toBeVisible({ timeout: 30_000 });
+      await clientsMain.getByLabel(/display name/i).fill(clientName);
+      await clientsMain.getByRole("button", { name: /create client link/i }).click();
+      await page.waitForURL(/created=1|\/app\/clients/, { timeout: 45_000 });
+      await expect(clientsMain.getByText(clientName).first()).toBeVisible({ timeout: 30_000 });
+    }
+
+    test.skip(!clientName, "no reusable client and plan client limit reached");
 
     await page.goto(`${baseURL}/app/agency/approvals`, { waitUntil: "domcontentloaded" });
     await assertMainShows(page, "Approvals");
