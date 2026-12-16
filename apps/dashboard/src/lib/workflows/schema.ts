@@ -4,10 +4,20 @@ export type WorkflowNodeType =
   | "trigger_ig_comment"
   | "trigger_ig_dm"
   | "trigger_wa_inbound"
+  | "trigger_webhook"
+  | "trigger_schedule"
+  | "trigger_crm_lead"
   | "condition_keyword"
+  | "condition_branch"
+  | "delay"
   | "action_reply_template"
   | "action_set_handover"
   | "action_tag_lead"
+  | "action_set_variable"
+  | "action_webhook_out"
+  | "action_email_template"
+  | "action_ai_generate"
+  | "action_crm_update"
   | "end";
 
 export type WorkflowNode = {
@@ -34,6 +44,9 @@ const TRIGGER_TYPES = new Set<WorkflowNodeType>([
   "trigger_ig_comment",
   "trigger_ig_dm",
   "trigger_wa_inbound",
+  "trigger_webhook",
+  "trigger_schedule",
+  "trigger_crm_lead",
 ]);
 
 const MAX_NODES = 40;

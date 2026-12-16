@@ -14,14 +14,20 @@ export type MarketplaceGateStatus = {
   localCatalogWritesFlag: boolean;
   /** Settlement / payout provider approved */
   settlementLiveAllowed: boolean;
-  /** Campaign applications may mutate */
+  /** Campaign applications may mutate (commercial or local draft) */
   applicationsAllowed: boolean;
+  /** Local draft applications (no settlement / commercial claim) */
+  localApplicationsAllowed: boolean;
   /** Live marketplace actions (publish / apply / settle claims) */
   discoveryLiveAllowed: boolean;
   /** Schema-backed directory reads / honest empties (not create/pay) */
   directoryReadAllowed: boolean;
   /** Profile / services / shortlist persistence (local or commercial live) */
   catalogWriteAllowed: boolean;
+  /** Brand shortlist mutations */
+  shortlistAllowed: boolean;
+  /** Service listing mutations */
+  servicesAllowed: boolean;
   reasons: string[];
 };
 
@@ -46,11 +52,15 @@ export function evaluateMarketplaceGates(input: {
     marketplaceLiveFlag &&
     truthy(env.GROWEXA_MARKETPLACE_SETTLEMENT_LIVE) &&
     Boolean(env.RAZORPAY_KEY_ID?.trim());
-  const applicationsAllowed =
+  const commercialApplications =
     marketplaceLiveFlag && truthy(env.GROWEXA_MARKETPLACE_APPLICATIONS_LIVE);
+  const localApplicationsAllowed = localCatalogWritesFlag;
+  const applicationsAllowed = commercialApplications || localApplicationsAllowed;
   const discoveryLiveAllowed = marketplaceLiveFlag;
   const directoryReadAllowed = marketplaceLiveFlag || marketplaceReadsFlag;
   const catalogWriteAllowed = marketplaceLiveFlag || localCatalogWritesFlag;
+  const shortlistAllowed = catalogWriteAllowed;
+  const servicesAllowed = catalogWriteAllowed;
 
   const reasons: string[] = [];
   if (!marketplaceLiveFlag) {
@@ -59,8 +69,14 @@ export function evaluateMarketplaceGates(input: {
   if (!catalogWriteAllowed) {
     reasons.push("catalog writes gated until marketplaceLive or localCatalogWrites");
   }
-  if (!applicationsAllowed) {
-    reasons.push("campaign applications gated until campaign backend + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE");
+  if (!commercialApplications && localApplicationsAllowed) {
+    reasons.push(
+      "applications: local draft path only — commercial apply needs marketplaceLive + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE",
+    );
+  } else if (!applicationsAllowed) {
+    reasons.push(
+      "campaign applications gated until campaign backend + GROWEXA_MARKETPLACE_APPLICATIONS_LIVE",
+    );
   }
   if (!settlementLiveAllowed) {
     reasons.push("settlement/payouts gated until provider + GROWEXA_MARKETPLACE_SETTLEMENT_LIVE");
@@ -72,9 +88,12 @@ export function evaluateMarketplaceGates(input: {
     localCatalogWritesFlag,
     settlementLiveAllowed,
     applicationsAllowed,
+    localApplicationsAllowed,
     discoveryLiveAllowed,
     directoryReadAllowed,
     catalogWriteAllowed,
+    shortlistAllowed,
+    servicesAllowed,
     reasons,
   };
 }

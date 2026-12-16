@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Stack } from "@growexa/ui";
-import { GatedPanel, OverviewSection } from "@/components/gated-panel";
+import { OverviewSection } from "@/components/gated-panel";
 import { ModuleStatusStrip } from "@/components/module-status";
 import { EntryLink } from "@/components/overview-cards";
 import { PageHeader } from "@/components/crm/page-header";
@@ -16,18 +16,18 @@ export default async function BrandOverviewPage() {
   const live = isFeatureEnabled("brandLive");
   const marketplaceLive = isFeatureEnabled("marketplaceLive");
   const marketplaceReads = isFeatureEnabled("marketplaceReadsLive");
+  const localWrites = isFeatureEnabled("localCatalogWrites");
   const regionalMediaLive = isFeatureEnabled("regionalMediaLive");
   const regionalMediaReads = isFeatureEnabled("regionalMediaReadsLive");
   const campaignsLive = isFeatureEnabled("campaignsLive");
   const campaignsReads = isFeatureEnabled("campaignsReadsLive");
   const analyticsLive = isFeatureEnabled("analyticsLive");
-  const anyLive = marketplaceLive || regionalMediaLive || campaignsLive || live;
 
   return (
     <Stack className="gap-8">
       <PageHeader
         title="Brand overview"
-        description="Campaigns, discovery, spend, and media booking unlock when those modules are live. Directory stays empty until activation — no invented inventory."
+        description="Campaigns, discovery, shortlists, and media. Commercial live modules stay labeled — no invented inventory."
       />
 
       <ModuleStatusStrip
@@ -35,23 +35,23 @@ export default async function BrandOverviewPage() {
           {
             id: "campaigns",
             label: "Campaigns",
-            available: campaignsLive,
-            statusLabel: campaignsLive ? "Ready" : NOT_LIVE,
-            detail: campaignsReads ? "Reads unlocked; create/settle gated" : undefined,
+            available: campaignsLive || localWrites,
+            statusLabel: campaignsLive ? "Ready" : localWrites ? "Local drafts" : NOT_LIVE,
+            detail: campaignsReads ? "Reads unlocked; commercial publish gated" : undefined,
           },
           {
             id: "marketplace",
             label: "Marketplace",
-            available: marketplaceLive,
-            statusLabel: marketplaceLive ? "Ready" : NOT_LIVE,
-            detail: marketplaceReads ? "Reads unlocked; apply/pay gated" : undefined,
+            available: marketplaceLive || localWrites,
+            statusLabel: marketplaceLive ? "Ready" : localWrites ? "Local writes" : NOT_LIVE,
+            detail: marketplaceReads ? "Reads + shortlist local; apply/pay commercial gated" : undefined,
           },
           {
             id: "regional",
             label: "Regional media",
-            available: regionalMediaLive,
-            statusLabel: regionalMediaLive ? "Ready" : NOT_LIVE,
-            detail: regionalMediaReads ? "Reads unlocked; book/import gated" : undefined,
+            available: regionalMediaLive || localWrites,
+            statusLabel: regionalMediaLive ? "Ready" : localWrites ? "Fixture path" : NOT_LIVE,
+            detail: regionalMediaReads ? "Reads unlocked; prod CSV gated" : undefined,
           },
           {
             id: "approvals",
@@ -63,56 +63,40 @@ export default async function BrandOverviewPage() {
         ]}
       />
 
-      {!anyLive ? (
-        <GatedPanel
-          title="Brand growth tools not live"
-          description="Create/send/pay stay gated. Read shells show honest empties when unlocked — tenant-scoped metrics only, none fabricated. Gujarat invent import stays off."
-          badge={NOT_LIVE}
-        />
-      ) : null}
-
       <OverviewSection title="Campaign & media">
         <div className="divide-y divide-border border-y border-border">
           <EntryLink
             href="/app/brand/campaigns"
             title="Campaigns"
-            description="Wizard, briefs, budgets, and deliverables stay gated until campaigns are live."
-            locked={!campaignsReads}
+            description={
+              localWrites
+                ? "List + draft persistence enabled locally; commercial publish gated."
+                : "Wizard, briefs, budgets stay gated until campaigns are live."
+            }
+            locked={!campaignsReads && !localWrites}
           />
           <EntryLink
             href="/app/brand/creators"
-            title="Creator discovery"
-            description="Directory reads show honest empty until marketplace is live."
+            title="Discover creators"
+            description="Schema-backed directory filters — empty until opted-in profiles exist."
             locked={!marketplaceReads}
           />
           <EntryLink
             href="/app/brand/shortlist"
             title="Shortlist"
-            description="Tenant-scoped shortlist mutations gated until marketplace live."
-            locked={!marketplaceReads}
+            description="Save directory creators to this workspace (local catalog writes)."
+            locked={!marketplaceReads && !localWrites}
           />
           <EntryLink
             href="/app/brand/regional-media"
             title="Regional media"
-            description="Regional directory stays empty until live; no Gujarat invent import."
-            locked={!regionalMediaReads}
-          />
-          <EntryLink
-            href="/app/brand/media"
-            title="Media booking"
-            description="Booking stays gated; reads show honest empty."
-            locked={!regionalMediaReads}
-          />
-          <EntryLink
-            href="/app/brand/approvals"
-            title="Approvals"
-            description="Approval workflow unavailable until brand tools are enabled."
-            locked={!live}
+            description="Directory reads + fixture import path; authorized Gujarat CSV still owner-gated."
+            locked={!regionalMediaReads && !localWrites}
           />
           <EntryLink
             href="/app/brand/analytics"
             title="Analytics"
-            description="Ledger spend rollups; GA4/Meta insights stay unavailable without credentials."
+            description="Tenant-scoped metrics only — none fabricated."
             locked={!analyticsLive}
           />
         </div>

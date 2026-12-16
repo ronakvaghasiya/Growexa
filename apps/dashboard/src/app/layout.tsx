@@ -27,6 +27,12 @@ export const metadata: Metadata = {
   icons: {
     icon: "/brand/favicon.svg",
   },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Growexa",
+    statusBarStyle: "default",
+  },
 };
 
 const themeBootScript = `

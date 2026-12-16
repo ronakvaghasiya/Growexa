@@ -4,6 +4,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Current
 
+- **Batch L6+/E2E (2026-12-16, uncommitted):** Website demo/enquiry + pricing RPC; post-approval sensitive tools; IG health scaffolding (no invented followers); seeded Playwright `agents-workflows-seeded` **4/4 pass** with `E2E_SUPABASE_READY=1` + `.env.seed`. Local **~73%**; prod **~0%**. **NOT production-ready.**
+- **Batch L1–L5 (2026-12-16, uncommitted):** `@growexa/ai` OpenAI client (structured/tool/stream + injection defenses); Sales/Support/Onboarding agents + admin AI Agent Control Centre; local workflow execution engine + 11 industry templates; Integration Centre; sim inbox AI drafts/notes/website channel; marketplace/creator-tools continue from prior L work. Commercial live flags still off.
 - **Batch K (2026-12-15):** Local catalog wiring — marketplace/campaigns/regional **Supabase repos** (no more empty-array discovery); `localCatalogWrites` for profile + campaign drafts (commercial `*Live` flags still false); native workflow canvas + `sim_*` inbox; admin regional CSV import + E2E fixture (SCRUM-227 production CSV still owner-gated); categories seed + `pnpm seed:catalog-fixtures`. Local **~62%**; prod **~0%**. **NOT production-ready.** Uncommitted pending owner approval.
 - **Batch J (2026-12-15):** Owner launch runbook `docs/OWNER_LAUNCH_CHECKLIST.md`; unified social inbox + visual/n8n builder **Unavailable** honesty; staging/Razorpay/OPENAI re-check still BLOCKED/ABSENT; local release rebuild + seeded E2E. Local **~55%**; prod **~0%**.
 - **Batch I (2026-12-15):** Creator marketplace / campaigns / regional media / IG+WA honesty — `creatorsReadLive` / `campaignsReadLive` / `regionalMediaReadLive` (admin) + `marketplaceReadsLive` / `campaignsReadsLive` / `regionalMediaReadsLive` (dashboard) unlock schema-backed reads + honest empties; create/send/pay stay gated; consistent **Not live — pending provider approval** labeling; simulated automation template catalog; never flipped `marketplaceLive`/`campaignsLive`/`regionalMediaLive`/`billingLive`. Staging + Razorpay smokes exit 2 BLOCKED; OPENAI absent. Local verified **~55%**; production **~0%**. **NOT production-ready.**
@@ -51,8 +53,8 @@ Keep this file short. Update only when decisions, blockers, or the active ticket
 
 ## Next action
 
-- **Batch K implemented (uncommitted):** see `docs/LOCAL_READINESS_REPORT.md` — await owner commit approval; do not deploy
-- **Owner-gated next:** Staging URL → `pnpm smoke:staging`; Razorpay test keys → sandbox smoke; OPENAI Studio if key present; cloud `db push` of Batch A–K migrations; authorized Gujarat CSV; Meta App Review — **code batches alone will not reach 100%**
+- **Batch L1–L5 implemented (uncommitted):** migration `20261216130000_ai_workforce_automation.sql` applied locally via `supabase db reset`; await owner commit approval; do not deploy
+- **Owner-gated next:** `OPENAI_API_KEY` for Studio/Agents; Staging URL → `pnpm smoke:staging`; Razorpay test keys → sandbox smoke; cloud `db push` of Batch A–L migrations; authorized Gujarat CSV; Meta App Review — **code batches alone will not reach 100%**
 - Owner visual review of homepage + commercial shots; founder brand lock (Volt Lattice vs Harbor Forge)
 - Still no Meta/marketplace/campaign/`billingLive`/`financeLive`/`paymentsProvider` flips without founder+provider evidence
 - B-BACKUP-1 **cloud** / B-GST-1 / B-IP-1 / B-N8N-1 human gates

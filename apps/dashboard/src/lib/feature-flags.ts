@@ -5,12 +5,18 @@ import type { SelfServeRole } from "@growexa/auth";
  * Live integrations stay off until their epics + approvals land.
  */
 export const FEATURE_FLAGS = {
-  /** Creator collabs / automation / earnings chrome — still deferred */
-  creatorLive: false,
+  /**
+   * Creator workspace chrome (nav + automation entry).
+   * Batch L — unlocks UI; Meta live send and marketplaceLive stay separate.
+   */
+  creatorLive: true,
   /** AI Studio tools — founder-confirmed for commercial product */
   aiStudioLive: true,
-  /** Brand campaigns / discovery / media — deferred until activation */
-  brandLive: false,
+  /**
+   * Brand workspace chrome (nav + discovery entry).
+   * Batch L — unlocks UI; marketplaceLive / campaignsLive stay separate.
+   */
+  brandLive: true,
   /**
    * Agency multi-client workspaces.
    * Schema + UI scaffolding on; data fail-closed without Supabase keys.
@@ -84,6 +90,26 @@ export const FEATURE_FLAGS = {
    * Batch K — simulated unified inbox (sim_* tables only; never claims Meta live).
    */
   simulatedUnifiedInboxLive: true,
+  /**
+   * Batch L — local creator tools (rate calculator, invoice, media kit preview,
+   * contracts drafts). No commercial marketplace claim; no fake GMV.
+   */
+  creatorToolsLive: true,
+  /**
+   * Batch L — local shortlist / services / draft applications under localCatalogWrites.
+   * Settlement and commercial apply stay on marketplaceLive + provider gates.
+   */
+  localMarketplaceMutations: true,
+  /**
+   * Batch L1 — AI workforce agents (Sales/Support/Onboarding).
+   * Execution still requires OPENAI_API_KEY; never invent completions.
+   */
+  aiAgentsLive: true,
+  /**
+   * Batch L2 — local in-process workflow execution (mode=local).
+   * Live Meta send stays fail-closed; n8n remains B-N8N-1.
+   */
+  localWorkflowExecutionLive: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;
@@ -94,7 +120,9 @@ export function isFeatureEnabled(flag: FeatureFlag): boolean {
 
 /** Org types deferred from primary chrome unless explicitly enabled. */
 export function isDeferredOrgType(orgType: SelfServeRole): boolean {
-  return orgType === "creator" || orgType === "brand";
+  // Batch L — creator/brand chrome unlocked; commercial live flags stay separate.
+  void orgType;
+  return false;
 }
 
 export function defaultHomePath(orgType: SelfServeRole): string {

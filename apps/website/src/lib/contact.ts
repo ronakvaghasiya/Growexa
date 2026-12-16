@@ -5,31 +5,15 @@ import {
   defaultOptionalConsentChecked,
   recordConsent,
 } from "@growexa/security/privacy";
+import type { ContactPayload, ContactResult } from "./contact-types";
 
-export type ContactIntent =
-  | "pilot"
-  | "demo"
-  | "waitlist"
-  | "services"
-  | "resources"
-  | "general";
-export type ContactSegment = "agency" | "business" | "creator" | "brand" | "other";
-
-export type ContactPayload = {
-  name: string;
-  email: string;
-  phone?: string;
-  segment: ContactSegment;
-  intent: ContactIntent;
-  message: string;
-  consent: boolean;
-  /** Honeypot — must be empty. */
-  companyWebsite?: string;
-};
-
-export type ContactResult =
-  | { ok: true; id: string; delivery: "file" | "webhook" }
-  | { ok: false; error: string; fieldErrors?: Record<string, string> };
+export type {
+  ContactIntent,
+  ContactSegment,
+  ContactPayload,
+  ContactResult,
+} from "./contact-types";
+export { CONTACT_INTENT_LABELS, CONTACT_SEGMENT_LABELS } from "./contact-types";
 
 type StoredEnquiry = ContactPayload & {
   id: string;

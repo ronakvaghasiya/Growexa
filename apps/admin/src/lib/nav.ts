@@ -170,6 +170,15 @@ export const ADMIN_NAV: AdminNavItem[] = [
     section: "commerce",
   },
   {
+    id: "ai-agents",
+    label: "AI Agent Control",
+    href: "/admin/ai-agents",
+    permission: "admin:settings:write",
+    feature: "aiAgentsControlLive",
+    gatedWhenDisabled: true,
+    section: "system",
+  },
+  {
     id: "expenses",
     label: "Expenses",
     href: "/admin/expenses",

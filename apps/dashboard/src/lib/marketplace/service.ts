@@ -104,9 +104,7 @@ export function prepareServiceUpsert(input: {
   draft: Parameters<typeof validateServiceDraft>[0];
 }) {
   const gates = getMarketplaceGates();
-  try {
-    assertMarketplaceLive(gates);
-  } catch {
+  if (!gates.servicesAllowed) {
     return { ok: false as const, error: "marketplace_gated" };
   }
   const validated = validateServiceDraft(input.draft);
@@ -118,6 +116,8 @@ export function prepareApplication(input: {
   draft: Parameters<typeof validateApplicationDraft>[0];
   existing: Array<{ profileId: string; campaignId: string }>;
   campaign: Parameters<typeof isCampaignEligibleForApplication>[0];
+  /** Local draft path — allows apply to org-owned draft campaigns without commercial publish */
+  allowLocalDraft?: boolean;
 }) {
   const gates = getMarketplaceGates();
   try {
@@ -127,13 +127,22 @@ export function prepareApplication(input: {
   }
   const validated = validateApplicationDraft(input.draft);
   if (!validated.ok) return { ok: false as const, error: validated.error };
-  if (!isCampaignEligibleForApplication(input.campaign)) {
+  const commercialOk = isCampaignEligibleForApplication(input.campaign);
+  const localOk =
+    Boolean(input.allowLocalDraft) &&
+    gates.localApplicationsAllowed &&
+    Boolean(input.campaign?.exists);
+  if (!commercialOk && !localOk) {
     return { ok: false as const, error: "campaign_ineligible" };
   }
   if (isDuplicateApplication(input.existing, validated.value)) {
     return { ok: false as const, error: "duplicate_application" };
   }
-  return { ok: true as const, value: validated.value };
+  return {
+    ok: true as const,
+    value: validated.value,
+    commercialLive: gates.marketplaceLiveFlag && commercialOk,
+  };
 }
 
 export function prepareShortlistAdd(input: {
@@ -143,9 +152,7 @@ export function prepareShortlistAdd(input: {
   directoryIds: Set<string>;
 }) {
   const gates = getMarketplaceGates();
-  try {
-    assertMarketplaceLive(gates);
-  } catch {
+  if (!gates.shortlistAllowed) {
     return { ok: false as const, error: "marketplace_gated" };
   }
   const validated = validateShortlistMutation(input);

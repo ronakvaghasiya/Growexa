@@ -1,6 +1,6 @@
 import { expect, type Page, type Response } from "@playwright/test";
 
-/** Skip live auth flows until SCRUM-8 Supabase keys / Docker are available. */
+/** Skip live auth flows until Supabase keys / Docker are available (E2E_SUPABASE_READY=1). */
 export function supabaseE2eReady(): boolean {
   return process.env.E2E_SUPABASE_READY === "1";
 }

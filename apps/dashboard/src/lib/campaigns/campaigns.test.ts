@@ -123,7 +123,7 @@ test("wizard validates steps; publish requires required fields", () => {
   assert.equal(pub.ok, false);
 });
 
-test("localCatalogWrites unlocks management without commercial campaignsLive", () => {
+test("localCatalogWrites unlocks management + local deliverables without commercial campaignsLive", () => {
   const gates = evaluateCampaignGates({
     campaignsLive: false,
     campaignsReads: true,
@@ -131,8 +131,12 @@ test("localCatalogWrites unlocks management without commercial campaignsLive", (
     env: {},
   });
   assert.equal(gates.managementAllowed, true);
+  assert.equal(gates.invitationsAllowed, true);
+  assert.equal(gates.applicationsAllowed, true);
+  assert.equal(gates.deliverablesAllowed, true);
   assert.equal(gates.campaignsLiveFlag, false);
   assert.equal(gates.settlementsAllowed, false);
+  assert.equal(gates.communicationAllowed, false);
 });
 
 test("brief versioning visibility + edit ACL", () => {
@@ -195,14 +199,16 @@ test("invitations: opt-in + duplicate + rate limit", () => {
   );
   assert.equal(isInviteRateLimited({ recentInviteCount: 20 }), true);
 
-  const gated = prepareInvitation({
+  // Batch L — localCatalogWrites unlocks invitation prepare (commercial publish still gated)
+  const localInvite = prepareInvitation({
     draft: { campaignId, creatorProfileId },
     creator: { profileId: creatorProfileId, directoryOptIn: true, status: "published" },
     existing: [],
     recentInviteCount: 0,
   });
-  assert.equal(gated.ok, false);
-  if (!gated.ok) assert.equal(gated.error, "campaign_invitations_gated");
+  assert.equal(localInvite.ok, true);
+  assert.equal(getCampaignGates().campaignsLiveFlag, false);
+  assert.equal(getCampaignGates().settlementsAllowed, false);
 
   const valid = validateInvitationDraft({ campaignId, creatorProfileId, message: "Join?" });
   assert.equal(valid.ok, true);

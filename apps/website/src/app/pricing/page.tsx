@@ -3,6 +3,7 @@ import { CtaLink } from "../../components/cta-link";
 import { MarketingPageHero } from "../../components/marketing-page-hero";
 import { PageCtaBand } from "../../components/page-cta-band";
 import { PricingPlans } from "../../components/pricing-plans";
+import { loadPricingCatalog } from "../../lib/pricing-catalog";
 import { pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
@@ -12,7 +13,9 @@ export const metadata = pageMetadata({
   path: "/pricing",
 });
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const catalog = await loadPricingCatalog();
+
   return (
     <>
       <MarketingPageHero
@@ -30,7 +33,12 @@ export default function PricingPage() {
       />
       <section className="py-16 sm:py-20">
         <Container>
-          <PricingPlans />
+          <PricingPlans
+            plans={catalog.plans}
+            disclaimer={catalog.disclaimer}
+            anyPricesApproved={catalog.anyPricesApproved}
+            sourceLabel={catalog.source}
+          />
         </Container>
       </section>
       <PageCtaBand

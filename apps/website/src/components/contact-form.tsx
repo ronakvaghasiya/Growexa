@@ -4,11 +4,17 @@ import { useMemo, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button, Input, Stack } from "@growexa/ui";
 import { submitEnquiryAction } from "../app/contact/actions";
-import type { ContactIntent, ContactSegment } from "../lib/contact";
+import {
+  CONTACT_INTENT_LABELS,
+  CONTACT_SEGMENT_LABELS,
+  type ContactIntent,
+  type ContactSegment,
+} from "../lib/contact-types";
 
 const intents: ContactIntent[] = [
-  "pilot",
   "demo",
+  "pricing",
+  "pilot",
   "waitlist",
   "services",
   "resources",
@@ -58,7 +64,8 @@ export function ContactForm() {
         <h2 className="font-display text-2xl font-semibold text-ink">Thanks — enquiry received</h2>
         <p className="mt-3 text-sm text-ink-muted">
           We stored your request{successId === "ignored" ? "" : ` (ref ${successId})`}. A human will
-          follow up using the contact details you provided.
+          follow up using the contact details you provided. This is not an automated booking
+          confirmation with a calendar slot.
         </p>
       </div>
     );
@@ -71,7 +78,15 @@ export function ContactForm() {
           <label htmlFor="name" className="text-sm font-medium text-ink">
             Name
           </label>
-          <Input id="name" name="name" autoComplete="name" required aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? "name-error" : undefined} className="mt-1.5" />
+          <Input
+            id="name"
+            name="name"
+            autoComplete="name"
+            required
+            aria-invalid={!!fieldErrors.name}
+            aria-describedby={fieldErrors.name ? "name-error" : undefined}
+            className="mt-1.5"
+          />
           {fieldErrors.name ? (
             <p id="name-error" className="mt-1 text-sm text-danger">
               {fieldErrors.name}
@@ -84,7 +99,16 @@ export function ContactForm() {
             <label htmlFor="email" className="text-sm font-medium text-ink">
               Email
             </label>
-            <Input id="email" name="email" type="email" autoComplete="email" required aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? "email-error" : undefined} className="mt-1.5" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
+              className="mt-1.5"
+            />
             {fieldErrors.email ? (
               <p id="email-error" className="mt-1 text-sm text-danger">
                 {fieldErrors.email}
@@ -95,7 +119,15 @@ export function ContactForm() {
             <label htmlFor="phone" className="text-sm font-medium text-ink">
               Phone <span className="font-normal text-ink-muted">(optional)</span>
             </label>
-            <Input id="phone" name="phone" type="tel" autoComplete="tel" aria-invalid={!!fieldErrors.phone} aria-describedby={fieldErrors.phone ? "phone-error" : undefined} className="mt-1.5" />
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              aria-invalid={!!fieldErrors.phone}
+              aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
+              className="mt-1.5"
+            />
             {fieldErrors.phone ? (
               <p id="phone-error" className="mt-1 text-sm text-danger">
                 {fieldErrors.phone}
@@ -117,7 +149,7 @@ export function ContactForm() {
             >
               {segments.map((segment) => (
                 <option key={segment} value={segment}>
-                  {segment}
+                  {CONTACT_SEGMENT_LABELS[segment]}
                 </option>
               ))}
             </select>
@@ -134,11 +166,28 @@ export function ContactForm() {
             >
               {intents.map((intent) => (
                 <option key={intent} value={intent}>
-                  {intent}
+                  {CONTACT_INTENT_LABELS[intent]}
                 </option>
               ))}
             </select>
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="preferredTime" className="text-sm font-medium text-ink">
+            Preferred demo window{" "}
+            <span className="font-normal text-ink-muted">(optional — IST)</span>
+          </label>
+          <Input
+            id="preferredTime"
+            name="preferredTime"
+            placeholder="e.g. Tue–Thu afternoons IST"
+            className="mt-1.5"
+            maxLength={120}
+          />
+          <p className="mt-1 text-xs text-ink-muted">
+            We use this as a preference note — not a confirmed calendar booking.
+          </p>
         </div>
 
         <div>
@@ -161,7 +210,6 @@ export function ContactForm() {
           ) : null}
         </div>
 
-        {/* Honeypot — display:none keeps it out of a11y tree while still submitted by bots */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="companyWebsite">Company website</label>
           <input id="companyWebsite" name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" />
@@ -200,7 +248,7 @@ export function ContactForm() {
         ) : null}
 
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Sending…" : "Submit inquiry"}
+          {pending ? "Sending…" : initialIntent === "demo" ? "Request demo" : "Submit enquiry"}
         </Button>
       </Stack>
     </form>

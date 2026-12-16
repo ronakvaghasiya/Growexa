@@ -38,7 +38,7 @@ export default async function RegionalMediaImportPage({
     <div className="space-y-6">
       <PageHeader
         title="Regional media CSV import"
-        description="Authorized source required for production Gujarat directory (SCRUM-227). Local fixture CSV is labeled [local-dev-fixture] and is for E2E/dev only — never presented as live customers."
+        description="Authorized source required for production Gujarat directory. Local fixture CSV is labeled [local-dev-fixture] and is for E2E/dev only — never presented as live customers."
       />
       <InlineNotice
         badge={allowed ? "Import path open (local/fixture)" : "Import gated"}

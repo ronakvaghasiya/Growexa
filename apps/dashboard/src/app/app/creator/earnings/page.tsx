@@ -1,31 +1,52 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState, Stack } from "@growexa/ui";
-import { GatedPanel } from "@/components/gated-panel";
+import { ensureWalletAccountAction } from "@/lib/creator-tools/actions";
+import { isFeatureEnabled } from "@/lib/feature-flags";
 import { getOwnerEarnings } from "@/lib/marketplace";
+import { createDashboardSupabase, dashboardSupabaseReady } from "@/lib/supabase";
 import { requireDashboardWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Creator earnings" };
 
 export default async function CreatorEarningsPage() {
-  await requireDashboardWorkspace("/app/creator/earnings");
+  const workspace = await requireDashboardWorkspace("/app/creator/earnings");
   const snapshot = getOwnerEarnings();
+  const toolsLive = isFeatureEnabled("creatorToolsLive");
+
+  let walletId: string | null = null;
+  let ledgerCount = 0;
+  if (toolsLive && dashboardSupabaseReady()) {
+    const supabase = await createDashboardSupabase();
+    const { data: account } = await supabase
+      .from("creator_wallet_accounts")
+      .select("id")
+      .eq("organization_id", workspace.active.organizationId)
+      .maybeSingle();
+    walletId = (account as { id?: string } | null)?.id ?? null;
+    if (walletId) {
+      const { count } = await supabase
+        .from("creator_wallet_ledger")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", workspace.active.organizationId);
+      ledgerCount = count ?? 0;
+    }
+  }
 
   return (
     <Stack className="gap-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Earnings</h1>
+        <h1 className="font-display text-2xl font-semibold">Earnings & wallet</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Pending vs settled from approved ledger only — no invented balances or internal escrow.
+          Pending vs settled from approved ledger only — no invented balances. Wallet schema is
+          ready; payouts stay gated until Razorpay + marketplace settlement approval.
         </p>
       </div>
 
       {snapshot.gated ? (
-        <GatedPanel
-          title="Payouts not live"
-          description="Settlements stay gated until marketplaceLive + payment provider. Ledger is empty by design — ₹0 honest."
-          badge="Not live — pending provider approval"
-        />
-      ) : null}
+        <Badge variant="warning">Payouts not live — pending provider approval</Badge>
+      ) : (
+        <Badge variant="success">Settlement path unlocked</Badge>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="border-y border-border py-4">
@@ -41,6 +62,23 @@ export default async function CreatorEarningsPage() {
           </p>
         </div>
       </div>
+
+      {toolsLive ? (
+        <div className="space-y-2 border-y border-border py-4 text-sm">
+          <h2 className="font-medium">Wallet account</h2>
+          {walletId ? (
+            <p className="text-ink-muted">
+              Account {walletId.slice(0, 8)}… · ledger entries: {ledgerCount} (₹0 honest when empty)
+            </p>
+          ) : (
+            <form action={ensureWalletAccountAction}>
+              <button type="submit" className="rounded-md bg-brand px-4 py-2 text-[#F7F6F2]">
+                Create wallet account
+              </button>
+            </form>
+          )}
+        </div>
+      ) : null}
 
       {snapshot.ledgerEmpty ? (
         <EmptyState

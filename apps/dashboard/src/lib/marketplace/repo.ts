@@ -254,3 +254,240 @@ export async function fetchCategories(): Promise<
   if (error) return [];
   return (data ?? []) as Array<{ id: string; slug: string; name: string }>;
 }
+
+export async function fetchOwnerServices(organizationId: string): Promise<
+  Array<{
+    id: string;
+    title: string;
+    description: string | null;
+    priceMinor: number;
+    currency: string;
+    status: string;
+    deliverables: string[];
+  }>
+> {
+  if (!dashboardSupabaseReady()) return [];
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("marketplace_services")
+    .select("id, title, description, price_minor, currency, status, deliverables")
+    .eq("organization_id", organizationId)
+    .order("updated_at", { ascending: false });
+  if (error) return [];
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id),
+    title: String(row.title),
+    description: (row.description as string | null) ?? null,
+    priceMinor: Number(row.price_minor),
+    currency: String(row.currency ?? "INR"),
+    status: String(row.status),
+    deliverables: (row.deliverables as string[]) ?? [],
+  }));
+}
+
+export async function upsertOwnerService(input: {
+  organizationId: string;
+  profileId: string;
+  draft: {
+    title: string;
+    description: string | null;
+    deliverables: string[];
+    priceMinor: number;
+    currency: string;
+    availabilityNote: string | null;
+    status: string;
+  };
+  existingId?: string | null;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+  const supabase = await createDashboardSupabase();
+  const row = {
+    organization_id: input.organizationId,
+    profile_id: input.profileId,
+    title: input.draft.title,
+    description: input.draft.description,
+    deliverables: input.draft.deliverables,
+    price_minor: input.draft.priceMinor,
+    currency: input.draft.currency,
+    availability_note: input.draft.availabilityNote,
+    status: input.draft.status,
+    published_at: input.draft.status === "published" ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+  if (input.existingId) {
+    const { error } = await supabase
+      .from("marketplace_services")
+      .update(row)
+      .eq("id", input.existingId)
+      .eq("organization_id", input.organizationId);
+    if (error) return { ok: false, error: "persist_failed" };
+    return { ok: true, id: input.existingId };
+  }
+  const { data, error } = await supabase
+    .from("marketplace_services")
+    .insert(row)
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, error: "persist_failed" };
+  return { ok: true, id: (data as { id: string }).id };
+}
+
+export async function fetchOrgShortlist(organizationId: string): Promise<
+  Array<{ id: string; creatorProfileId: string; note: string | null }>
+> {
+  if (!dashboardSupabaseReady()) return [];
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("marketplace_brand_shortlist")
+    .select("id, creator_profile_id, note")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: false });
+  if (error) return [];
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id),
+    creatorProfileId: String(row.creator_profile_id),
+    note: (row.note as string | null) ?? null,
+  }));
+}
+
+export async function addOrgShortlist(input: {
+  organizationId: string;
+  creatorProfileId: string;
+  createdBy: string;
+  note?: string | null;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("marketplace_brand_shortlist")
+    .insert({
+      organization_id: input.organizationId,
+      creator_profile_id: input.creatorProfileId,
+      created_by: input.createdBy,
+      note: input.note ?? null,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, error: "persist_failed" };
+  return { ok: true, id: (data as { id: string }).id };
+}
+
+export async function removeOrgShortlist(input: {
+  organizationId: string;
+  creatorProfileId: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+  const supabase = await createDashboardSupabase();
+  const { error } = await supabase
+    .from("marketplace_brand_shortlist")
+    .delete()
+    .eq("organization_id", input.organizationId)
+    .eq("creator_profile_id", input.creatorProfileId);
+  if (error) return { ok: false, error: "persist_failed" };
+  return { ok: true };
+}
+
+export async function fetchOwnerApplications(organizationId: string): Promise<
+  Array<{
+    id: string;
+    profileId: string;
+    campaignId: string;
+    pitch: string | null;
+    proposedPriceMinor: number | null;
+    status: string;
+  }>
+> {
+  if (!dashboardSupabaseReady()) return [];
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("marketplace_campaign_applications")
+    .select("id, profile_id, campaign_id, pitch, proposed_price_minor, status")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: false });
+  if (error) return [];
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id),
+    profileId: String(row.profile_id),
+    campaignId: String(row.campaign_id),
+    pitch: (row.pitch as string | null) ?? null,
+    proposedPriceMinor: row.proposed_price_minor != null ? Number(row.proposed_price_minor) : null,
+    status: String(row.status),
+  }));
+}
+
+export async function insertApplication(input: {
+  organizationId: string;
+  profileId: string;
+  campaignId: string;
+  pitch: string | null;
+  proposedPriceMinor: number | null;
+  currency: string;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("marketplace_campaign_applications")
+    .insert({
+      organization_id: input.organizationId,
+      profile_id: input.profileId,
+      campaign_id: input.campaignId,
+      pitch: input.pitch,
+      proposed_price_minor: input.proposedPriceMinor,
+      currency: input.currency,
+      status: "submitted",
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, error: "persist_failed" };
+  return { ok: true, id: (data as { id: string }).id };
+}
+
+export async function fetchOwnerMetrics(profileId: string): Promise<
+  Array<{
+    platform: string;
+    metricKey: string;
+    metricValue: number | null;
+    source: "self_reported" | "verified_provider" | "admin";
+    measuredAt: string | null;
+  }>
+> {
+  if (!dashboardSupabaseReady()) return [];
+  const supabase = await createDashboardSupabase();
+  const { data, error } = await supabase
+    .from("marketplace_creator_metrics")
+    .select("platform, metric_key, metric_value, source, measured_at")
+    .eq("profile_id", profileId);
+  if (error) return [];
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    platform: String(row.platform),
+    metricKey: String(row.metric_key),
+    metricValue: row.metric_value != null ? Number(row.metric_value) : null,
+    source: row.source as "self_reported" | "verified_provider" | "admin",
+    measuredAt: (row.measured_at as string | null) ?? null,
+  }));
+}
+
+export async function upsertOwnerMetric(input: {
+  organizationId: string;
+  profileId: string;
+  platform: string;
+  metricKey: string;
+  metricValue: number | null;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!dashboardSupabaseReady()) return { ok: false, error: "supabase_unconfigured" };
+  const supabase = await createDashboardSupabase();
+  const { error } = await supabase.from("marketplace_creator_metrics").upsert(
+    {
+      organization_id: input.organizationId,
+      profile_id: input.profileId,
+      platform: input.platform,
+      metric_key: input.metricKey,
+      metric_value: input.metricValue,
+      source: "self_reported",
+      measured_at: new Date().toISOString(),
+    },
+    { onConflict: "profile_id,platform,metric_key" },
+  );
+  if (error) return { ok: false, error: "persist_failed" };
+  return { ok: true };
+}

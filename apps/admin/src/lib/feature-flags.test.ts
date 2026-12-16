@@ -28,5 +28,6 @@ test("marketplace and finance flags default off", () => {
   assert.equal(ADMIN_FEATURE_FLAGS.automationWorkflowsLive, false);
   assert.equal(ADMIN_FEATURE_FLAGS.supportTicketsLive, true);
   assert.equal(ADMIN_FEATURE_FLAGS.verificationQueueLive, true);
+  assert.equal(ADMIN_FEATURE_FLAGS.aiAgentsControlLive, true);
   assert.equal(isAdminFeatureEnabled("marketplaceLive"), false);
 });

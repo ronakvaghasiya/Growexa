@@ -3,26 +3,43 @@ import { Container } from "@growexa/ui";
 import { ContactForm } from "../../components/contact-form";
 import { CtaLink } from "../../components/cta-link";
 import { MarketingPageHero } from "../../components/marketing-page-hero";
-import { pageMetadata } from "../../lib/seo";
+import { JsonLd } from "../../components/json-ld";
+import { absoluteUrl, pageMetadata } from "../../lib/seo";
 
 export const metadata = pageMetadata({
   title: "Contact",
-  description: "Book a Growexa demo or join a waitlist for gated product modules. Honest next steps only.",
+  description:
+    "Book a Growexa demo, request pricing, or join a waitlist for gated modules. Honest next steps only — no fabricated case studies.",
   path: "/contact",
 });
 
 export default function ContactPage() {
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact Growexa",
+          url: absoluteUrl("/contact"),
+          description:
+            "Book a product demo or request pricing for Growexa Lead CRM. Waitlists for gated modules.",
+          isPartOf: {
+            "@type": "WebSite",
+            name: "Growexa",
+            url: absoluteUrl("/"),
+          },
+        }}
+      />
       <MarketingPageHero
         eyebrow="Contact"
-        title="Book a demo or join a waitlist"
-        description="Tell us your segment and the problem you’re solving. We’ll follow up with next steps for Lead CRM access or the right waitlist — no fabricated case studies."
+        title="Book a demo or send an enquiry"
+        description="Tell us your segment and the problem you’re solving. We’ll follow up with next steps for Lead CRM access, a pricing conversation, or the right waitlist — no fabricated case studies or auto-confirmed calendar slots."
         actions={
           <>
-            <CtaLink href="#enquiry-form">Start enquiry</CtaLink>
-            <CtaLink href="/pricing" variant="outline">
-              Pricing inquiry
+            <CtaLink href="#enquiry-form">Book a demo</CtaLink>
+            <CtaLink href="/contact?intent=pricing#enquiry-form" variant="outline">
+              Request pricing
             </CtaLink>
           </>
         }
@@ -34,6 +51,9 @@ export default function ContactPage() {
             <ul className="mt-6 space-y-3 text-sm text-ink-muted">
               <li className="border-t border-border pt-3">
                 Typical reply within one business day
+              </li>
+              <li className="border-t border-border pt-3">
+                Demo requests are human-scheduled — preferred windows are notes, not bookings
               </li>
               <li className="border-t border-border pt-3">
                 Pricing stays on inquiry until list prices are approved

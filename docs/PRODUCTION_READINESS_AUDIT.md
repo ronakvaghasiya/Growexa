@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Audit date | 2026-12-15 (Batch K) |
-| HEAD | Batch K uncommitted (base Batch J `0953b48`) |
-| Companion | `docs/PRODUCT_GAP_AUDIT.md`, `docs/RELEASE_VALIDATION.md`, `docs/OWNER_LAUNCH_CHECKLIST.md`, `docs/DEPLOYMENT.md`, `docs/DISASTER_RECOVERY.md` |
+| Audit date | 2026-12-15 (Final market readiness re-check) |
+| HEAD | Batch K **`4148aef`** on `main` (was uncommitted at earlier Batch K draft) |
+| Companion | `FINAL_MARKET_READINESS_AUDIT.md`, `PRODUCT_GAP_AUDIT.md`, `RELEASE_VALIDATION.md`, `OWNER_LAUNCH_CHECKLIST.md`, `DEPLOYMENT.md`, `DISASTER_RECOVERY.md` |
 | Rule | **Not production-ready** until verified ACs + approvals + no critical launch blockers. |
 
 Maintained per **SCRUM-56** final-product release gate: ticket/criterion → paths → test evidence → environment → status → blocker.
@@ -15,11 +15,13 @@ Maintained per **SCRUM-56** final-product release gate: ticket/criterion → pat
 
 | Environment | Ready? | Verified completion |
 | --- | --- | --- |
-| Local (Docker Supabase) | **Operational for prior Batch A–J surfaces + Batch K catalog DB wiring, local catalog writes, native workflow builder, simulated inbox, regional CSV fixture import** | Batch 8 + A–K · **~62%** local / **~0%** prod |
-| Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) |
+| Local (Docker Supabase) | **Operational** for A–K surfaces (catalog wiring, local writes, native workflow, sim inbox, CSV fixture) | **~62%** local / **~0%** prod — reconfirmed 2026-12-15 |
+| Staging | **Not deployed** | `externally_blocked` — `pnpm smoke:staging` exit 2 BLOCKED (no URL) — re-run this audit |
 | Production | **Not deployed** | `externally_blocked` — DNS/SSL/approvals/secrets |
 
 **Explicit:** Growexa is **NOT production-ready** until staging+prod smoke, provider approvals for any claimed-live module, founder brand/price locks, backup drill evidence, and critical security/compliance human gates clear.
+
+**GO/NO-GO (prod-facing):** private staging **NO-GO** · controlled beta **NO-GO** · full commercial launch **NO-GO**. Local demo **GO** with seed honesty — see `FINAL_MARKET_READINESS_AUDIT.md`.
 
 ---
 

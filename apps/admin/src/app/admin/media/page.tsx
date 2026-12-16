@@ -56,7 +56,7 @@ export default async function Page({
     <div className="space-y-6">
       <PageHeader
         title="Regional media"
-        description="Pages from regional_media_pages. Empty = 0 rows. Production Gujarat CSV needs an authorized source (SCRUM-227). Local fixture import is labeled and E2E-only."
+        description="Pages from regional_media_pages. Empty = 0 rows. Production Gujarat CSV needs an authorized source. Local fixture import is labeled and E2E-only."
       />
       <InlineNotice
         badge={live ? "Live" : "Not live — pending provider approval"}

@@ -60,7 +60,7 @@ test("marketplace reads unlock directory without marketplaceLive", () => {
   assert.equal(gates.applicationsAllowed, false);
 });
 
-test("localCatalogWrites unlocks profile writes without commercial marketplaceLive", () => {
+test("localCatalogWrites unlocks profile writes + local draft applications without commercial marketplaceLive", () => {
   const gates = evaluateMarketplaceGates({
     marketplaceLive: false,
     marketplaceReads: true,
@@ -68,8 +68,11 @@ test("localCatalogWrites unlocks profile writes without commercial marketplaceLi
     env: {},
   });
   assert.equal(gates.catalogWriteAllowed, true);
+  assert.equal(gates.shortlistAllowed, true);
+  assert.equal(gates.servicesAllowed, true);
+  assert.equal(gates.localApplicationsAllowed, true);
+  assert.equal(gates.applicationsAllowed, true);
   assert.equal(gates.discoveryLiveAllowed, false);
-  assert.equal(gates.applicationsAllowed, false);
   assert.equal(gates.settlementLiveAllowed, false);
 });
 

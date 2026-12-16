@@ -4,8 +4,13 @@ import { ErrorBanner, PageHeader } from "@/components/crm/page-header";
 import { GatedPanel } from "@/components/gated-panel";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { createDashboardSupabase, dashboardSupabaseReady } from "@/lib/supabase";
+import {
+  addSimConversationNoteAction,
+  draftSimInboxAiReplyAction,
+} from "@/lib/workflows/inbox-ai-actions";
 import { postSimulatedInboundAction } from "@/lib/workflows/workflow-actions";
 import { requireDashboardWorkspace } from "@/lib/workspace";
+import { isOpenAiConfigured } from "@/lib/ai/openai";
 
 export const metadata: Metadata = { title: "Simulated inbox" };
 
@@ -15,6 +20,10 @@ type SimConversation = {
   external_user: string;
   handover_state: string;
   last_message_at: string;
+  tags?: string[] | null;
+  unread_count?: number | null;
+  notes?: string | null;
+  assigned_to?: string | null;
 };
 
 type SimMessage = {
@@ -55,7 +64,9 @@ export default async function SimulatedInboxPage({
     const supabase = await createDashboardSupabase();
     const { data: convs } = await supabase
       .from("sim_conversations")
-      .select("id, channel, external_user, handover_state, last_message_at")
+      .select(
+        "id, channel, external_user, handover_state, last_message_at, tags, unread_count, notes, assigned_to",
+      )
       .eq("organization_id", workspace.active.organizationId)
       .order("last_message_at", { ascending: false })
       .limit(50);
@@ -92,6 +103,7 @@ export default async function SimulatedInboxPage({
           >
             <option value="whatsapp">WhatsApp</option>
             <option value="instagram">Instagram</option>
+            <option value="website">Website</option>
           </select>
           <Input name="externalUser" defaultValue="sim_user" aria-label="External user" />
           <Input name="text" required placeholder="Inbound message" aria-label="Message" />
@@ -118,7 +130,16 @@ export default async function SimulatedInboxPage({
                   <Badge variant="warning">{c.channel}</Badge>
                   <Badge variant="warning">Simulated</Badge>
                   <span className="text-ink-muted">handover: {c.handover_state}</span>
+                  {(c.unread_count ?? 0) > 0 ? (
+                    <Badge variant="info">unread {c.unread_count}</Badge>
+                  ) : null}
+                  {(c.tags ?? []).map((tag) => (
+                    <Badge key={tag} variant="muted">
+                      {tag}
+                    </Badge>
+                  ))}
                 </div>
+                {c.notes ? <p className="mb-2 text-xs text-ink-muted">Note: {c.notes}</p> : null}
                 <ul className="space-y-1 text-sm">
                   {thread.map((m) => (
                     <li key={m.id} className="text-ink-muted">
@@ -126,6 +147,21 @@ export default async function SimulatedInboxPage({
                     </li>
                   ))}
                 </ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <form action={draftSimInboxAiReplyAction}>
+                    <input type="hidden" name="conversationId" value={c.id} />
+                    <Button type="submit" size="sm" variant="secondary" disabled={!isOpenAiConfigured()}>
+                      AI draft reply
+                    </Button>
+                  </form>
+                  <form action={addSimConversationNoteAction} className="flex flex-wrap gap-2">
+                    <input type="hidden" name="conversationId" value={c.id} />
+                    <Input name="note" required placeholder="Internal note" aria-label="Note" />
+                    <Button type="submit" size="sm" variant="outline">
+                      Add note
+                    </Button>
+                  </form>
+                </div>
               </li>
             );
           })}

@@ -11,10 +11,13 @@ export type PricingPlan = {
   name: string;
   segment: "creator" | "brand" | "agency" | "business" | "service";
   summary: string;
-  /** When false, UI must show inquiry CTA — never invent amounts. */
-  pricesApproved: false;
-  monthlyDisplay: "On inquiry";
-  yearlyDisplay: "On inquiry";
+  /**
+   * When false, UI must not treat amount as a live checkout price.
+   * Approved DB amounts may set display strings; checkout still gated separately.
+   */
+  pricesApproved: boolean;
+  monthlyDisplay: string;
+  yearlyDisplay: string;
   limits: string[];
   notes: string[];
   ctaHref: string;

@@ -2,30 +2,42 @@
 
 import { useState } from "react";
 import { Button, Inline, cn } from "@growexa/ui";
-import {
-  pricingDisclaimer,
-  pricingPlans,
-  publicPricesApproved,
-  type BillingPeriod,
-} from "../content/pricing";
+import type { BillingPeriod, PricingPlan } from "../content/pricing";
 import { BorderBeam } from "./border-beam";
 import { CtaLink } from "./cta-link";
 
-export function PricingPlans() {
+export function PricingPlans({
+  plans,
+  disclaimer,
+  anyPricesApproved,
+  sourceLabel,
+}: {
+  plans: PricingPlan[];
+  disclaimer: string;
+  anyPricesApproved: boolean;
+  sourceLabel?: string;
+}) {
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
   return (
     <div>
-      {!publicPricesApproved ? (
+      {!anyPricesApproved ? (
         <p
           className="mb-4 inline-flex rounded-md border border-border bg-bg-muted/50 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-ink-muted"
           role="status"
         >
           Draft — prices not approved
         </p>
-      ) : null}
+      ) : (
+        <p
+          className="mb-4 inline-flex rounded-md border border-border bg-bg-muted/50 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-ink-muted"
+          role="status"
+        >
+          Approved catalog amounts · checkout still gated
+        </p>
+      )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <p className="max-w-2xl text-sm text-ink-muted">{pricingDisclaimer}</p>
+        <p className="max-w-2xl text-sm text-ink-muted">{disclaimer}</p>
         <div
           role="group"
           aria-label="Billing period"
@@ -47,15 +59,10 @@ export function PricingPlans() {
       </div>
 
       <ul className="mt-10 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        {pricingPlans.map((plan) => {
+        {plans.map((plan) => {
           const display = period === "monthly" ? plan.monthlyDisplay : plan.yearlyDisplay;
           const body = (
-            <div
-              className={cn(
-                "flex h-full flex-col p-6",
-                plan.highlighted && "shadow-sm",
-              )}
-            >
+            <div className={cn("flex h-full flex-col p-6", plan.highlighted && "shadow-sm")}>
               <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
                 {plan.segment}
               </p>
@@ -100,6 +107,7 @@ export function PricingPlans() {
       </ul>
       <p className="mt-8 text-sm text-ink-muted">
         No live checkout. Billing activates after approved list prices and payment provider readiness.
+        {sourceLabel ? ` Source: ${sourceLabel}.` : null}
       </p>
     </div>
   );

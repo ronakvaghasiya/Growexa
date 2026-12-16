@@ -7,8 +7,10 @@ import { isFeatureEnabled } from "../feature-flags";
 import { buildPrincipal } from "../nav";
 import { createDashboardSupabase, dashboardSupabaseReady } from "../supabase";
 import { requireDashboardWorkspace } from "../workspace";
+import { buildRunIdempotencyKey, hashText, runLocalWorkflow } from "./engine";
 import { runWorkflowSimulation } from "./interpreter";
 import { emptyGraph, validateWorkflowGraph, type WorkflowGraph } from "./schema";
+import { isOpenAiConfigured, structuredChat } from "../ai/openai";
 
 function deny(path: string, code: string): never {
   redirect(`${path}?error=${code}`);
@@ -182,6 +184,190 @@ export async function runSimulationAction(formData: FormData) {
   redirect("/app/automation/builder?simulated=1");
 }
 
+export async function runLocalExecutionAction(formData: FormData) {
+  const { workspace, supabase } = await requireWorkflowManage("/app/automation/builder");
+  if (!isFeatureEnabled("localWorkflowExecutionLive")) {
+    deny("/app/automation/builder", "local_exec_gated");
+  }
+
+  const channel =
+    String(formData.get("channel") ?? "whatsapp") === "instagram" ? "instagram" : "whatsapp";
+  const text = String(formData.get("text") ?? "hello").trim().slice(0, 500);
+  const externalUser = String(formData.get("externalUser") ?? "local_user").trim().slice(0, 120);
+  const graph = parseGraph(String(formData.get("graph") ?? ""));
+  const workflowId = String(formData.get("workflowId") ?? "").trim();
+  if (!workflowId) deny("/app/automation/builder", "workflow_required");
+
+  const orgId = workspace.active.organizationId;
+  const idempotencyKey = buildRunIdempotencyKey({
+    workflowId,
+    version: 1,
+    externalUser,
+    textHash: hashText(text),
+  });
+
+  const { data: existing } = await supabase
+    .from("workflow_runs")
+    .select("id")
+    .eq("organization_id", orgId)
+    .eq("idempotency_key", idempotencyKey)
+    .maybeSingle();
+  if (existing) {
+    revalidatePath("/app/automation/builder");
+    redirect("/app/automation/builder?local=idempotent");
+  }
+
+  const result = await runLocalWorkflow({
+    graph,
+    event: { channel, text, externalUser },
+    mode: "local",
+    maxRealDelayMs: 0,
+    aiGenerate: isOpenAiConfigured()
+      ? async (prompt) => {
+          const out = await structuredChat(
+            {
+              system: "Return JSON {\"text\":\"...\"} for a short customer-facing reply. No fake claims.",
+              user: prompt,
+              maxOutputTokens: 400,
+            },
+            (raw) => {
+              if (raw && typeof raw === "object" && typeof (raw as { text?: unknown }).text === "string") {
+                return { text: (raw as { text: string }).text };
+              }
+              return null;
+            },
+          );
+          return out.ok ? out.data.text : null;
+        }
+      : undefined,
+  });
+  if (!result.ok) deny("/app/automation/builder", result.error);
+
+  const { data: run } = await supabase
+    .from("workflow_runs")
+    .insert({
+      workflow_id: workflowId,
+      organization_id: orgId,
+      version: 1,
+      mode: "local",
+      trigger_event: { channel, text, externalUser },
+      trace: result.trace,
+      outcome: result.outcome,
+      idempotency_key: idempotencyKey,
+      attempt: 1,
+      started_at: new Date().toISOString(),
+      finished_at: new Date().toISOString(),
+      created_by: workspace.userId,
+    })
+    .select("id")
+    .single();
+
+  const runId = (run as { id?: string } | null)?.id ?? null;
+
+  if (isFeatureEnabled("simulatedUnifiedInboxLive") && result.replyBody) {
+    const { data: conv } = await supabase
+      .from("sim_conversations")
+      .insert({
+        organization_id: orgId,
+        channel,
+        external_user: externalUser,
+        status: "open",
+        handover_state: result.handover ?? "bot",
+        tags: result.tags,
+        last_message_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (conv) {
+      const convId = (conv as { id: string }).id;
+      await supabase.from("sim_messages").insert([
+        {
+          conversation_id: convId,
+          organization_id: orgId,
+          direction: "inbound",
+          body: text,
+          simulated: true,
+          workflow_run_id: runId,
+        },
+        {
+          conversation_id: convId,
+          organization_id: orgId,
+          direction: "outbound",
+          body: `[LOCAL] ${result.replyBody}`,
+          simulated: true,
+          workflow_run_id: runId,
+        },
+      ]);
+    }
+  }
+
+  revalidatePath("/app/automation/builder");
+  revalidatePath("/app/automation/inbox");
+  redirect("/app/automation/builder?local=1");
+}
+
+export async function importWorkflowTemplateAction(formData: FormData) {
+  const { workspace, supabase } = await requireWorkflowManage("/app/automation/templates");
+  const templateId = String(formData.get("templateId") ?? "").trim();
+  if (!templateId) deny("/app/automation/templates", "invalid_template");
+
+  const { data: tpl } = await supabase
+    .from("workflow_templates")
+    .select("id, name, channel, graph")
+    .eq("id", templateId)
+    .maybeSingle();
+  if (!tpl) deny("/app/automation/templates", "template_not_found");
+
+  const row = tpl as { id: string; name: string; channel: string; graph: WorkflowGraph };
+  const graph = row.graph;
+  const valid = validateWorkflowGraph(graph);
+  if (!valid.ok) deny("/app/automation/templates", valid.error);
+
+  const { data, error } = await supabase
+    .from("workflow_definitions")
+    .insert({
+      organization_id: workspace.active.organizationId,
+      name: `${row.name} (from template)`.slice(0, 160),
+      channel: row.channel === "instagram" || row.channel === "whatsapp" ? row.channel : "any",
+      status: "draft",
+      current_version: 1,
+      created_by: workspace.userId,
+    })
+    .select("id")
+    .single();
+  if (error || !data) deny("/app/automation/templates", "persist_failed");
+
+  await supabase.from("workflow_versions").insert({
+    workflow_id: (data as { id: string }).id,
+    organization_id: workspace.active.organizationId,
+    version: 1,
+    graph,
+    validation: { ok: true, fromTemplate: row.id },
+    created_by: workspace.userId,
+  });
+
+  revalidatePath("/app/automation");
+  revalidatePath("/app/automation/builder");
+  redirect(`/app/automation/builder?workflowId=${(data as { id: string }).id}&imported=1`);
+}
+
+export async function setWorkflowStatusAction(formData: FormData) {
+  const { workspace, supabase } = await requireWorkflowManage("/app/automation");
+  const workflowId = String(formData.get("workflowId") ?? "").trim();
+  const status = String(formData.get("status") ?? "").trim();
+  if (!workflowId || !["draft", "active", "paused", "archived"].includes(status)) {
+    deny("/app/automation", "invalid_status");
+  }
+  const { error } = await supabase
+    .from("workflow_definitions")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("id", workflowId)
+    .eq("organization_id", workspace.active.organizationId);
+  if (error) deny("/app/automation", "persist_failed");
+  revalidatePath("/app/automation");
+  redirect("/app/automation?status=1");
+}
+
 export async function postSimulatedInboundAction(formData: FormData) {
   if (!isFeatureEnabled("simulatedUnifiedInboxLive")) {
     deny("/app/automation/inbox", "inbox_gated");
@@ -189,15 +375,17 @@ export async function postSimulatedInboundAction(formData: FormData) {
   const workspace = await requireDashboardWorkspace("/app/automation/inbox");
   if (!dashboardSupabaseReady()) deny("/app/automation/inbox", "supabase_unconfigured");
 
+  const channelRaw = String(formData.get("channel") ?? "whatsapp");
   const channel =
-    String(formData.get("channel") ?? "whatsapp") === "instagram" ? "instagram" : "whatsapp";
+    channelRaw === "instagram" ? "instagram" : channelRaw === "website" ? "website" : "whatsapp";
   const text = String(formData.get("text") ?? "").trim();
   const externalUser = String(formData.get("externalUser") ?? "sim_user").trim();
   if (!text) deny("/app/automation/inbox", "empty_message");
 
+  const simChannel = channel === "website" ? "whatsapp" : channel;
   const result = runWorkflowSimulation({
     graph: emptyGraph(),
-    event: { channel, text, externalUser },
+    event: { channel: simChannel, text, externalUser },
   });
   if (!result.ok) deny("/app/automation/inbox", result.error);
 

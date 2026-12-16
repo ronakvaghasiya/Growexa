@@ -49,11 +49,14 @@ export function evaluateCampaignGates(input: {
   const managementAllowed = campaignsLiveFlag || localCatalogWritesFlag;
   const listReadAllowed = campaignsLiveFlag || campaignsReadsFlag;
   const invitationsAllowed =
-    campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_INVITATIONS_LIVE);
+    (campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_INVITATIONS_LIVE)) ||
+    localCatalogWritesFlag;
   const applicationsAllowed =
-    campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_APPLICATIONS_LIVE);
+    (campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_APPLICATIONS_LIVE)) ||
+    localCatalogWritesFlag;
   const deliverablesAllowed =
-    campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_DELIVERABLES_LIVE);
+    (campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_DELIVERABLES_LIVE)) ||
+    localCatalogWritesFlag;
   const communicationAllowed =
     campaignsLiveFlag && truthy(env.GROWEXA_CAMPAIGN_COMMUNICATION_LIVE);
   const settlementsAllowed =

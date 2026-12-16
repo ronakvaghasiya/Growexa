@@ -4,7 +4,7 @@
 | --- | --- |
 | Audit date | 2026-12-15 |
 | Jira | growexa.atlassian.net · project `SCRUM` · cloudId `3fcc6dfd-104f-47d3-b8b6-27999dfb87e1` |
-| Source HEAD | Batch K local catalog + native workflow/sim inbox (post–Batch J `0953b48`) |
+| Source HEAD | Batch K `4148aef` local catalog + native workflow/sim inbox (post–Batch J `0953b48`) |
 | Coverage | **20/20 epics** (SCRUM-5…24) · **280 tasks** (SCRUM-25…304) |
 | Method | JQL of epics + non-Done tasks; SCRUM-32 / SCRUM-56 release-gate text; source comparison across `apps/*`, `packages/*`, `supabase/migrations`, `e2e/`, `docs/` |
 | Rule | **Jira Done ≠ production-ready.** Evidence only. No duplicate tickets/sprints. |
@@ -259,7 +259,7 @@ Owner mandate (both): evidence-based 100%; separate code-complete / local / exte
 | **H** | Commissions/payouts honesty + estimated settlement notes (smokes still blocked; OPENAI absent) | **Shipped 2026-12-15** |
 | **I** | Creator/campaigns/regional/IG-WA honesty + simulated automation templates (smokes still BLOCKED; OPENAI absent) | **Shipped 2026-12-15** — live flags still off |
 | **J** | Owner launch checklist + unified inbox / visual-n8n Unavailable honesty; smokes re-check BLOCKED; OPENAI absent | **Shipped 2026-12-15** |
-| **K** | Supabase catalog repos + localCatalogWrites + native workflow/sim inbox + regional CSV fixture | **Implemented 2026-12-15 (uncommitted)** — see `LOCAL_READINESS_REPORT.md` |
+| **K** | Supabase catalog repos + localCatalogWrites + native workflow/sim inbox + regional CSV fixture | **Shipped `4148aef` 2026-12-15** — see `LOCAL_READINESS_REPORT.md` |
 | **L+** | Real staging smoke after URL; Razorpay sandbox after keys; Studio if OPENAI; cloud `db push` A–K | **Owner-gated** — required for % movement |
 | **Never without approval** | Meta live, `billingLive`, `financeLive`, marketplace/campaigns commercial live, Gujarat scrape | Document only |
 

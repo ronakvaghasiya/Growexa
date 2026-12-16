@@ -66,6 +66,8 @@ export const ADMIN_FEATURE_FLAGS = {
   couponsLive: true,
   /** Batch D — platform expense ledger */
   expensesLive: true,
+  /** Batch L1 — Super Admin AI Agent Control Centre */
+  aiAgentsControlLive: true,
 } as const;
 
 export type AdminFeatureFlag = keyof typeof ADMIN_FEATURE_FLAGS;

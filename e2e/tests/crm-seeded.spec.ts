@@ -78,7 +78,9 @@ test.describe("seeded CRM walkthrough", () => {
     await page.locator("#source").fill("e2e-batch-f");
     await page.locator("#next_action").fill(followTitle);
     await page.locator("#next_action_due_at").fill(dueLocal);
-    await page.locator("#consent").check();
+    const consent = page.locator("#consent");
+    await expect(consent).toBeVisible({ timeout: 30_000 });
+    await consent.check({ force: true });
     await page.getByRole("button", { name: /create lead/i }).click();
 
     await page.waitForURL(/\/app\/leads\/[0-9a-f-]{8,}/i, { timeout: 45_000 });

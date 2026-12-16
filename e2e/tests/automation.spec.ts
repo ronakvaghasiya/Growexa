@@ -7,7 +7,7 @@ import { supabaseE2eReady } from "./helpers";
  */
 test.describe("automation workflows", () => {
   test("CRM automation routes gated without live providers", async ({ page }) => {
-    test.skip(!supabaseE2eReady(), "automation UI behind auth (SCRUM-8)");
+    test.skip(!supabaseE2eReady(), "automation UI behind auth (needs E2E_SUPABASE_READY)");
     await page.goto("/app/leads");
   });
 });

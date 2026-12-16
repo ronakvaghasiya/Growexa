@@ -92,6 +92,36 @@ export function runWorkflowSimulation(input: {
           liveSendBlocked: true,
         };
       }
+    } else if (node.type === "delay") {
+      const ms = Number(node.config?.delayMs ?? 0);
+      const safeMs = Number.isFinite(ms) && ms >= 0 ? Math.min(ms, 86_400_000) : 0;
+      trace.push({
+        nodeId: node.id,
+        type: node.type,
+        label: node.label,
+        detail: `Simulated delay ${safeMs}ms (not wall-clock wait in sim)`,
+      });
+    } else if (node.type === "condition_branch") {
+      const mode = String(node.config?.mode ?? "contains");
+      const needle = String(node.config?.value ?? "").toLowerCase();
+      const hay = input.event.text.toLowerCase();
+      const hit =
+        mode === "equals"
+          ? hay === needle
+          : mode === "starts_with"
+            ? hay.startsWith(needle)
+            : hay.includes(needle);
+      const outsList = outs.get(node.id) ?? [];
+      // Edge 0 = true branch, edge 1 = false branch when both present
+      const next = hit ? outsList[0] : outsList[1] ?? outsList[0];
+      trace.push({
+        nodeId: node.id,
+        type: node.type,
+        label: node.label,
+        detail: hit ? `Branch true (${mode}: ${needle || "(empty)"})` : `Branch false (${mode})`,
+      });
+      cursor = next;
+      continue;
     } else if (node.type === "action_reply_template") {
       replyBody = String(
         node.config?.body ?? "Simulated reply — Meta live send remains blocked.",

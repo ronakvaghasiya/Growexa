@@ -1,0 +1,17 @@
+{
+  "name": "Growexa Dashboard",
+  "short_name": "Growexa",
+  "description": "Growexa customer dashboard",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#0B1F1A",
+  "theme_color": "#0B1F1A",
+  "icons": [
+    {
+      "src": "/brand/growexa-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
